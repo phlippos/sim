@@ -1,0 +1,34 @@
+[1.827s] Invoking command in '/home/cihangir/ros2_ws/src/WarehouseActions': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseActions/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseActions build --build-base /home/cihangir/ros2_ws/build/WarehouseActions/build install --record /home/cihangir/ros2_ws/build/WarehouseActions/install.log --single-version-externally-managed install_data
+[2.099s] running egg_info
+[2.100s] creating ../../build/WarehouseActions/WarehouseActions.egg-info
+[2.101s] writing ../../build/WarehouseActions/WarehouseActions.egg-info/PKG-INFO
+[2.101s] writing dependency_links to ../../build/WarehouseActions/WarehouseActions.egg-info/dependency_links.txt
+[2.101s] writing entry points to ../../build/WarehouseActions/WarehouseActions.egg-info/entry_points.txt
+[2.101s] writing requirements to ../../build/WarehouseActions/WarehouseActions.egg-info/requires.txt
+[2.102s] writing top-level names to ../../build/WarehouseActions/WarehouseActions.egg-info/top_level.txt
+[2.102s] writing manifest file '../../build/WarehouseActions/WarehouseActions.egg-info/SOURCES.txt'
+[2.104s] reading manifest file '../../build/WarehouseActions/WarehouseActions.egg-info/SOURCES.txt'
+[2.104s] adding license file 'LICENSE'
+[2.105s] writing manifest file '../../build/WarehouseActions/WarehouseActions.egg-info/SOURCES.txt'
+[2.105s] running build
+[2.105s] running build_py
+[2.105s] creating /home/cihangir/ros2_ws/build/WarehouseActions/build
+[2.105s] creating /home/cihangir/ros2_ws/build/WarehouseActions/build/lib
+[2.106s] creating /home/cihangir/ros2_ws/build/WarehouseActions/build/lib/WarehouseActions
+[2.106s] copying WarehouseActions/__init__.py -> /home/cihangir/ros2_ws/build/WarehouseActions/build/lib/WarehouseActions
+[2.106s] running install
+[2.106s] running install_lib
+[2.107s] creating /home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages/WarehouseActions
+[2.107s] copying /home/cihangir/ros2_ws/build/WarehouseActions/build/lib/WarehouseActions/__init__.py -> /home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages/WarehouseActions
+[2.108s] byte-compiling /home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages/WarehouseActions/__init__.py to __init__.cpython-310.pyc
+[2.108s] running install_data
+[2.108s] creating /home/cihangir/ros2_ws/install/WarehouseActions/share/ament_index
+[2.108s] creating /home/cihangir/ros2_ws/install/WarehouseActions/share/ament_index/resource_index
+[2.108s] creating /home/cihangir/ros2_ws/install/WarehouseActions/share/ament_index/resource_index/packages
+[2.109s] copying resource/WarehouseActions -> /home/cihangir/ros2_ws/install/WarehouseActions/share/ament_index/resource_index/packages
+[2.109s] copying package.xml -> /home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions
+[2.109s] running install_egg_info
+[2.112s] Copying ../../build/WarehouseActions/WarehouseActions.egg-info to /home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages/WarehouseActions-0.0.0-py3.10.egg-info
+[2.113s] running install_scripts
+[2.135s] writing list of installed files to '/home/cihangir/ros2_ws/build/WarehouseActions/install.log'
+[2.186s] Invoked command in '/home/cihangir/ros2_ws/src/WarehouseActions' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseActions/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseActions build --build-base /home/cihangir/ros2_ws/build/WarehouseActions/build install --record /home/cihangir/ros2_ws/build/WarehouseActions/install.log --single-version-externally-managed install_data

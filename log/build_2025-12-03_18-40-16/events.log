@@ -1,0 +1,75 @@
+[0.000000] (-) TimerEvent: {}
+[0.000146] (-) JobUnselected: {'identifier': 'ReservationServer'}
+[0.000172] (-) JobUnselected: {'identifier': 'WarehouseActions'}
+[0.000189] (-) JobUnselected: {'identifier': 'WarehouseAllocator'}
+[0.000204] (-) JobUnselected: {'identifier': 'WarehouseMsgs'}
+[0.000218] (-) JobUnselected: {'identifier': 'WarehouseRouter'}
+[0.000232] (-) JobUnselected: {'identifier': 'WarehouseServices'}
+[0.000245] (-) JobUnselected: {'identifier': 'WarehouseTools'}
+[0.000260] (WorldServer) JobQueued: {'identifier': 'WorldServer', 'dependencies': OrderedDict()}
+[0.000276] (WorldServer) JobStarted: {'identifier': 'WorldServer'}
+[0.099471] (-) TimerEvent: {}
+[0.199704] (-) TimerEvent: {}
+[0.299939] (-) TimerEvent: {}
+[0.400110] (-) TimerEvent: {}
+[0.500333] (-) TimerEvent: {}
+[0.560628] (WorldServer) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'egg_info', '--egg-base', '../../build/WorldServer', 'build', '--build-base', '/home/cihangir/ros2_ws/build/WorldServer/build', 'install', '--record', '/home/cihangir/ros2_ws/build/WorldServer/install.log', '--single-version-externally-managed', 'install_data'], 'cwd': '/home/cihangir/ros2_ws/src/WorldServer', 'env': {'LESSOPEN': '| /usr/bin/lesspipe %s', 'TMUX': '/tmp/tmux-1000/default,4343,0', 'USER': 'cihangir', 'LC_TIME': 'tr_TR.UTF-8', 'XDG_SESSION_TYPE': 'wayland', 'SHLVL': '3', 'LD_LIBRARY_PATH': '/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/home/cihangir', 'TERM_PROGRAM_VERSION': '3.2a', 'DESKTOP_SESSION': 'ubuntu', 'RANGER_LEVEL': '1', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'PAGER': 'less', 'LC_MONETARY': 'tr_TR.UTF-8', 'SYSTEMD_EXEC_PID': '1620', 'IM_CONFIG_CHECK_ENV': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'ESCDELAY': '25', 'IM_CONFIG_PHASE': '1', 'WAYLAND_DISPLAY': 'wayland-0', 'ROS_DISTRO': 'humble', 'LOGNAME': 'cihangir', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'cihangir', 'TERM': 'screen', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'ROS_LOCALHOST_ONLY': '0', 'PATH': '/home/cihangir/.local/bin:/opt/ros/humble/bin:/home/cihangir/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/cihangir/.dotnet/tools', 'SESSION_MANAGER': 'local/cihangir-ABRA-A5-V15-2:@/tmp/.ICE-unix/1391,unix/cihangir-ABRA-A5-V15-2:/tmp/.ICE-unix/1391', 'XDG_MENU_PREFIX': 'gnome-', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/57566322_6932_4027_b624_613aa37f77e0', 'GNOME_SETUP_DISPLAY': ':1', 'XDG_RUNTIME_DIR': '/run/user/1000', 'DISPLAY': ':0', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'DOTNET_BUNDLE_EXTRACT_BASE_DIR': '/home/cihangir/.cache/dotnet_bundle_extract', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/.mutter-Xwaylandauth.NBH6G3', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:', 'GNOME_TERMINAL_SERVICE': ':1.103', 'TERM_PROGRAM': 'tmux', 'SSH_AGENT_LAUNCHER': 'gnome-keyring', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'AMENT_PREFIX_PATH': '/opt/ros/humble', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'QT_ACCESSIBILITY': '1', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/cihangir/ros2_ws/build/WorldServer', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/cihangir/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'COLCON': '1', 'VTE_VERSION': '6800', 'TMUX_PANE': '%2', 'EDITOR': 'vim'}, 'shell': False}
+[0.600450] (-) TimerEvent: {}
+[0.700669] (-) TimerEvent: {}
+[0.767463] (WorldServer) StdoutLine: {'line': b'running egg_info\n'}
+[0.767953] (WorldServer) StdoutLine: {'line': b'writing ../../build/WorldServer/WorldServer.egg-info/PKG-INFO\n'}
+[0.770298] (WorldServer) StdoutLine: {'line': b'writing dependency_links to ../../build/WorldServer/WorldServer.egg-info/dependency_links.txt\n'}
+[0.770532] (WorldServer) StdoutLine: {'line': b'writing entry points to ../../build/WorldServer/WorldServer.egg-info/entry_points.txt\n'}
+[0.770721] (WorldServer) StdoutLine: {'line': b'writing requirements to ../../build/WorldServer/WorldServer.egg-info/requires.txt\n'}
+[0.770884] (WorldServer) StdoutLine: {'line': b'writing top-level names to ../../build/WorldServer/WorldServer.egg-info/top_level.txt\n'}
+[0.772167] (WorldServer) StdoutLine: {'line': b"reading manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'\n"}
+[0.772394] (WorldServer) StdoutLine: {'line': b"adding license file 'LICENSE'\n"}
+[0.773096] (WorldServer) StdoutLine: {'line': b"writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'\n"}
+[0.773203] (WorldServer) StdoutLine: {'line': b'running build\n'}
+[0.773254] (WorldServer) StdoutLine: {'line': b'running build_py\n'}
+[0.773610] (WorldServer) StdoutLine: {'line': b'copying WorldServer/PathFollower.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.773834] (WorldServer) StdoutLine: {'line': b'copying WorldServer/Agent.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.773932] (WorldServer) StdoutLine: {'line': b'copying WorldServer/EOrientation.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774040] (WorldServer) StdoutLine: {'line': b'copying WorldServer/WorldModel.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774226] (WorldServer) StdoutLine: {'line': b'copying WorldServer/EMapMask.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774296] (WorldServer) StdoutLine: {'line': b'copying WorldServer/KinematicsModel.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774501] (WorldServer) StdoutLine: {'line': b'copying WorldServer/Config.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774568] (WorldServer) StdoutLine: {'line': b'copying WorldServer/DynamicsIntegrator.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774751] (WorldServer) StdoutLine: {'line': b'copying WorldServer/WorldNode.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774805] (WorldServer) StdoutLine: {'line': b'copying WorldServer/Cell.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774852] (WorldServer) StdoutLine: {'line': b'copying WorldServer/GridMap.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer\n'}
+[0.774939] (WorldServer) StdoutLine: {'line': b'running install\n'}
+[0.775233] (WorldServer) StdoutLine: {'line': b'running install_lib\n'}
+[0.775851] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/PathFollower.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.775936] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/Agent.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.776002] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/EOrientation.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.776312] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldModel.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.776409] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/EMapMask.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.776613] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/KinematicsModel.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.776736] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/Config.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.776813] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/DynamicsIntegrator.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.776904] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldNode.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.776957] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/Cell.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.777003] (WorldServer) StdoutLine: {'line': b'copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/GridMap.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer\n'}
+[0.777396] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/PathFollower.py to PathFollower.cpython-310.pyc\n'}
+[0.777612] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Agent.py to Agent.cpython-310.pyc\n'}
+[0.777787] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EOrientation.py to EOrientation.cpython-310.pyc\n'}
+[0.777958] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldModel.py to WorldModel.cpython-310.pyc\n'}
+[0.778043] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EMapMask.py to EMapMask.cpython-310.pyc\n'}
+[0.778289] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/KinematicsModel.py to KinematicsModel.cpython-310.pyc\n'}
+[0.778468] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Config.py to Config.cpython-310.pyc\n'}
+[0.778621] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/DynamicsIntegrator.py to DynamicsIntegrator.cpython-310.pyc\n'}
+[0.778772] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldNode.py to WorldNode.cpython-310.pyc\n'}
+[0.778875] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Cell.py to Cell.cpython-310.pyc\n'}
+[0.779260] (WorldServer) StdoutLine: {'line': b'byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/GridMap.py to GridMap.cpython-310.pyc\n'}
+[0.780444] (WorldServer) StdoutLine: {'line': b'running install_data\n'}
+[0.780686] (WorldServer) StdoutLine: {'line': b'copying package.xml -> /home/cihangir/ros2_ws/install/WorldServer/share/WorldServer\n'}
+[0.780829] (WorldServer) StdoutLine: {'line': b'running install_egg_info\n'}
+[0.783196] (WorldServer) StdoutLine: {'line': b"removing '/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info' (and everything under it)\n"}
+[0.783419] (WorldServer) StdoutLine: {'line': b'Copying ../../build/WorldServer/WorldServer.egg-info to /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info\n'}
+[0.784274] (WorldServer) StdoutLine: {'line': b'running install_scripts\n'}
+[0.800784] (-) TimerEvent: {}
+[0.802956] (WorldServer) StdoutLine: {'line': b"writing list of installed files to '/home/cihangir/ros2_ws/build/WorldServer/install.log'\n"}
+[0.819192] (WorldServer) CommandEnded: {'returncode': 0}
+[0.829793] (WorldServer) JobEnded: {'identifier': 'WorldServer', 'rc': 0}
+[0.830483] (-) EventReactorShutdown: {}

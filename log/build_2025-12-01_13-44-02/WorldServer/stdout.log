@@ -1,0 +1,32 @@
+running egg_info
+creating ../../build/WorldServer/WorldServer.egg-info
+writing ../../build/WorldServer/WorldServer.egg-info/PKG-INFO
+writing dependency_links to ../../build/WorldServer/WorldServer.egg-info/dependency_links.txt
+writing entry points to ../../build/WorldServer/WorldServer.egg-info/entry_points.txt
+writing requirements to ../../build/WorldServer/WorldServer.egg-info/requires.txt
+writing top-level names to ../../build/WorldServer/WorldServer.egg-info/top_level.txt
+writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+reading manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/cihangir/ros2_ws/build/WorldServer/build
+creating /home/cihangir/ros2_ws/build/WorldServer/build/lib
+creating /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+copying WorldServer/__init__.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+running install
+running install_lib
+creating /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/__init__.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__init__.py to __init__.cpython-310.pyc
+running install_data
+creating /home/cihangir/ros2_ws/install/WorldServer/share/ament_index
+creating /home/cihangir/ros2_ws/install/WorldServer/share/ament_index/resource_index
+creating /home/cihangir/ros2_ws/install/WorldServer/share/ament_index/resource_index/packages
+copying resource/WorldServer -> /home/cihangir/ros2_ws/install/WorldServer/share/ament_index/resource_index/packages
+copying package.xml -> /home/cihangir/ros2_ws/install/WorldServer/share/WorldServer
+running install_egg_info
+Copying ../../build/WorldServer/WorldServer.egg-info to /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info
+running install_scripts
+writing list of installed files to '/home/cihangir/ros2_ws/build/WorldServer/install.log'

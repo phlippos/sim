@@ -1,0 +1,16 @@
+LICENSE
+package.xml
+setup.cfg
+setup.py
+../../build/CustomMessages/CustomMessages.egg-info/PKG-INFO
+../../build/CustomMessages/CustomMessages.egg-info/SOURCES.txt
+../../build/CustomMessages/CustomMessages.egg-info/dependency_links.txt
+../../build/CustomMessages/CustomMessages.egg-info/entry_points.txt
+../../build/CustomMessages/CustomMessages.egg-info/requires.txt
+../../build/CustomMessages/CustomMessages.egg-info/top_level.txt
+../../build/CustomMessages/CustomMessages.egg-info/zip-safe
+CustomMessages/__init__.py
+resource/CustomMessages
+test/test_copyright.py
+test/test_flake8.py
+test/test_pep257.py

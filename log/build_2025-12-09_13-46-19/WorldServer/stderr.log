@@ -1,0 +1,5 @@
+  File "/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/GridMap.py", line 239
+    result GridMap.flatten2DArray(self.data)
+           ^^^^^^^
+SyntaxError: invalid syntax
+

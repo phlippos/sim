@@ -1,0 +1,504 @@
+[0.092s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build']
+[0.092s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=False, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=12, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=None, packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, mixin_files=None, mixin=None, verb_parser=<colcon_mixin.mixin.mixin_argument.MixinArgumentDecorator object at 0x7845e455df90>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x7845e4662e30>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x7845e4662e30>>, mixin_verb=('build',))
+[0.250s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.250s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.250s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.250s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.250s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.250s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.250s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/cihangir/ros2_ws'
+[0.250s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.250s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.251s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.251s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.251s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.251s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.251s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.251s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.251s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extensions ['ignore', 'ignore_ament_install']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extension 'ignore'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extension 'ignore_ament_install'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extensions ['colcon_pkg']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extension 'colcon_pkg'
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extensions ['colcon_meta']
+[0.264s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extension 'colcon_meta'
+[0.265s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extensions ['ros']
+[0.265s] Level 1:colcon.colcon_core.package_identification:_identify(src/ReservationServer) by extension 'ros'
+[0.267s] DEBUG:colcon.colcon_core.package_identification:Package 'src/ReservationServer' with type 'ros.ament_python' and name 'ReservationServer'
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extensions ['ignore', 'ignore_ament_install']
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extension 'ignore'
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extension 'ignore_ament_install'
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extensions ['colcon_pkg']
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extension 'colcon_pkg'
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extensions ['colcon_meta']
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extension 'colcon_meta'
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extensions ['ros']
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseActions) by extension 'ros'
+[0.268s] DEBUG:colcon.colcon_core.package_identification:Package 'src/WarehouseActions' with type 'ros.ament_python' and name 'WarehouseActions'
+[0.268s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extensions ['ignore', 'ignore_ament_install']
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extension 'ignore'
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extension 'ignore_ament_install'
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extensions ['colcon_pkg']
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extension 'colcon_pkg'
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extensions ['colcon_meta']
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extension 'colcon_meta'
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extensions ['ros']
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseAllocator) by extension 'ros'
+[0.269s] DEBUG:colcon.colcon_core.package_identification:Package 'src/WarehouseAllocator' with type 'ros.ament_python' and name 'WarehouseAllocator'
+[0.269s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extensions ['ignore', 'ignore_ament_install']
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extension 'ignore'
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extension 'ignore_ament_install'
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extensions ['colcon_pkg']
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extension 'colcon_pkg'
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extensions ['colcon_meta']
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extension 'colcon_meta'
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extensions ['ros']
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseMsgs) by extension 'ros'
+[0.270s] DEBUG:colcon.colcon_core.package_identification:Package 'src/WarehouseMsgs' with type 'ros.ament_cmake' and name 'WarehouseMsgs'
+[0.270s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extensions ['ignore', 'ignore_ament_install']
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extension 'ignore'
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extension 'ignore_ament_install'
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extensions ['colcon_pkg']
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extension 'colcon_pkg'
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extensions ['colcon_meta']
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extension 'colcon_meta'
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extensions ['ros']
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseRouter) by extension 'ros'
+[0.271s] DEBUG:colcon.colcon_core.package_identification:Package 'src/WarehouseRouter' with type 'ros.ament_python' and name 'WarehouseRouter'
+[0.271s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extensions ['ignore', 'ignore_ament_install']
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extension 'ignore'
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extension 'ignore_ament_install'
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extensions ['colcon_pkg']
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extension 'colcon_pkg'
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extensions ['colcon_meta']
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extension 'colcon_meta'
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extensions ['ros']
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseSrvs) by extension 'ros'
+[0.272s] DEBUG:colcon.colcon_core.package_identification:Package 'src/WarehouseSrvs' with type 'ros.ament_cmake' and name 'WarehouseSrvs'
+[0.272s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extensions ['ignore', 'ignore_ament_install']
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extension 'ignore'
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extension 'ignore_ament_install'
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extensions ['colcon_pkg']
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extension 'colcon_pkg'
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extensions ['colcon_meta']
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extension 'colcon_meta'
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extensions ['ros']
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WarehouseTools) by extension 'ros'
+[0.273s] DEBUG:colcon.colcon_core.package_identification:Package 'src/WarehouseTools' with type 'ros.ament_python' and name 'WarehouseTools'
+[0.273s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extensions ['ignore', 'ignore_ament_install']
+[0.274s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extension 'ignore'
+[0.274s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extension 'ignore_ament_install'
+[0.274s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extensions ['colcon_pkg']
+[0.274s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extension 'colcon_pkg'
+[0.274s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extensions ['colcon_meta']
+[0.274s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extension 'colcon_meta'
+[0.274s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extensions ['ros']
+[0.274s] Level 1:colcon.colcon_core.package_identification:_identify(src/WorldServer) by extension 'ros'
+[0.274s] DEBUG:colcon.colcon_core.package_identification:Package 'src/WorldServer' with type 'ros.ament_python' and name 'WorldServer'
+[0.274s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.274s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.274s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.274s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.274s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[0.300s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) check parameters
+[0.300s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) discover
+[0.302s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 273 installed packages in /opt/ros/humble
+[0.303s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) using defaults
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'cmake_args' from command line to 'None'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'cmake_target' from command line to 'None'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'cmake_clean_cache' from command line to 'False'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'cmake_clean_first' from command line to 'False'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'cmake_force_configure' from command line to 'False'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'ament_cmake_args' from command line to 'None'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'catkin_cmake_args' from command line to 'None'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'ReservationServer' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.337s] DEBUG:colcon.colcon_core.verb:Building package 'ReservationServer' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cihangir/ros2_ws/build/ReservationServer', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cihangir/ros2_ws/install/ReservationServer', 'merge_install': False, 'path': '/home/cihangir/ros2_ws/src/ReservationServer', 'symlink_install': False, 'test_result_base': None}
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'cmake_args' from command line to 'None'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'cmake_target' from command line to 'None'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'cmake_clean_cache' from command line to 'False'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'cmake_clean_first' from command line to 'False'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'cmake_force_configure' from command line to 'False'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'ament_cmake_args' from command line to 'None'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'catkin_cmake_args' from command line to 'None'
+[0.337s] Level 5:colcon.colcon_core.verb:set package 'WarehouseActions' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.337s] DEBUG:colcon.colcon_core.verb:Building package 'WarehouseActions' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cihangir/ros2_ws/build/WarehouseActions', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cihangir/ros2_ws/install/WarehouseActions', 'merge_install': False, 'path': '/home/cihangir/ros2_ws/src/WarehouseActions', 'symlink_install': False, 'test_result_base': None}
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'cmake_args' from command line to 'None'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'cmake_target' from command line to 'None'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'cmake_clean_cache' from command line to 'False'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'cmake_clean_first' from command line to 'False'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'cmake_force_configure' from command line to 'False'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'ament_cmake_args' from command line to 'None'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'catkin_cmake_args' from command line to 'None'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseAllocator' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.338s] DEBUG:colcon.colcon_core.verb:Building package 'WarehouseAllocator' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cihangir/ros2_ws/build/WarehouseAllocator', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cihangir/ros2_ws/install/WarehouseAllocator', 'merge_install': False, 'path': '/home/cihangir/ros2_ws/src/WarehouseAllocator', 'symlink_install': False, 'test_result_base': None}
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'cmake_args' from command line to 'None'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'cmake_target' from command line to 'None'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'cmake_clean_cache' from command line to 'False'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'cmake_clean_first' from command line to 'False'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'cmake_force_configure' from command line to 'False'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'ament_cmake_args' from command line to 'None'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'catkin_cmake_args' from command line to 'None'
+[0.338s] Level 5:colcon.colcon_core.verb:set package 'WarehouseMsgs' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.338s] DEBUG:colcon.colcon_core.verb:Building package 'WarehouseMsgs' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cihangir/ros2_ws/build/WarehouseMsgs', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cihangir/ros2_ws/install/WarehouseMsgs', 'merge_install': False, 'path': '/home/cihangir/ros2_ws/src/WarehouseMsgs', 'symlink_install': False, 'test_result_base': None}
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'cmake_args' from command line to 'None'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'cmake_target' from command line to 'None'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'cmake_clean_cache' from command line to 'False'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'cmake_clean_first' from command line to 'False'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'cmake_force_configure' from command line to 'False'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'ament_cmake_args' from command line to 'None'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'catkin_cmake_args' from command line to 'None'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseRouter' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.339s] DEBUG:colcon.colcon_core.verb:Building package 'WarehouseRouter' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cihangir/ros2_ws/build/WarehouseRouter', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cihangir/ros2_ws/install/WarehouseRouter', 'merge_install': False, 'path': '/home/cihangir/ros2_ws/src/WarehouseRouter', 'symlink_install': False, 'test_result_base': None}
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'cmake_args' from command line to 'None'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'cmake_target' from command line to 'None'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'cmake_clean_cache' from command line to 'False'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'cmake_clean_first' from command line to 'False'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'cmake_force_configure' from command line to 'False'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'ament_cmake_args' from command line to 'None'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'catkin_cmake_args' from command line to 'None'
+[0.339s] Level 5:colcon.colcon_core.verb:set package 'WarehouseSrvs' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.339s] DEBUG:colcon.colcon_core.verb:Building package 'WarehouseSrvs' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cihangir/ros2_ws/build/WarehouseSrvs', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cihangir/ros2_ws/install/WarehouseSrvs', 'merge_install': False, 'path': '/home/cihangir/ros2_ws/src/WarehouseSrvs', 'symlink_install': False, 'test_result_base': None}
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'cmake_args' from command line to 'None'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'cmake_target' from command line to 'None'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'cmake_clean_cache' from command line to 'False'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'cmake_clean_first' from command line to 'False'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'cmake_force_configure' from command line to 'False'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'ament_cmake_args' from command line to 'None'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'catkin_cmake_args' from command line to 'None'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WarehouseTools' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.340s] DEBUG:colcon.colcon_core.verb:Building package 'WarehouseTools' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cihangir/ros2_ws/build/WarehouseTools', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cihangir/ros2_ws/install/WarehouseTools', 'merge_install': False, 'path': '/home/cihangir/ros2_ws/src/WarehouseTools', 'symlink_install': False, 'test_result_base': None}
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'cmake_args' from command line to 'None'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'cmake_target' from command line to 'None'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'cmake_clean_cache' from command line to 'False'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'cmake_clean_first' from command line to 'False'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'cmake_force_configure' from command line to 'False'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'ament_cmake_args' from command line to 'None'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'catkin_cmake_args' from command line to 'None'
+[0.340s] Level 5:colcon.colcon_core.verb:set package 'WorldServer' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.340s] DEBUG:colcon.colcon_core.verb:Building package 'WorldServer' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cihangir/ros2_ws/build/WorldServer', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cihangir/ros2_ws/install/WorldServer', 'merge_install': False, 'path': '/home/cihangir/ros2_ws/src/WorldServer', 'symlink_install': False, 'test_result_base': None}
+[0.341s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.341s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.342s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/cihangir/ros2_ws/src/ReservationServer' with build type 'ament_python'
+[0.342s] Level 1:colcon.colcon_core.shell:create_environment_hook('ReservationServer', 'ament_prefix_path')
+[0.343s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.344s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/hook/ament_prefix_path.ps1'
+[0.344s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/hook/ament_prefix_path.dsv'
+[0.345s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/hook/ament_prefix_path.sh'
+[0.345s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.345s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.348s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/cihangir/ros2_ws/src/WarehouseActions' with build type 'ament_python'
+[0.348s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseActions', 'ament_prefix_path')
+[0.348s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/hook/ament_prefix_path.ps1'
+[0.349s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/hook/ament_prefix_path.dsv'
+[0.349s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/hook/ament_prefix_path.sh'
+[0.349s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.349s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.351s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/cihangir/ros2_ws/src/WarehouseAllocator' with build type 'ament_python'
+[0.352s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseAllocator', 'ament_prefix_path')
+[0.352s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/hook/ament_prefix_path.ps1'
+[0.352s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/hook/ament_prefix_path.dsv'
+[0.352s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/hook/ament_prefix_path.sh'
+[0.353s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.353s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.355s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/home/cihangir/ros2_ws/src/WarehouseMsgs' with build type 'ament_cmake'
+[0.355s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/cihangir/ros2_ws/src/WarehouseMsgs'
+[0.355s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.355s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.357s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/cihangir/ros2_ws/src/WarehouseRouter' with build type 'ament_python'
+[0.357s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseRouter', 'ament_prefix_path')
+[0.358s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/hook/ament_prefix_path.ps1'
+[0.358s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/hook/ament_prefix_path.dsv'
+[0.358s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/hook/ament_prefix_path.sh'
+[0.359s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.359s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.361s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/home/cihangir/ros2_ws/src/WarehouseSrvs' with build type 'ament_cmake'
+[0.361s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/cihangir/ros2_ws/src/WarehouseSrvs'
+[0.361s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.361s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.363s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/cihangir/ros2_ws/src/WarehouseTools' with build type 'ament_python'
+[0.363s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseTools', 'ament_prefix_path')
+[0.363s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/hook/ament_prefix_path.ps1'
+[0.364s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/hook/ament_prefix_path.dsv'
+[0.364s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/hook/ament_prefix_path.sh'
+[0.365s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.365s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.367s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/cihangir/ros2_ws/src/WorldServer' with build type 'ament_python'
+[0.367s] Level 1:colcon.colcon_core.shell:create_environment_hook('WorldServer', 'ament_prefix_path')
+[0.367s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/hook/ament_prefix_path.ps1'
+[0.367s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/hook/ament_prefix_path.dsv'
+[0.368s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/hook/ament_prefix_path.sh'
+[0.368s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.368s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.586s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/cihangir/ros2_ws/src/ReservationServer'
+[0.587s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.587s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.800s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/cihangir/ros2_ws/src/WarehouseActions'
+[0.800s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.800s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.027s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/cihangir/ros2_ws/src/WarehouseAllocator'
+[1.028s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.028s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.032s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/build/WarehouseMsgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/ros2_ws/src/WarehouseMsgs -DCMAKE_INSTALL_PREFIX=/home/cihangir/ros2_ws/install/WarehouseMsgs
+[1.264s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/cihangir/ros2_ws/src/WarehouseRouter'
+[1.264s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.264s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.270s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/build/WarehouseSrvs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/ros2_ws/src/WarehouseSrvs -DCMAKE_INSTALL_PREFIX=/home/cihangir/ros2_ws/install/WarehouseSrvs
+[1.511s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/cihangir/ros2_ws/src/WarehouseTools'
+[1.511s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.511s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.764s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/cihangir/ros2_ws/src/WorldServer'
+[1.764s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.764s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.769s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/build/WarehouseMsgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/ros2_ws/src/WarehouseMsgs -DCMAKE_INSTALL_PREFIX=/home/cihangir/ros2_ws/install/WarehouseMsgs
+[1.770s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/build/WarehouseMsgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/ros2_ws/build/WarehouseMsgs -- -j12 -l12
+[1.809s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/build/WarehouseMsgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/ros2_ws/build/WarehouseMsgs -- -j12 -l12
+[1.820s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/build/WarehouseMsgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/ros2_ws/build/WarehouseMsgs
+[1.833s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WarehouseMsgs)
+[1.833s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/build/WarehouseMsgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/ros2_ws/build/WarehouseMsgs
+[1.839s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs' for CMake module files
+[1.840s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs' for CMake config files
+[1.840s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseMsgs', 'cmake_prefix_path')
+[1.841s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/hook/cmake_prefix_path.ps1'
+[1.841s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/hook/cmake_prefix_path.dsv'
+[1.842s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/hook/cmake_prefix_path.sh'
+[1.843s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs/bin'
+[1.843s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs/lib/pkgconfig/WarehouseMsgs.pc'
+[1.843s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs/lib/python3.10/site-packages'
+[1.844s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs/bin'
+[1.844s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.ps1'
+[1.846s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.dsv'
+[1.847s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.sh'
+[1.848s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.bash'
+[1.850s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.zsh'
+[1.851s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WarehouseMsgs/share/colcon-core/packages/WarehouseMsgs)
+[1.852s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WarehouseMsgs)
+[1.852s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs' for CMake module files
+[1.853s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs' for CMake config files
+[1.853s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseMsgs', 'cmake_prefix_path')
+[1.853s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/hook/cmake_prefix_path.ps1'
+[1.854s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/hook/cmake_prefix_path.dsv'
+[1.855s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/hook/cmake_prefix_path.sh'
+[1.855s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs/bin'
+[1.855s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs/lib/pkgconfig/WarehouseMsgs.pc'
+[1.856s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs/lib/python3.10/site-packages'
+[1.856s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseMsgs/bin'
+[1.857s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.ps1'
+[1.858s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.dsv'
+[1.859s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.sh'
+[1.860s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.bash'
+[1.860s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.zsh'
+[1.861s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WarehouseMsgs/share/colcon-core/packages/WarehouseMsgs)
+[1.870s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/build/WarehouseSrvs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/ros2_ws/src/WarehouseSrvs -DCMAKE_INSTALL_PREFIX=/home/cihangir/ros2_ws/install/WarehouseSrvs
+[1.872s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/build/WarehouseSrvs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/ros2_ws/build/WarehouseSrvs -- -j12 -l12
+[1.912s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/build/WarehouseSrvs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/ros2_ws/build/WarehouseSrvs -- -j12 -l12
+[1.913s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/build/WarehouseSrvs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/ros2_ws/build/WarehouseSrvs
+[1.925s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WarehouseSrvs)
+[1.926s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs' for CMake module files
+[1.926s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/build/WarehouseSrvs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/ros2_ws/build/WarehouseSrvs
+[1.927s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs' for CMake config files
+[1.927s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseSrvs', 'cmake_prefix_path')
+[1.927s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/hook/cmake_prefix_path.ps1'
+[1.928s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/hook/cmake_prefix_path.dsv'
+[1.929s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/hook/cmake_prefix_path.sh'
+[1.929s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs/bin'
+[1.929s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs/lib/pkgconfig/WarehouseSrvs.pc'
+[1.930s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs/lib/python3.10/site-packages'
+[1.930s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs/bin'
+[1.931s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.ps1'
+[1.931s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.dsv'
+[1.932s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.sh'
+[1.933s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.bash'
+[1.933s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.zsh'
+[1.934s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WarehouseSrvs/share/colcon-core/packages/WarehouseSrvs)
+[1.934s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WarehouseSrvs)
+[1.935s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs' for CMake module files
+[1.935s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs' for CMake config files
+[1.936s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseSrvs', 'cmake_prefix_path')
+[1.936s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/hook/cmake_prefix_path.ps1'
+[1.937s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/hook/cmake_prefix_path.dsv'
+[1.937s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/hook/cmake_prefix_path.sh'
+[1.938s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs/bin'
+[1.938s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs/lib/pkgconfig/WarehouseSrvs.pc'
+[1.938s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs/lib/python3.10/site-packages'
+[1.939s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseSrvs/bin'
+[1.940s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.ps1'
+[1.940s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.dsv'
+[1.941s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.sh'
+[1.942s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.bash'
+[1.942s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseSrvs/share/WarehouseSrvs/package.zsh'
+[1.943s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WarehouseSrvs/share/colcon-core/packages/WarehouseSrvs)
+[2.174s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/src/ReservationServer': PYTHONPATH=/home/cihangir/ros2_ws/build/ReservationServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/ReservationServer build --build-base /home/cihangir/ros2_ws/build/ReservationServer/build install --record /home/cihangir/ros2_ws/build/ReservationServer/install.log --single-version-externally-managed install_data
+[2.175s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/src/WarehouseActions': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseActions/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseActions build --build-base /home/cihangir/ros2_ws/build/WarehouseActions/build install --record /home/cihangir/ros2_ws/build/WarehouseActions/install.log --single-version-externally-managed install_data
+[2.194s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/src/WarehouseRouter': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseRouter/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseRouter build --build-base /home/cihangir/ros2_ws/build/WarehouseRouter/build install --record /home/cihangir/ros2_ws/build/WarehouseRouter/install.log --single-version-externally-managed install_data
+[2.199s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/src/WarehouseTools': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseTools build --build-base /home/cihangir/ros2_ws/build/WarehouseTools/build install --record /home/cihangir/ros2_ws/build/WarehouseTools/install.log --single-version-externally-managed install_data
+[2.237s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/src/WarehouseAllocator': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseAllocator/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseAllocator build --build-base /home/cihangir/ros2_ws/build/WarehouseAllocator/build install --record /home/cihangir/ros2_ws/build/WarehouseAllocator/install.log --single-version-externally-managed install_data
+[2.243s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cihangir/ros2_ws/src/WorldServer': PYTHONPATH=/home/cihangir/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/ros2_ws/build/WorldServer/build install --record /home/cihangir/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data
+[2.514s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/ReservationServer' for CMake module files
+[2.516s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/src/ReservationServer' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/ReservationServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/ReservationServer build --build-base /home/cihangir/ros2_ws/build/ReservationServer/build install --record /home/cihangir/ros2_ws/build/ReservationServer/install.log --single-version-externally-managed install_data
+[2.516s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/ReservationServer' for CMake config files
+[2.518s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/ReservationServer/lib'
+[2.518s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/ReservationServer/bin'
+[2.519s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/ReservationServer/lib/pkgconfig/ReservationServer.pc'
+[2.519s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages'
+[2.519s] Level 1:colcon.colcon_core.shell:create_environment_hook('ReservationServer', 'pythonpath')
+[2.520s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/hook/pythonpath.ps1'
+[2.521s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/hook/pythonpath.dsv'
+[2.523s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/hook/pythonpath.sh'
+[2.526s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/ReservationServer/bin'
+[2.526s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(ReservationServer)
+[2.526s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/package.ps1'
+[2.528s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/package.dsv'
+[2.528s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/package.sh'
+[2.529s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/package.bash'
+[2.530s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer/package.zsh'
+[2.531s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/ReservationServer/share/colcon-core/packages/ReservationServer)
+[2.533s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseActions' for CMake module files
+[2.534s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/src/WarehouseActions' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseActions/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseActions build --build-base /home/cihangir/ros2_ws/build/WarehouseActions/build install --record /home/cihangir/ros2_ws/build/WarehouseActions/install.log --single-version-externally-managed install_data
+[2.534s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseActions' for CMake config files
+[2.535s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseActions/lib'
+[2.535s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseActions/bin'
+[2.535s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseActions/lib/pkgconfig/WarehouseActions.pc'
+[2.535s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages'
+[2.536s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseActions', 'pythonpath')
+[2.536s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/hook/pythonpath.ps1'
+[2.537s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/hook/pythonpath.dsv'
+[2.537s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/hook/pythonpath.sh'
+[2.538s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseActions/bin'
+[2.538s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WarehouseActions)
+[2.539s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/package.ps1'
+[2.539s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/package.dsv'
+[2.540s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/package.sh'
+[2.540s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/package.bash'
+[2.541s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseActions/share/WarehouseActions/package.zsh'
+[2.541s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WarehouseActions/share/colcon-core/packages/WarehouseActions)
+[2.554s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseTools' for CMake module files
+[2.555s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/src/WarehouseTools' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseTools build --build-base /home/cihangir/ros2_ws/build/WarehouseTools/build install --record /home/cihangir/ros2_ws/build/WarehouseTools/install.log --single-version-externally-managed install_data
+[2.555s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseTools' for CMake config files
+[2.556s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseTools/lib'
+[2.556s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseTools/bin'
+[2.556s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseTools/lib/pkgconfig/WarehouseTools.pc'
+[2.557s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages'
+[2.557s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseTools', 'pythonpath')
+[2.557s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/hook/pythonpath.ps1'
+[2.557s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/hook/pythonpath.dsv'
+[2.558s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/hook/pythonpath.sh'
+[2.559s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseTools/bin'
+[2.559s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WarehouseTools)
+[2.560s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/package.ps1'
+[2.560s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/package.dsv'
+[2.561s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/package.sh'
+[2.561s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/package.bash'
+[2.562s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseTools/share/WarehouseTools/package.zsh'
+[2.562s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WarehouseTools/share/colcon-core/packages/WarehouseTools)
+[2.563s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseRouter' for CMake module files
+[2.564s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/src/WarehouseRouter' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseRouter/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseRouter build --build-base /home/cihangir/ros2_ws/build/WarehouseRouter/build install --record /home/cihangir/ros2_ws/build/WarehouseRouter/install.log --single-version-externally-managed install_data
+[2.564s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseRouter' for CMake config files
+[2.565s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseRouter/lib'
+[2.565s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseRouter/bin'
+[2.565s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseRouter/lib/pkgconfig/WarehouseRouter.pc'
+[2.565s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages'
+[2.565s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseRouter', 'pythonpath')
+[2.566s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/hook/pythonpath.ps1'
+[2.566s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/hook/pythonpath.dsv'
+[2.566s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/hook/pythonpath.sh'
+[2.567s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseRouter/bin'
+[2.567s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WarehouseRouter)
+[2.567s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/package.ps1'
+[2.568s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/package.dsv'
+[2.568s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/package.sh'
+[2.569s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/package.bash'
+[2.569s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseRouter/share/WarehouseRouter/package.zsh'
+[2.569s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WarehouseRouter/share/colcon-core/packages/WarehouseRouter)
+[2.576s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseAllocator' for CMake module files
+[2.576s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/src/WarehouseAllocator' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseAllocator/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseAllocator build --build-base /home/cihangir/ros2_ws/build/WarehouseAllocator/build install --record /home/cihangir/ros2_ws/build/WarehouseAllocator/install.log --single-version-externally-managed install_data
+[2.577s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseAllocator' for CMake config files
+[2.577s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseAllocator/lib'
+[2.577s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseAllocator/bin'
+[2.577s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseAllocator/lib/pkgconfig/WarehouseAllocator.pc'
+[2.578s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages'
+[2.578s] Level 1:colcon.colcon_core.shell:create_environment_hook('WarehouseAllocator', 'pythonpath')
+[2.578s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/hook/pythonpath.ps1'
+[2.578s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/hook/pythonpath.dsv'
+[2.579s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/hook/pythonpath.sh'
+[2.579s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WarehouseAllocator/bin'
+[2.579s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WarehouseAllocator)
+[2.579s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/package.ps1'
+[2.580s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/package.dsv'
+[2.580s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/package.sh'
+[2.581s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/package.bash'
+[2.581s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator/package.zsh'
+[2.581s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WarehouseAllocator/share/colcon-core/packages/WarehouseAllocator)
+[2.584s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WorldServer' for CMake module files
+[2.584s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cihangir/ros2_ws/src/WorldServer' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/ros2_ws/build/WorldServer/build install --record /home/cihangir/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data
+[2.584s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WorldServer' for CMake config files
+[2.585s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WorldServer/lib'
+[2.585s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WorldServer/bin'
+[2.585s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WorldServer/lib/pkgconfig/WorldServer.pc'
+[2.585s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages'
+[2.585s] Level 1:colcon.colcon_core.shell:create_environment_hook('WorldServer', 'pythonpath')
+[2.585s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/hook/pythonpath.ps1'
+[2.586s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/hook/pythonpath.dsv'
+[2.586s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/hook/pythonpath.sh'
+[2.587s] Level 1:colcon.colcon_core.environment:checking '/home/cihangir/ros2_ws/install/WorldServer/bin'
+[2.587s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(WorldServer)
+[2.587s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/package.ps1'
+[2.587s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/package.dsv'
+[2.588s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/package.sh'
+[2.588s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/package.bash'
+[2.589s] INFO:colcon.colcon_core.shell:Creating package script '/home/cihangir/ros2_ws/install/WorldServer/share/WorldServer/package.zsh'
+[2.589s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cihangir/ros2_ws/install/WorldServer/share/colcon-core/packages/WorldServer)
+[2.589s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[2.590s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[2.590s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[2.590s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[2.595s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[2.595s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[2.595s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[2.605s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[2.605s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/cihangir/ros2_ws/install/local_setup.ps1'
+[2.606s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/cihangir/ros2_ws/install/_local_setup_util_ps1.py'
+[2.607s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/cihangir/ros2_ws/install/setup.ps1'
+[2.608s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/cihangir/ros2_ws/install/local_setup.sh'
+[2.609s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/cihangir/ros2_ws/install/_local_setup_util_sh.py'
+[2.609s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/cihangir/ros2_ws/install/setup.sh'
+[2.610s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/cihangir/ros2_ws/install/local_setup.bash'
+[2.610s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/cihangir/ros2_ws/install/setup.bash'
+[2.611s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/cihangir/ros2_ws/install/local_setup.zsh'
+[2.611s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/cihangir/ros2_ws/install/setup.zsh'

@@ -1,0 +1,15 @@
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/ament_index/resource_index/package_run_dependencies/WarehouseMsgs
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/ament_index/resource_index/parent_prefix_path/WarehouseMsgs
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/environment/ament_prefix_path.sh
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/environment/ament_prefix_path.dsv
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/environment/path.sh
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/environment/path.dsv
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/local_setup.bash
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/local_setup.sh
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/local_setup.zsh
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/local_setup.dsv
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.dsv
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/ament_index/resource_index/packages/WarehouseMsgs
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/cmake/WarehouseMsgsConfig.cmake
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/cmake/WarehouseMsgsConfig-version.cmake
+/home/cihangir/ros2_ws/install/WarehouseMsgs/share/WarehouseMsgs/package.xml

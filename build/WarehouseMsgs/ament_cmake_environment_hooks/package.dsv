@@ -1,0 +1,4 @@
+source;share/WarehouseMsgs/local_setup.bash
+source;share/WarehouseMsgs/local_setup.dsv
+source;share/WarehouseMsgs/local_setup.sh
+source;share/WarehouseMsgs/local_setup.zsh

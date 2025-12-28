@@ -1,0 +1,6 @@
+source;share/WarehouseRouter/hook/pythonpath.ps1
+source;share/WarehouseRouter/hook/pythonpath.dsv
+source;share/WarehouseRouter/hook/pythonpath.sh
+source;share/WarehouseRouter/hook/ament_prefix_path.ps1
+source;share/WarehouseRouter/hook/ament_prefix_path.dsv
+source;share/WarehouseRouter/hook/ament_prefix_path.sh

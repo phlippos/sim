@@ -1,0 +1,21 @@
+[1.831s] Invoking command in '/home/cihangir/ros2_ws/src/ReservationServer': PYTHONPATH=/home/cihangir/ros2_ws/build/ReservationServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/ReservationServer build --build-base /home/cihangir/ros2_ws/build/ReservationServer/build install --record /home/cihangir/ros2_ws/build/ReservationServer/install.log --single-version-externally-managed install_data
+[2.099s] running egg_info
+[2.100s] writing ../../build/ReservationServer/ReservationServer.egg-info/PKG-INFO
+[2.102s] writing dependency_links to ../../build/ReservationServer/ReservationServer.egg-info/dependency_links.txt
+[2.102s] writing entry points to ../../build/ReservationServer/ReservationServer.egg-info/entry_points.txt
+[2.102s] writing requirements to ../../build/ReservationServer/ReservationServer.egg-info/requires.txt
+[2.102s] writing top-level names to ../../build/ReservationServer/ReservationServer.egg-info/top_level.txt
+[2.104s] reading manifest file '../../build/ReservationServer/ReservationServer.egg-info/SOURCES.txt'
+[2.105s] adding license file 'LICENSE'
+[2.105s] writing manifest file '../../build/ReservationServer/ReservationServer.egg-info/SOURCES.txt'
+[2.106s] running build
+[2.106s] running build_py
+[2.106s] running install
+[2.107s] running install_lib
+[2.108s] running install_data
+[2.108s] running install_egg_info
+[2.111s] removing '/home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages/ReservationServer-0.0.0-py3.10.egg-info' (and everything under it)
+[2.112s] Copying ../../build/ReservationServer/ReservationServer.egg-info to /home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages/ReservationServer-0.0.0-py3.10.egg-info
+[2.112s] running install_scripts
+[2.133s] writing list of installed files to '/home/cihangir/ros2_ws/build/ReservationServer/install.log'
+[2.173s] Invoked command in '/home/cihangir/ros2_ws/src/ReservationServer' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/ReservationServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/ReservationServer build --build-base /home/cihangir/ros2_ws/build/ReservationServer/build install --record /home/cihangir/ros2_ws/build/ReservationServer/install.log --single-version-externally-managed install_data

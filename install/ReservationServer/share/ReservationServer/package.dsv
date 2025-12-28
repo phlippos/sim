@@ -1,0 +1,6 @@
+source;share/ReservationServer/hook/pythonpath.ps1
+source;share/ReservationServer/hook/pythonpath.dsv
+source;share/ReservationServer/hook/pythonpath.sh
+source;share/ReservationServer/hook/ament_prefix_path.ps1
+source;share/ReservationServer/hook/ament_prefix_path.dsv
+source;share/ReservationServer/hook/ament_prefix_path.sh
