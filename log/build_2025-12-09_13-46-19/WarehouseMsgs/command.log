@@ -1,6 +1,0 @@
-Invoking command in '/home/cihangir/ros2_ws/build/WarehouseMsgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/ros2_ws/src/WarehouseMsgs -DCMAKE_INSTALL_PREFIX=/home/cihangir/ros2_ws/install/WarehouseMsgs
-Invoked command in '/home/cihangir/ros2_ws/build/WarehouseMsgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/ros2_ws/src/WarehouseMsgs -DCMAKE_INSTALL_PREFIX=/home/cihangir/ros2_ws/install/WarehouseMsgs
-Invoking command in '/home/cihangir/ros2_ws/build/WarehouseMsgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/ros2_ws/build/WarehouseMsgs -- -j12 -l12
-Invoked command in '/home/cihangir/ros2_ws/build/WarehouseMsgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/ros2_ws/build/WarehouseMsgs -- -j12 -l12
-Invoking command in '/home/cihangir/ros2_ws/build/WarehouseMsgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/ros2_ws/build/WarehouseMsgs
-Invoked command in '/home/cihangir/ros2_ws/build/WarehouseMsgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/ros2_ws/build/WarehouseMsgs

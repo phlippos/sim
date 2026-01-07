@@ -4,18 +4,23 @@ from HolonomicKinematics import HolonomicKinematics
 from DynamicsIntegrator import DynamicsIntegrator
 from TfPublisher import TfPublisher
 from OdometryPublisher import OdometryPublisher
+from PathFollower import PathFollower
+from WorldModel import WorldModel
+from AgentStatePublisher import AgentStatePublisher
+import rclpy 
+from rclpy.node import Node
 
-
-
-class WorldNode:
+class WorldNode(Node):
 
     def __init__(self):
+        super().__init__("WorldNode")
         self._clockPublisher : Any = ClockPublisher()
         self._clockPublisher.load()
         self._dt = self._clockPublisher.getDeltaTime()
         self._logEveryNTicks : int
         self._grid = GridMap()
         self._world = WorldModel(self._grid)
+        self._world.init()
         self._kin = HolonomicKinematics()
         self._integrator = DynamicsIntegrator(
             world = self._world,
@@ -24,6 +29,9 @@ class WorldNode:
         )
         self._tfPublisher = TfPublisher()
         self._odometryPublisher = OdometryPublisher()
+        self._pathFollower = PathFollower()
+        self._agentStatePublisher = AgentStatePublisher()
+        self._timer = self.create_timer(self._dt, self._onTick)
 
 
     def _onTick(self):
@@ -65,9 +73,19 @@ class WorldNode:
         self._clockPublisher.tickOnce() # advances sim time and publish /clock
         current_t = self._clockPublisher.getCurrentT()
         self._world.beginTick(current_t)
+        self._pathFollower.publish_all_for_orca(self._world, current_t, self._dt )
         self._integrator.step(current_t)
         self._world.commitTick()
-        snapshots = self._world.getSnapshot()
+        snapshot = self._world.getSnapshot()
+        self._agentStatePublisher.publish_agent_states(snapshot,self._dt,self._clockPublisher.getTickIndex())
         self._tfPublisher.tick_publish(snapshot)
         self._odometryPublisher.tick_publish(snapshot)
 
+def main():
+    rclpy.init(args = None)
+    world_node = WorldNode()
+    rclpy.spin(world_node)
+    rclpy.shutdown()
+
+if __name__ == "__main__":
+    main()

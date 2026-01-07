@@ -1,3 +1,0 @@
-Time stamped
-AgentState states[]
- 

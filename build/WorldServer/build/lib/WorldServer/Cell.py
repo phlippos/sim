@@ -16,5 +16,9 @@ class Cell :
     
     def setIsDoor(self , isDoor):
         self.isDoor = isDoor
+
+    def getOccupied(self):
+        return self.occupied
+
     def __str__(self):
         return ','.join(map(str,[self.cx,self.cy,self.occupied]))

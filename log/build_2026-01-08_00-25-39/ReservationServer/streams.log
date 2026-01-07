@@ -1,0 +1,34 @@
+[2.650s] Invoking command in '/home/cihangir/ros2_ws/src/ReservationServer': PYTHONPATH=/home/cihangir/ros2_ws/build/ReservationServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/ReservationServer build --build-base /home/cihangir/ros2_ws/build/ReservationServer/build install --record /home/cihangir/ros2_ws/build/ReservationServer/install.log --single-version-externally-managed install_data
+[3.072s] running egg_info
+[3.072s] creating ../../build/ReservationServer/ReservationServer.egg-info
+[3.073s] writing ../../build/ReservationServer/ReservationServer.egg-info/PKG-INFO
+[3.073s] writing dependency_links to ../../build/ReservationServer/ReservationServer.egg-info/dependency_links.txt
+[3.073s] writing entry points to ../../build/ReservationServer/ReservationServer.egg-info/entry_points.txt
+[3.074s] writing requirements to ../../build/ReservationServer/ReservationServer.egg-info/requires.txt
+[3.074s] writing top-level names to ../../build/ReservationServer/ReservationServer.egg-info/top_level.txt
+[3.074s] writing manifest file '../../build/ReservationServer/ReservationServer.egg-info/SOURCES.txt'
+[3.076s] reading manifest file '../../build/ReservationServer/ReservationServer.egg-info/SOURCES.txt'
+[3.078s] adding license file 'LICENSE'
+[3.078s] writing manifest file '../../build/ReservationServer/ReservationServer.egg-info/SOURCES.txt'
+[3.079s] running build
+[3.079s] running build_py
+[3.079s] creating /home/cihangir/ros2_ws/build/ReservationServer/build
+[3.079s] creating /home/cihangir/ros2_ws/build/ReservationServer/build/lib
+[3.079s] creating /home/cihangir/ros2_ws/build/ReservationServer/build/lib/ReservationServer
+[3.079s] copying ReservationServer/__init__.py -> /home/cihangir/ros2_ws/build/ReservationServer/build/lib/ReservationServer
+[3.079s] running install
+[3.080s] running install_lib
+[3.081s] creating /home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages/ReservationServer
+[3.081s] copying /home/cihangir/ros2_ws/build/ReservationServer/build/lib/ReservationServer/__init__.py -> /home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages/ReservationServer
+[3.082s] byte-compiling /home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages/ReservationServer/__init__.py to __init__.cpython-310.pyc
+[3.082s] running install_data
+[3.082s] creating /home/cihangir/ros2_ws/install/ReservationServer/share/ament_index
+[3.084s] creating /home/cihangir/ros2_ws/install/ReservationServer/share/ament_index/resource_index
+[3.084s] creating /home/cihangir/ros2_ws/install/ReservationServer/share/ament_index/resource_index/packages
+[3.084s] copying resource/ReservationServer -> /home/cihangir/ros2_ws/install/ReservationServer/share/ament_index/resource_index/packages
+[3.084s] copying package.xml -> /home/cihangir/ros2_ws/install/ReservationServer/share/ReservationServer
+[3.084s] running install_egg_info
+[3.087s] Copying ../../build/ReservationServer/ReservationServer.egg-info to /home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages/ReservationServer-0.0.0-py3.10.egg-info
+[3.087s] running install_scripts
+[3.121s] writing list of installed files to '/home/cihangir/ros2_ws/build/ReservationServer/install.log'
+[3.198s] Invoked command in '/home/cihangir/ros2_ws/src/ReservationServer' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/ReservationServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/ReservationServer build --build-base /home/cihangir/ros2_ws/build/ReservationServer/build install --record /home/cihangir/ros2_ws/build/ReservationServer/install.log --single-version-externally-managed install_data

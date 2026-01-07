@@ -8,12 +8,17 @@ from map_msgs.msg import OccupancyGridUpdate
 
 
 import yaml
-from collections import deque
+from collections import deque, namedtuple
 import math
+import hashlib
+import struct
 
 from EMapMask import *
 from Cell import *
 from EOrientation import *
+from Config import Config
+
+Point = namedtuple("Point", ["x", "y"])
 
 class GridMap(Node):
     """
@@ -25,13 +30,17 @@ class GridMap(Node):
         super().__init__("GridMapNode")
         self.map_publisher = self.create_publisher(OccupancyGrid,"/map",10)
         self.freeNeighbors = dict()
-        
-    def load(self,width : int , height : int , resolution : int , origin : tuple , data : list):
-        self.width = width
-        self.height = height
-        self.resolution = resolution
-        self.origin = origin
-        self.data = data
+        self._mapVersion = 0
+
+    def load(self):
+        mapData = GridMap.readMapYAMLFile()
+
+        self.width = mapData["width"]
+        self.height = mapData["height"]
+        self.resolution = mapData["resolution"]
+        self.origin: Point = Point(mapData["origin"]["x"], mapData["origin"]["y"])
+        self.rotation = mapData["rotation"]
+        self.data = mapData["data"]
         self.isCorridor = [[False for j in range(self.width)] for i in range(self.height)]
         self.isDoor = [[False for j in range(self.width)] for i in range(self.height)]
         
@@ -43,7 +52,14 @@ class GridMap(Node):
         self.BFS(0,0,[self.maskMapHelper],[self.addFreeNeighbors])
         self.flatten2DArray = list(item.occupied  for row in self.data for item in row)
         self.corridorDoorTagging()
+        self._mapHash = GridMap.computeMapHash(self.data)
         self.timer = self.create_timer(0.1,self.mapPublisher)
+
+    def getMapHash(self):
+        return self._mapHash
+    
+    def getMapVersion(self):
+        return self._mapVersion
 
     def mapPublisher(self):
         occupancyGrid = OccupancyGrid()
@@ -52,8 +68,8 @@ class GridMap(Node):
         occupancyGrid.info.resolution = self.resolution
         occupancyGrid.info.width = self.width
         occupancyGrid.info.height = self.height
-        occupancyGrid.info.origin.position.x = 0.0
-        occupancyGrid.info.origin.position.y = 0.0
+        occupancyGrid.info.origin.position.x = self.origin.x
+        occupancyGrid.info.origin.position.y = self.origin.y
         occupancyGrid.info.origin.position.z = 0.0
         occupancyGrid.info.origin.orientation.x = 0.0
         occupancyGrid.info.origin.orientation.y = 0.0
@@ -84,28 +100,31 @@ class GridMap(Node):
             if self.inBounds(adjacent_candidate[0],adjacent_candidate[1]):
                 if mustFree and not self.isFree(self.data[adjacent_candidate[1]][adjacent_candidate[0]]):
                     continue
-                print(cell,adjacent_candidate)
                 adjacents.append((self.data[adjacents_candidate[adjacent_idx][1]][adjacents_candidate[adjacent_idx][0]],adjacents_candidate[adjacent_idx][2]))
         return adjacents
 
-    def cellToWorld(self , cell):
-        dx = (cell.cx + 0.5)*self.resolution
-        dy = (cell.cy + 0.5)*self.resolution
-        xMap = self.origin[0] + math.cos(self.rotation)*dx - math.sin(self.rotation)*dy
-        yMap = self.origin[1] + math.sin(self.rotation)*dx + math.cos(self.rotation)*dy
-        return (xMap,yMap)
+    def cellToWorld(self, cell):
+        dx = (cell.cx + 0.5) * self.resolution
+        dy = (cell.cy + 0.5) * self.resolution
+        xMap = self.origin.x + math.cos(self.rotation) * dx - math.sin(self.rotation) * dy
+        yMap = self.origin.y + math.sin(self.rotation) * dx + math.cos(self.rotation) * dy
+        return (xMap, yMap)
 
-    def worldToCell(self , xMap , yMap):
-        px = xMap - self.origin[0]
-        py = yMap - self.origin[0]
 
-        ux = math.cos(self.rotation)*px + math.sin(self.rotation)*py
-        uy = -math.sin(self.rotation)*px + math.cos(self.rotation)*py
+    def worldToCell(self, xMap, yMap):
+    	px = xMap - self.origin.x
+    	py = yMap - self.origin.y
 
-        cx = ux//self.resolution
-        cy = uy//self.resolution
-        return (cx,cy)
-    
+    	ux = math.cos(self.rotation) * px + math.sin(self.rotation) * py
+    	uy = -math.sin(self.rotation) * px + math.cos(self.rotation) * py
+
+    	cx = int(ux // self.resolution)
+    	cy = int(uy // self.resolution)
+
+    	if self.inBounds(cx, cy):
+            return self.data[cy][cx]
+    	return None
+
     def inBounds(self , cx, cy):
         if cx < 0 or cy < 0:
             return False
@@ -127,7 +146,7 @@ class GridMap(Node):
     @staticmethod
     def readMapYAMLFile():
         with open(Config.__get__("MAP_FILE_PATH") , "r") as mapFile:
-            return yaml.open(mapFile , Loader = yaml.SafeLoader)
+            return yaml.safe_load(mapFile)
 
     def BFS(self,startcx : int , startcy : int , nodeOps, edgeOps):
         queue = deque()
@@ -186,6 +205,19 @@ class GridMap(Node):
             if len(neighbors) == 1 and self.checkIsCorridor(neighbors[0],self.freeNeighbors[neighbors[0]]):
                 return True
         return False
+
+    @staticmethod
+    def computeMapHash(grid2D: list[list[Cell]]) -> str:
+        h = hashlib.sha256()
+        rows = len(grid2D)
+        cols = len(grid2D[0]) if rows else 0
+        h.update(struct.pack("<II", rows, cols))
+        pack_i32 = struct.Struct("<i").pack  # signed int32
+        for row in grid2D:
+            for cell in row:
+                v = int(cell.getOccupied())   # supports -1, 0, 100, etc.
+                h.update(pack_i32(v))
+        return h.hexdigest()
 
 # Test results
     def testResult(self):

@@ -10,4 +10,6 @@ class AgentSnapshot:
     wx: float
     wy: float
     omega: float
-    state: EAgentState 
+    state: int
+    has_active_path: bool
+    path_version: int

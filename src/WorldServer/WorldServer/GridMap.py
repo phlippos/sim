@@ -10,11 +10,13 @@ from map_msgs.msg import OccupancyGridUpdate
 import yaml
 from collections import deque, namedtuple
 import math
+import hashlib
+import struct
 
 from EMapMask import *
 from Cell import *
 from EOrientation import *
-
+from Config import Config
 
 Point = namedtuple("Point", ["x", "y"])
 
@@ -33,12 +35,12 @@ class GridMap(Node):
     def load(self):
         mapData = GridMap.readMapYAMLFile()
 
-        self.width = mapData.width
-        self.height = mapData.height
-        self.resolution = mapData.resolution
-        self.origin: Point = Point(mapData.origin.x, mapData.origin.y)
-        self.rotation = mapData.rotation
-        self.data = mapData.data
+        self.width = mapData["width"]
+        self.height = mapData["height"]
+        self.resolution = mapData["resolution"]
+        self.origin: Point = Point(mapData["origin"]["x"], mapData["origin"]["y"])
+        self.rotation = mapData["rotation"]
+        self.data = mapData["data"]
         self.isCorridor = [[False for j in range(self.width)] for i in range(self.height)]
         self.isDoor = [[False for j in range(self.width)] for i in range(self.height)]
         
@@ -98,7 +100,6 @@ class GridMap(Node):
             if self.inBounds(adjacent_candidate[0],adjacent_candidate[1]):
                 if mustFree and not self.isFree(self.data[adjacent_candidate[1]][adjacent_candidate[0]]):
                     continue
-                print(cell,adjacent_candidate)
                 adjacents.append((self.data[adjacents_candidate[adjacent_idx][1]][adjacents_candidate[adjacent_idx][0]],adjacents_candidate[adjacent_idx][2]))
         return adjacents
 
@@ -145,7 +146,7 @@ class GridMap(Node):
     @staticmethod
     def readMapYAMLFile():
         with open(Config.__get__("MAP_FILE_PATH") , "r") as mapFile:
-            return yaml.open(mapFile , Loader = yaml.SafeLoader)
+            return yaml.safe_load(mapFile)
 
     def BFS(self,startcx : int , startcy : int , nodeOps, edgeOps):
         queue = deque()

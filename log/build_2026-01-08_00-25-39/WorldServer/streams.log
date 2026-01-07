@@ -1,0 +1,102 @@
+[2.662s] Invoking command in '/home/cihangir/ros2_ws/src/WorldServer': PYTHONPATH=/home/cihangir/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/ros2_ws/build/WorldServer/build install --record /home/cihangir/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data
+[3.034s] running egg_info
+[3.034s] creating ../../build/WorldServer/WorldServer.egg-info
+[3.034s] writing ../../build/WorldServer/WorldServer.egg-info/PKG-INFO
+[3.034s] writing dependency_links to ../../build/WorldServer/WorldServer.egg-info/dependency_links.txt
+[3.035s] writing entry points to ../../build/WorldServer/WorldServer.egg-info/entry_points.txt
+[3.035s] writing requirements to ../../build/WorldServer/WorldServer.egg-info/requires.txt
+[3.036s] writing top-level names to ../../build/WorldServer/WorldServer.egg-info/top_level.txt
+[3.036s] writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[3.041s] reading manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[3.041s] adding license file 'LICENSE'
+[3.042s] writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[3.043s] running build
+[3.043s] running build_py
+[3.043s] creating /home/cihangir/ros2_ws/build/WorldServer/build
+[3.043s] creating /home/cihangir/ros2_ws/build/WorldServer/build/lib
+[3.043s] creating /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.044s] copying WorldServer/PathFollower.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.044s] copying WorldServer/__init__.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.044s] copying WorldServer/Agent.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.044s] copying WorldServer/AgentStatePublisher.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.045s] copying WorldServer/EOrientation.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.045s] copying WorldServer/WorldModel.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.045s] copying WorldServer/ClockPublisher.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.045s] copying WorldServer/TickSnapshot.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.045s] copying WorldServer/AgentSnapshot.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.046s] copying WorldServer/HolonomicKinematics.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.046s] copying WorldServer/EMapMask.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.046s] copying WorldServer/KinematicsModel.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.047s] copying WorldServer/Config.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.047s] copying WorldServer/DynamicsIntegrator.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.047s] copying WorldServer/WorldNode.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.047s] copying WorldServer/Cell.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.047s] copying WorldServer/EAgentStates.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.048s] copying WorldServer/OdometryPublisher.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.048s] copying WorldServer/GridMap.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.048s] copying WorldServer/bringup.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.048s] copying WorldServer/TfPublisher.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[3.049s] running install
+[3.049s] running install_lib
+[3.050s] creating /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.051s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/PathFollower.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.052s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/__init__.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.052s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/Agent.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.052s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/AgentStatePublisher.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.053s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/EOrientation.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldModel.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/ClockPublisher.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/TickSnapshot.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/AgentSnapshot.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/HolonomicKinematics.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/EMapMask.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/KinematicsModel.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/Config.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/DynamicsIntegrator.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldNode.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.054s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/Cell.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.055s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/EAgentStates.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.055s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/OdometryPublisher.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.055s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/GridMap.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.055s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/bringup.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.055s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/TfPublisher.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[3.056s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/PathFollower.py to PathFollower.cpython-310.pyc
+[3.061s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__init__.py to __init__.cpython-310.pyc
+[3.061s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Agent.py to Agent.cpython-310.pyc
+[3.063s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/AgentStatePublisher.py to AgentStatePublisher.cpython-310.pyc
+[3.063s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EOrientation.py to EOrientation.cpython-310.pyc
+[3.064s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldModel.py to WorldModel.cpython-310.pyc
+[3.065s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/ClockPublisher.py to ClockPublisher.cpython-310.pyc
+[3.066s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/TickSnapshot.py to TickSnapshot.cpython-310.pyc
+[3.066s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/AgentSnapshot.py to AgentSnapshot.cpython-310.pyc
+[3.066s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/HolonomicKinematics.py to HolonomicKinematics.cpython-310.pyc
+[3.067s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EMapMask.py to EMapMask.cpython-310.pyc
+[3.067s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/KinematicsModel.py to KinematicsModel.cpython-310.pyc
+[3.067s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Config.py to Config.cpython-310.pyc
+[3.068s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/DynamicsIntegrator.py to DynamicsIntegrator.cpython-310.pyc
+[3.069s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldNode.py to WorldNode.cpython-310.pyc
+[3.070s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Cell.py to Cell.cpython-310.pyc
+[3.070s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EAgentStates.py to EAgentStates.cpython-310.pyc
+[3.070s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/OdometryPublisher.py to OdometryPublisher.cpython-310.pyc
+[3.071s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/GridMap.py to GridMap.cpython-310.pyc
+[3.073s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/bringup.py to bringup.cpython-310.pyc
+[3.074s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/TfPublisher.py to TfPublisher.cpython-310.pyc
+[3.075s] running install_data
+[3.075s] creating /home/cihangir/ros2_ws/install/WorldServer/share/ament_index
+[3.075s] creating /home/cihangir/ros2_ws/install/WorldServer/share/ament_index/resource_index
+[3.075s] creating /home/cihangir/ros2_ws/install/WorldServer/share/ament_index/resource_index/packages
+[3.075s] copying resource/WorldServer -> /home/cihangir/ros2_ws/install/WorldServer/share/ament_index/resource_index/packages
+[3.076s] copying package.xml -> /home/cihangir/ros2_ws/install/WorldServer/share/WorldServer
+[3.076s] running install_egg_info
+[3.077s] Copying ../../build/WorldServer/WorldServer.egg-info to /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info
+[3.079s] running install_scripts
+[3.116s] Installing AgentStatePublisher script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[3.116s] Installing ClockPublisher script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[3.116s] Installing GridMap script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[3.116s] Installing OdometryPublisher script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[3.116s] Installing PathFollower script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[3.116s] Installing TfPublisher script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[3.116s] Installing WorldNode script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[3.116s] Installing bringup script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[3.117s] writing list of installed files to '/home/cihangir/ros2_ws/build/WorldServer/install.log'
+[3.189s] Invoked command in '/home/cihangir/ros2_ws/src/WorldServer' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/ros2_ws/build/WorldServer/build install --record /home/cihangir/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data

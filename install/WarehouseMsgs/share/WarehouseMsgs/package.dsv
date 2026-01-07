@@ -1,8 +1,0 @@
-source;share/WarehouseMsgs/hook/cmake_prefix_path.ps1
-source;share/WarehouseMsgs/hook/cmake_prefix_path.dsv
-source;share/WarehouseMsgs/hook/cmake_prefix_path.sh
-source;share/WarehouseMsgs/local_setup.bash
-source;share/WarehouseMsgs/local_setup.dsv
-source;share/WarehouseMsgs/local_setup.ps1
-source;share/WarehouseMsgs/local_setup.sh
-source;share/WarehouseMsgs/local_setup.zsh

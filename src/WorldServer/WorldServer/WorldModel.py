@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from typing import Tuple
 import hashlib
 import struct
-from rclpy.executors import MultiThreadExecutor
 
 from AgentSnapshot import *
 from TickSnapshot import *
@@ -123,7 +122,7 @@ class WorldModel:
             return False
 
         # Time must be monotonic (no plans starting in the past)
-        if timedPath.t0 < self._current_t:
+        if timedPath.header.stamp < self._current_t:
             self._rejectedJobs.append({
                 "op": "assignPath",
                 "agent_id": agentId,
@@ -195,7 +194,9 @@ class WorldModel:
                 agent_id,
                 *self._agents[agent_id].getPose(),
                 *self._agents[agent_id].getTwist(),
-                self._agents[agent_id].getState()
+                self._agents[agent_id].getState(),
+                self.hasActivePath(agent_id),
+                self._agents[agent_id].getPathVersion()
             )
             for agent_id in agent_ids
         )

@@ -16,7 +16,7 @@ class TfPublisher(Node):
         self._mapFrame = "map"
         self._odomFrame = "odom"
 
-    def publishStaticMapToOdomOnce(self,stampMsg):
+    def publish_static_map_to_odom_once(self,stamp_msg):
         if self._staticSent :
             return
 
@@ -35,7 +35,7 @@ class TfPublisher(Node):
         self._tfStatic.sendTransform(t)
         self._staticSent = True
 
-    def publishDynamicOdomToBaseLink(self, snapshot,stampMsg):
+    def publish_dynamic_odom_to_base_links(self, snapshot,stamp_msg):
 
         transforms = []
         agentSnaps = snapshot.agents
@@ -49,7 +49,7 @@ class TfPublisher(Node):
             yaw = math.atan2(math.sin(yaw), math.cos(yaw))
 
             ts = TransformStamped()
-            ts.header.stamp = stampMsg
+            ts.header.stamp = stamp_msg
             ts.header.frame_id = "odom"
             ts.child_frame_id = f"{self._baselinkPrefix}{agentId}"
             ts.transform.translation.x = float(x)
@@ -71,3 +71,12 @@ class TfPublisher(Node):
 
         self.publish_static_map_to_odom_once(stamp_msg)
         self.publish_dynamic_odom_to_base_links(tick_snapshot, stamp_msg)
+
+def main():
+    rclpy.init(args = None)
+    tf_pub = TfPublisher()
+    rclpy.spin(tf_pub)
+    rclpy.shutdown()
+
+if __name__ == "__main__":
+    main()

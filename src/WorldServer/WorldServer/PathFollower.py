@@ -2,6 +2,18 @@ import rclpy
 from rclpy.node import Node
 import math
 from statistics import median
+from geometry_msgs.msg import TwistStamped
+from builtin_interfaces.msg import Time as TimeMsg
+
+def _float_to_time_msg(t: float) -> TimeMsg:
+    sec = int(math.floor(t))
+    nanosec = int((t - sec) * 1e9)
+    # güvenlik
+    nanosec = max(0, min(nanosec, 999_999_999))
+    msg = TimeMsg()
+    msg.sec = sec
+    msg.nanosec = nanosec
+    return msg
 
 def _clamp(x: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, x))
@@ -65,6 +77,11 @@ class PathFollower(Node):
         # sim dt (istersen Config'den çek)
         self._dt_sim_default: float = 0.1
 
+        self._orca_pub_by_agent: dict[str, any] = {}
+        self._orca_topic_prefix = "/orca"     # istersen parametre yaparsın
+        self._frame_id = "map"
+
+    
     # ----------------- small math helpers -----------------
     def _wrap_pi(self, a: float) -> float:
         while a > math.pi:
@@ -86,6 +103,43 @@ class PathFollower(Node):
         dw = w_des - w_prev
         dw_lim = _clamp(dw, -alpha_max * dt_sim, alpha_max * dt_sim)
         return w_prev + dw_lim
+    # ----------------- publisher ------------------
+    def _get_orca_pub(self, agent_id: str):
+        pub = self._orca_pub_by_agent.get(agent_id)
+        if pub is None:
+            topic = f"{self._orca_topic_prefix}/{agent_id}/preferred_velocity"
+            pub = self.create_publisher(TwistStamped, topic, 10)
+            self._orca_pub_by_agent[agent_id] = pub
+        return pub
+
+    def publish_for_orca(self, agent, current_t: float, dt_sim: float):
+        agent_id = agent.getAgentId()
+        vx, vy, w = self.compute_ref_control(agent, current_t, dt_sim)
+
+        msg = TwistStamped()
+        msg.header.stamp = _float_to_time_msg(current_t)   # sim-time float → builtin Time
+        msg.header.frame_id = self._frame_id               # "map"
+        msg.twist.linear.x = float(vx)
+        msg.twist.linear.y = float(vy)
+        msg.twist.linear.z = 0.0
+        msg.twist.angular.x = 0.0
+        msg.twist.angular.y = 0.0
+        msg.twist.angular.z = float(w)
+
+        pub = self._get_orca_pub(agent_id)
+        pub.publish(msg)
+
+    def publish_all_for_orca(self, world_model, current_t: float, dt_sim: float):
+        # önce planları güncelle
+        self.load_plan(world_model)
+
+        def _pub(agent):
+            # sadece aktif planı olanlara publish
+            if agent.getAgentId() in self._plan_buffer:
+                self.publish_for_orca(agent, current_t, dt_sim)
+
+        world_model.forEachAgent(_pub)  # agentları deterministik sırayla geziyor :contentReference[oaicite:7]{index=7}
+
 
     # ----------------- plan buffer access -----------------
     def get_dt_plan(self, agent_id) -> float:
@@ -403,3 +457,13 @@ class PathFollower(Node):
         for aid in list(self._plan_buffer.keys()):
             if aid not in active_agents:
                 self._plan_buffer.pop(aid, None)
+
+
+def main():
+    rclpy.init(args = None)
+    path_follower = PathFollower()
+    rclpy.spin(path_follower)
+    rclpy.shutdown()
+
+if __name__ == "__main__":
+    main()

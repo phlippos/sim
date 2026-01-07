@@ -25,7 +25,13 @@ setup(
     entry_points={
         'console_scripts': [
             'GridMap = WorldServer.GridMap:main', 
-
+            'WorldNode = WorldServer.WorldNode:main',
+            'ClockPublisher = WorldServer.ClockPublisher:main',
+            'OdometryPublisher = WorldServer.OdometryPublisher:main',
+            'TfPublisher = WorldServer.TfPublisher:main',
+            'AgentStatePublisher = WorldServer.AgentStatePublisher:main',
+            'PathFollower = WorldServer.PathFollower:main',
+            'bringup = WorldServer.bringup:main',
             ],
     },
 )

@@ -1,0 +1,7 @@
+{
+  "package_name": "warehouse_msgs",
+  "non_idl_tuples": [
+    "/home/cihangir/ros2_ws/src/warehouse_msgs:msg/AgentsStateArray.msg",
+    "/home/cihangir/ros2_ws/src/warehouse_msgs:msg/AgentState.msg"
+  ]
+}

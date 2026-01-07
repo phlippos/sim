@@ -134,7 +134,7 @@ class Agent:
             self._lastUpdatedAt = float(now)
 
     def getState(self):
-        return self._state
+        return self._state.value
 
     def setState(self, newState, now: float | None = None):
         """
@@ -143,7 +143,7 @@ class Agent:
           Executing -> Idle
           Executing <-> Blocked
         """
-        if self._state == newState:
+        if self._state.value == newState:
             return  # no-op
 
         self._checkFSMTransition(newState)
@@ -186,7 +186,7 @@ class Agent:
     # FSM validation
     # -------------------------
     def _checkFSMTransition(self, newState) -> None:
-        cur = self._state
+        cur = self._state.value
         ns = newState
 
         IDLE = EAgentState.IDLE.value

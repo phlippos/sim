@@ -2,14 +2,16 @@
 
 class Config : 
     __config__ = {
-        "MAP_FILE_PATH" : "..."
+        "MAP_FILE_PATH" : "/home/cihangir/ros2_ws/maps/map_10x8.yaml",
+        "DELTA_TIME" : 0.1,
+        "REAL_TIME_FACTOR" : 1.0 
     }
 
 
-    @staticmethod
-    def __get__(key : str) -> str:
-        return __config__.get(key,"None")
+    @classmethod
+    def __get__(cls, key : str) -> str:
+        return cls.__config__.get(key,"None")
 
-    @staticmethod
-    def __set__(key : str , value : str) -> str:
-        return __config__.setdefault(key,value)
+    @classmethod
+    def __set__(cls, key : str , value : str) -> str:
+        return cls.__config__.setdefault(key,value)

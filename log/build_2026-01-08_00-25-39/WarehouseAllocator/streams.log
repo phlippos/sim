@@ -1,0 +1,34 @@
+[2.672s] Invoking command in '/home/cihangir/ros2_ws/src/WarehouseAllocator': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseAllocator/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseAllocator build --build-base /home/cihangir/ros2_ws/build/WarehouseAllocator/build install --record /home/cihangir/ros2_ws/build/WarehouseAllocator/install.log --single-version-externally-managed install_data
+[3.078s] running egg_info
+[3.078s] creating ../../build/WarehouseAllocator/WarehouseAllocator.egg-info
+[3.078s] writing ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/PKG-INFO
+[3.079s] writing dependency_links to ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/dependency_links.txt
+[3.079s] writing entry points to ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/entry_points.txt
+[3.079s] writing requirements to ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/requires.txt
+[3.079s] writing top-level names to ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/top_level.txt
+[3.079s] writing manifest file '../../build/WarehouseAllocator/WarehouseAllocator.egg-info/SOURCES.txt'
+[3.084s] reading manifest file '../../build/WarehouseAllocator/WarehouseAllocator.egg-info/SOURCES.txt'
+[3.084s] adding license file 'LICENSE'
+[3.084s] writing manifest file '../../build/WarehouseAllocator/WarehouseAllocator.egg-info/SOURCES.txt'
+[3.084s] running build
+[3.084s] running build_py
+[3.084s] creating /home/cihangir/ros2_ws/build/WarehouseAllocator/build
+[3.084s] creating /home/cihangir/ros2_ws/build/WarehouseAllocator/build/lib
+[3.085s] creating /home/cihangir/ros2_ws/build/WarehouseAllocator/build/lib/WarehouseAllocator
+[3.085s] copying WarehouseAllocator/__init__.py -> /home/cihangir/ros2_ws/build/WarehouseAllocator/build/lib/WarehouseAllocator
+[3.085s] running install
+[3.085s] running install_lib
+[3.086s] creating /home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages/WarehouseAllocator
+[3.086s] copying /home/cihangir/ros2_ws/build/WarehouseAllocator/build/lib/WarehouseAllocator/__init__.py -> /home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages/WarehouseAllocator
+[3.087s] byte-compiling /home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages/WarehouseAllocator/__init__.py to __init__.cpython-310.pyc
+[3.087s] running install_data
+[3.088s] creating /home/cihangir/ros2_ws/install/WarehouseAllocator/share/ament_index
+[3.088s] creating /home/cihangir/ros2_ws/install/WarehouseAllocator/share/ament_index/resource_index
+[3.088s] creating /home/cihangir/ros2_ws/install/WarehouseAllocator/share/ament_index/resource_index/packages
+[3.088s] copying resource/WarehouseAllocator -> /home/cihangir/ros2_ws/install/WarehouseAllocator/share/ament_index/resource_index/packages
+[3.089s] copying package.xml -> /home/cihangir/ros2_ws/install/WarehouseAllocator/share/WarehouseAllocator
+[3.089s] running install_egg_info
+[3.091s] Copying ../../build/WarehouseAllocator/WarehouseAllocator.egg-info to /home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages/WarehouseAllocator-0.0.0-py3.10.egg-info
+[3.091s] running install_scripts
+[3.122s] writing list of installed files to '/home/cihangir/ros2_ws/build/WarehouseAllocator/install.log'
+[3.205s] Invoked command in '/home/cihangir/ros2_ws/src/WarehouseAllocator' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WarehouseAllocator/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseAllocator build --build-base /home/cihangir/ros2_ws/build/WarehouseAllocator/build install --record /home/cihangir/ros2_ws/build/WarehouseAllocator/install.log --single-version-externally-managed install_data

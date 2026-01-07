@@ -1,4 +1,4 @@
-from abc import ABC, abstractMethod
+from abc import ABC, abstractmethod
 
 class KinematicsModel(ABC):
     @abstractmethod
