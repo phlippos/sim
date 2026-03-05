@@ -1,0 +1,34 @@
+[2.176s] Invoking command in '/home/cihangir/ros2_ws/src/WarehouseTools': PYTHONPATH=/home/cihangir/ros2_ws/src/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/src/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/WarehouseTools build --build-base /home/cihangir/ros2_ws/src/build/WarehouseTools/build install --record /home/cihangir/ros2_ws/src/build/WarehouseTools/install.log --single-version-externally-managed install_data
+[2.512s] running egg_info
+[2.513s] creating ../build/WarehouseTools/WarehouseTools.egg-info
+[2.513s] writing ../build/WarehouseTools/WarehouseTools.egg-info/PKG-INFO
+[2.513s] writing dependency_links to ../build/WarehouseTools/WarehouseTools.egg-info/dependency_links.txt
+[2.514s] writing entry points to ../build/WarehouseTools/WarehouseTools.egg-info/entry_points.txt
+[2.514s] writing requirements to ../build/WarehouseTools/WarehouseTools.egg-info/requires.txt
+[2.514s] writing top-level names to ../build/WarehouseTools/WarehouseTools.egg-info/top_level.txt
+[2.514s] writing manifest file '../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[2.517s] reading manifest file '../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[2.517s] adding license file 'LICENSE'
+[2.518s] writing manifest file '../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[2.519s] running build
+[2.519s] running build_py
+[2.519s] creating /home/cihangir/ros2_ws/src/build/WarehouseTools/build
+[2.519s] creating /home/cihangir/ros2_ws/src/build/WarehouseTools/build/lib
+[2.519s] creating /home/cihangir/ros2_ws/src/build/WarehouseTools/build/lib/WarehouseTools
+[2.519s] copying WarehouseTools/__init__.py -> /home/cihangir/ros2_ws/src/build/WarehouseTools/build/lib/WarehouseTools
+[2.520s] running install
+[2.520s] running install_lib
+[2.520s] creating /home/cihangir/ros2_ws/src/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[2.521s] copying /home/cihangir/ros2_ws/src/build/WarehouseTools/build/lib/WarehouseTools/__init__.py -> /home/cihangir/ros2_ws/src/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[2.521s] byte-compiling /home/cihangir/ros2_ws/src/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools/__init__.py to __init__.cpython-310.pyc
+[2.521s] running install_data
+[2.522s] creating /home/cihangir/ros2_ws/src/install/WarehouseTools/share/ament_index
+[2.522s] creating /home/cihangir/ros2_ws/src/install/WarehouseTools/share/ament_index/resource_index
+[2.522s] creating /home/cihangir/ros2_ws/src/install/WarehouseTools/share/ament_index/resource_index/packages
+[2.522s] copying resource/WarehouseTools -> /home/cihangir/ros2_ws/src/install/WarehouseTools/share/ament_index/resource_index/packages
+[2.522s] copying package.xml -> /home/cihangir/ros2_ws/src/install/WarehouseTools/share/WarehouseTools
+[2.522s] running install_egg_info
+[2.525s] Copying ../build/WarehouseTools/WarehouseTools.egg-info to /home/cihangir/ros2_ws/src/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools-0.0.0-py3.10.egg-info
+[2.526s] running install_scripts
+[2.556s] writing list of installed files to '/home/cihangir/ros2_ws/src/build/WarehouseTools/install.log'
+[2.597s] Invoked command in '/home/cihangir/ros2_ws/src/WarehouseTools' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/src/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/src/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/WarehouseTools build --build-base /home/cihangir/ros2_ws/src/build/WarehouseTools/build install --record /home/cihangir/ros2_ws/src/build/WarehouseTools/install.log --single-version-externally-managed install_data

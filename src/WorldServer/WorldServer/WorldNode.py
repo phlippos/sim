@@ -9,6 +9,7 @@ from WorldModel import WorldModel
 from AgentStatePublisher import AgentStatePublisher
 import rclpy 
 from rclpy.node import Node
+from Agent import Agent, Pose, Twist
 
 class WorldNode(Node):
 
@@ -32,6 +33,11 @@ class WorldNode(Node):
         self._pathFollower = PathFollower()
         self._agentStatePublisher = AgentStatePublisher()
         self._timer = self.create_timer(self._dt, self._onTick)
+        test = Agent(agentId=0, pose=Pose(1.25, 2.25, 0.0),
+             twist=Twist(0.0, 0.0, 0.0),
+             maxSpeed=1.5, maxAccel=2.0, maxTurn=3.14,
+             alphaMax=6.28, radius=0.15)
+        self._world.upsertAgent(test)
 
 
     def _onTick(self):
@@ -79,7 +85,7 @@ class WorldNode(Node):
         snapshot = self._world.getSnapshot()
         self._agentStatePublisher.publish_agent_states(snapshot,self._dt,self._clockPublisher.getTickIndex())
         self._tfPublisher.tick_publish(snapshot)
-        self._odometryPublisher.tick_publish(snapshot)
+        #self._odometryPublisher.tick_publish(snapshot)
 
 def main():
     rclpy.init(args = None)

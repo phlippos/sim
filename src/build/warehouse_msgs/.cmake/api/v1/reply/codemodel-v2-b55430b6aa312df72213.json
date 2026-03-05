@@ -1,0 +1,233 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-5c4a634ae2c9c6b4859d.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17
+					]
+				},
+				{
+					"build" : "warehouse_msgs__py",
+					"jsonFile" : "directory-warehouse_msgs__py-f9ff4b12a74b81ce4598.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/cihangir/ros2_ws/src/build/warehouse_msgs/warehouse_msgs__py",
+					"targetIndexes" : 
+					[
+						5
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1
+					],
+					"name" : "warehouse_msgs",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_warehouse_msgs_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_warehouse_msgs_egg-620ce58b84f7b53d9468.json",
+					"name" : "ament_cmake_python_build_warehouse_msgs_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_copy_warehouse_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_copy_warehouse_msgs-46237e9b2854e5f6d859.json",
+					"name" : "ament_cmake_python_copy_warehouse_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-697e9fed26a076f51812.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs-c1ce743e1d3d54cc1b03.json",
+					"name" : "warehouse_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__cpp-8da423c0b2c5f2773af9.json",
+					"name" : "warehouse_msgs__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "warehouse_msgs__py::@a68a118f0264b1d9af5f",
+					"jsonFile" : "target-warehouse_msgs__py-b137b551f6fc56398a5e.json",
+					"name" : "warehouse_msgs__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_generator_c-4455e4ba6d6be840ec78.json",
+					"name" : "warehouse_msgs__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_generator_py-915d272a6aadd9fdf4ea.json",
+					"name" : "warehouse_msgs__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_c-b7e5515ddceb211ea6b0.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_c__pyext-3b9ee95515aaf79b6d63.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_cpp-012ee1b38faabd25dde7.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_fastrtps_c-dc7c75bda6ab677216b3.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_fastrtps_c__pyext-f4df10b9146e6c177c5d.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_fastrtps_cpp-838b3dbea10da983b87c.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_introspection_c-7271785fa6c5da6284ce.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_introspection_c__pyext-5dfda11ece65ec226ab3.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs__rosidl_typesupport_introspection_cpp-2c93cd03c648b915a9f1.json",
+					"name" : "warehouse_msgs__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "warehouse_msgs_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-warehouse_msgs_uninstall-a8936db2111d38b2d00e.json",
+					"name" : "warehouse_msgs_uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/cihangir/ros2_ws/src/build/warehouse_msgs",
+		"source" : "/home/cihangir/ros2_ws/src/warehouse_msgs"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

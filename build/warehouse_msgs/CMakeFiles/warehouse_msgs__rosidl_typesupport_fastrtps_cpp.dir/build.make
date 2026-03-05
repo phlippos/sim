@@ -79,6 +79,8 @@ rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_st
 rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp: /opt/ros/humble/share/rosidl_typesupport_fastrtps_cpp/resource/srv__type_support.cpp.em
 rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp: rosidl_adapter/warehouse_msgs/msg/AgentsStateArray.idl
 rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp: rosidl_adapter/warehouse_msgs/msg/AgentState.idl
+rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp: /opt/ros/humble/share/builtin_interfaces/msg/Duration.idl
+rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp: /opt/ros/humble/share/builtin_interfaces/msg/Time.idl
 rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp: /opt/ros/humble/share/geometry_msgs/msg/Accel.idl
 rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp: /opt/ros/humble/share/geometry_msgs/msg/AccelStamped.idl
 rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp: /opt/ros/humble/share/geometry_msgs/msg/AccelWithCovariance.idl
@@ -196,7 +198,7 @@ libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/libge
 libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/libstd_msgs__rosidl_typesupport_fastrtps_cpp.so
 libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/libbuiltin_interfaces__rosidl_typesupport_fastrtps_cpp.so
 libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/librosidl_typesupport_fastrtps_cpp.so
-libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/libfastcdr.so.1.0.24
+libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/libfastcdr.so.1.0.29
 libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/librmw.so
 libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so: /opt/ros/humble/lib/librcutils.so

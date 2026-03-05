@@ -84,6 +84,8 @@ rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: /opt/ros/humble/shar
 rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: /opt/ros/humble/share/rosidl_generator_c/resource/srv__type_support.h.em
 rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: rosidl_adapter/warehouse_msgs/msg/AgentsStateArray.idl
 rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: rosidl_adapter/warehouse_msgs/msg/AgentState.idl
+rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: /opt/ros/humble/share/builtin_interfaces/msg/Duration.idl
+rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: /opt/ros/humble/share/builtin_interfaces/msg/Time.idl
 rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: /opt/ros/humble/share/geometry_msgs/msg/Accel.idl
 rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: /opt/ros/humble/share/geometry_msgs/msg/AccelStamped.idl
 rosidl_generator_c/warehouse_msgs/msg/agents_state_array.h: /opt/ros/humble/share/geometry_msgs/msg/AccelWithCovariance.idl

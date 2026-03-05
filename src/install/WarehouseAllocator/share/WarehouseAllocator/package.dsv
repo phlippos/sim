@@ -1,0 +1,6 @@
+source;share/WarehouseAllocator/hook/pythonpath.ps1
+source;share/WarehouseAllocator/hook/pythonpath.dsv
+source;share/WarehouseAllocator/hook/pythonpath.sh
+source;share/WarehouseAllocator/hook/ament_prefix_path.ps1
+source;share/WarehouseAllocator/hook/ament_prefix_path.dsv
+source;share/WarehouseAllocator/hook/ament_prefix_path.sh

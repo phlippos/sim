@@ -90,6 +90,8 @@ rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastr
 rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/rosidl_generator_py/resource/_srv.py.em
 rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: rosidl_adapter/warehouse_msgs/msg/AgentsStateArray.idl
 rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: rosidl_adapter/warehouse_msgs/msg/AgentState.idl
+rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/builtin_interfaces/msg/Duration.idl
+rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/builtin_interfaces/msg/Time.idl
 rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/geometry_msgs/msg/Accel.idl
 rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/geometry_msgs/msg/AccelStamped.idl
 rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/geometry_msgs/msg/AccelWithCovariance.idl

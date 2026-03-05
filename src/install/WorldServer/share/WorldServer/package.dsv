@@ -1,0 +1,6 @@
+source;share/WorldServer/hook/pythonpath.ps1
+source;share/WorldServer/hook/pythonpath.dsv
+source;share/WorldServer/hook/pythonpath.sh
+source;share/WorldServer/hook/ament_prefix_path.ps1
+source;share/WorldServer/hook/ament_prefix_path.dsv
+source;share/WorldServer/hook/ament_prefix_path.sh

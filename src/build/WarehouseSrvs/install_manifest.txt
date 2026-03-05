@@ -1,0 +1,15 @@
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/ament_index/resource_index/package_run_dependencies/WarehouseSrvs
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/ament_index/resource_index/parent_prefix_path/WarehouseSrvs
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/environment/ament_prefix_path.sh
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/environment/ament_prefix_path.dsv
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/environment/path.sh
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/environment/path.dsv
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/local_setup.bash
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/local_setup.sh
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/local_setup.zsh
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/local_setup.dsv
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/package.dsv
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/ament_index/resource_index/packages/WarehouseSrvs
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/cmake/WarehouseSrvsConfig.cmake
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/cmake/WarehouseSrvsConfig-version.cmake
+/home/cihangir/ros2_ws/src/install/WarehouseSrvs/share/WarehouseSrvs/package.xml

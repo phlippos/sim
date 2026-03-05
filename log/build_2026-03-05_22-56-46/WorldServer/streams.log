@@ -1,0 +1,35 @@
+[2.372s] Invoking command in '/home/cihangir/ros2_ws/src/WorldServer': PYTHONPATH=/home/cihangir/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/ros2_ws/build/WorldServer/build install --record /home/cihangir/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data
+[2.883s] running egg_info
+[2.885s] writing ../../build/WorldServer/WorldServer.egg-info/PKG-INFO
+[2.886s] writing dependency_links to ../../build/WorldServer/WorldServer.egg-info/dependency_links.txt
+[2.886s] writing entry points to ../../build/WorldServer/WorldServer.egg-info/entry_points.txt
+[2.887s] writing requirements to ../../build/WorldServer/WorldServer.egg-info/requires.txt
+[2.887s] writing top-level names to ../../build/WorldServer/WorldServer.egg-info/top_level.txt
+[2.889s] reading manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[2.890s] adding license file 'LICENSE'
+[2.898s] writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[2.899s] running build
+[2.899s] running build_py
+[2.899s] copying WorldServer/WorldNode.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[2.899s] copying WorldServer/OdometryPublisher.py -> /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer
+[2.899s] running install
+[2.900s] running install_lib
+[2.903s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldNode.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[2.904s] copying /home/cihangir/ros2_ws/build/WorldServer/build/lib/WorldServer/OdometryPublisher.py -> /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[2.905s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldNode.py to WorldNode.cpython-310.pyc
+[2.910s] byte-compiling /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/OdometryPublisher.py to OdometryPublisher.cpython-310.pyc
+[2.911s] running install_data
+[2.911s] running install_egg_info
+[2.915s] removing '/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info' (and everything under it)
+[2.916s] Copying ../../build/WorldServer/WorldServer.egg-info to /home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info
+[2.923s] running install_scripts
+[2.962s] Installing AgentStatePublisher script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[2.962s] Installing ClockPublisher script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[2.962s] Installing GridMap script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[2.963s] Installing OdometryPublisher script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[2.963s] Installing PathFollower script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[2.963s] Installing TfPublisher script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[2.963s] Installing WorldNode script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[2.964s] Installing bringup script to /home/cihangir/ros2_ws/install/WorldServer/lib/WorldServer
+[2.964s] writing list of installed files to '/home/cihangir/ros2_ws/build/WorldServer/install.log'
+[3.003s] Invoked command in '/home/cihangir/ros2_ws/src/WorldServer' returned '0': PYTHONPATH=/home/cihangir/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/ros2_ws/build/WorldServer/build install --record /home/cihangir/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data

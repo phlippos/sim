@@ -77,6 +77,8 @@ rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: 
 rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: /opt/ros/humble/share/rosidl_typesupport_cpp/resource/srv__type_support.cpp.em
 rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: rosidl_adapter/warehouse_msgs/msg/AgentsStateArray.idl
 rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: rosidl_adapter/warehouse_msgs/msg/AgentState.idl
+rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: /opt/ros/humble/share/builtin_interfaces/msg/Duration.idl
+rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: /opt/ros/humble/share/builtin_interfaces/msg/Time.idl
 rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: /opt/ros/humble/share/geometry_msgs/msg/Accel.idl
 rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: /opt/ros/humble/share/geometry_msgs/msg/AccelStamped.idl
 rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp: /opt/ros/humble/share/geometry_msgs/msg/AccelWithCovariance.idl

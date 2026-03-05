@@ -1,0 +1,260 @@
+[1.618s] Invoking command in '/home/cihangir/ros2_ws/src/build/warehouse_msgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/ros2_ws/src/warehouse_msgs -DCMAKE_INSTALL_PREFIX=/home/cihangir/ros2_ws/src/install/warehouse_msgs
+[1.708s] -- The C compiler identification is GNU 11.4.0
+[1.804s] -- The CXX compiler identification is GNU 11.4.0
+[1.818s] -- Detecting C compiler ABI info
+[1.915s] -- Detecting C compiler ABI info - done
+[1.935s] -- Check for working C compiler: /usr/bin/cc - skipped
+[1.935s] -- Detecting C compile features
+[1.936s] -- Detecting C compile features - done
+[1.942s] -- Detecting CXX compiler ABI info
+[2.054s] -- Detecting CXX compiler ABI info - done
+[2.067s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[2.067s] -- Detecting CXX compile features
+[2.068s] -- Detecting CXX compile features - done
+[2.071s] -- Found ament_cmake: 1.3.13 (/opt/ros/humble/share/ament_cmake/cmake)
+[2.273s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[2.402s] -- Found builtin_interfaces: 1.2.2 (/opt/ros/humble/share/builtin_interfaces/cmake)
+[2.463s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[2.473s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[2.489s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[2.514s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[2.548s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[2.577s] -- Found geometry_msgs: 4.9.1 (/opt/ros/humble/share/geometry_msgs/cmake)
+[2.636s] -- Found rosidl_default_generators: 1.2.0 (/opt/ros/humble/share/rosidl_default_generators/cmake)
+[2.959s] -- Found ament_cmake_ros: 0.10.0 (/opt/ros/humble/share/ament_cmake_ros/cmake)
+[3.377s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[3.589s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[3.613s] -- Found PythonInterp: /usr/bin/python3 (found suitable version "3.10.12", minimum required is "3.6") 
+[3.614s] -- Found python_cmake_module: 0.10.0 (/opt/ros/humble/share/python_cmake_module/cmake)
+[3.639s] -- Found PythonLibs: /usr/lib/x86_64-linux-gnu/libpython3.10.so (found suitable version "3.10.12", minimum required is "3.5") 
+[3.639s] -- Using PYTHON_EXECUTABLE: /usr/bin/python3
+[3.639s] -- Using PYTHON_INCLUDE_DIRS: /usr/include/python3.10
+[3.639s] -- Using PYTHON_LIBRARIES: /usr/lib/x86_64-linux-gnu/libpython3.10.so
+[3.659s] -- Found PythonExtra: .so  
+[3.719s] -- Found ament_lint_auto: 0.12.15 (/opt/ros/humble/share/ament_lint_auto/cmake)
+[3.735s] -- Added test 'lint_cmake' to check CMake code style
+[3.738s] -- Added test 'xmllint' to check XML markup files
+[3.740s] -- Configuring done
+[3.779s] -- Generating done
+[3.793s] -- Build files have been written to: /home/cihangir/ros2_ws/src/build/warehouse_msgs
+[3.802s] Invoked command in '/home/cihangir/ros2_ws/src/build/warehouse_msgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/ros2_ws/src/warehouse_msgs -DCMAKE_INSTALL_PREFIX=/home/cihangir/ros2_ws/src/install/warehouse_msgs
+[3.804s] Invoking command in '/home/cihangir/ros2_ws/src/build/warehouse_msgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/ros2_ws/src/build/warehouse_msgs -- -j12 -l12
+[3.840s] [  2%] [34m[1mGenerating C code for ROS interfaces[0m
+[3.849s] [  5%] [34m[1mGenerating C++ code for ROS interfaces[0m
+[3.857s] [  5%] Built target ament_cmake_python_copy_warehouse_msgs
+[4.161s] running egg_info
+[4.162s] creating warehouse_msgs.egg-info
+[4.162s] writing warehouse_msgs.egg-info/PKG-INFO
+[4.162s] writing dependency_links to warehouse_msgs.egg-info/dependency_links.txt
+[4.162s] writing top-level names to warehouse_msgs.egg-info/top_level.txt
+[4.162s] writing manifest file 'warehouse_msgs.egg-info/SOURCES.txt'
+[4.164s] reading manifest file 'warehouse_msgs.egg-info/SOURCES.txt'
+[4.165s] writing manifest file 'warehouse_msgs.egg-info/SOURCES.txt'
+[4.205s] [  5%] Built target ament_cmake_python_build_warehouse_msgs_egg
+[4.227s] [ 10%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_generator_c.dir/rosidl_generator_c/warehouse_msgs/msg/detail/agent_state__functions.c.o[0m
+[4.227s] [ 10%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_generator_c.dir/rosidl_generator_c/warehouse_msgs/msg/detail/agents_state_array__functions.c.o[0m
+[4.227s] [ 10%] Built target warehouse_msgs__cpp
+[4.240s] [ 17%] [34m[1mGenerating C++ type support for eProsima Fast-RTPS[0m
+[4.240s] [ 17%] [34m[1mGenerating C++ type support dispatch for ROS interfaces[0m
+[4.240s] [ 17%] [34m[1mGenerating C++ introspection for ROS interfaces[0m
+[4.287s] [ 20%] [32m[1mLinking C shared library libwarehouse_msgs__rosidl_generator_c.so[0m
+[4.334s] [ 20%] Built target warehouse_msgs__rosidl_generator_c
+[4.348s] [ 25%] [34m[1mGenerating C introspection for ROS interfaces[0m
+[4.348s] [ 25%] [34m[1mGenerating C type support dispatch for ROS interfaces[0m
+[4.350s] [ 28%] [34m[1mGenerating C type support for eProsima Fast-RTPS[0m
+[4.590s] [ 30%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/warehouse_msgs/msg/agents_state_array__type_support.cpp.o[0m
+[4.593s] [ 33%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/warehouse_msgs/msg/agent_state__type_support.cpp.o[0m
+[4.664s] [ 35%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/warehouse_msgs/msg/detail/agents_state_array__type_support.cpp.o[0m
+[4.667s] [ 38%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/warehouse_msgs/msg/detail/agent_state__type_support.cpp.o[0m
+[4.670s] [ 41%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agents_state_array__type_support.cpp.o[0m
+[4.672s] [ 43%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/warehouse_msgs/msg/detail/dds_fastrtps/agent_state__type_support.cpp.o[0m
+[4.797s] [ 46%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_c.dir/rosidl_typesupport_c/warehouse_msgs/msg/agents_state_array__type_support.cpp.o[0m
+[4.798s] [ 48%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_c.dir/rosidl_typesupport_c/warehouse_msgs/msg/agent_state__type_support.cpp.o[0m
+[4.872s] [ 53%] [32m[1mLinking CXX shared library libwarehouse_msgs__rosidl_typesupport_c.so[0m
+[4.873s] [ 53%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/warehouse_msgs/msg/detail/agents_state_array__type_support.c.o[0m
+[4.875s] [ 56%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/warehouse_msgs/msg/detail/agent_state__type_support.c.o[0m
+[4.953s] [ 58%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/warehouse_msgs/msg/detail/agent_state__type_support_c.cpp.o[0m
+[4.955s] [ 61%] [32mBuilding CXX object CMakeFiles/warehouse_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/warehouse_msgs/msg/detail/agents_state_array__type_support_c.cpp.o[0m
+[4.965s] [ 64%] [32m[1mLinking C shared library libwarehouse_msgs__rosidl_typesupport_introspection_c.so[0m
+[4.968s] [ 64%] Built target warehouse_msgs__rosidl_typesupport_c
+[5.033s] [ 64%] Built target warehouse_msgs__rosidl_typesupport_introspection_c
+[5.205s] [ 66%] [32m[1mLinking CXX shared library libwarehouse_msgs__rosidl_typesupport_cpp.so[0m
+[5.265s] [ 66%] Built target warehouse_msgs__rosidl_typesupport_cpp
+[5.378s] [ 69%] [32m[1mLinking CXX shared library libwarehouse_msgs__rosidl_typesupport_introspection_cpp.so[0m
+[5.413s] [ 71%] [32m[1mLinking CXX shared library libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so[0m
+[5.498s] [ 71%] Built target warehouse_msgs__rosidl_typesupport_introspection_cpp
+[5.529s] [ 71%] Built target warehouse_msgs__rosidl_typesupport_fastrtps_cpp
+[5.599s] [ 74%] [32m[1mLinking CXX shared library libwarehouse_msgs__rosidl_typesupport_fastrtps_c.so[0m
+[5.668s] [ 74%] Built target warehouse_msgs__rosidl_typesupport_fastrtps_c
+[5.686s] [ 74%] Built target warehouse_msgs
+[5.704s] [ 76%] [34m[1mGenerating Python code for ROS interfaces[0m
+[6.133s] [ 76%] Built target warehouse_msgs__py
+[6.151s] [ 82%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_generator_py.dir/rosidl_generator_py/warehouse_msgs/msg/_agents_state_array_s.c.o[0m
+[6.151s] [ 82%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_generator_py.dir/rosidl_generator_py/warehouse_msgs/msg/_agent_state_s.c.o[0m
+[6.263s] [ 84%] [32m[1mLinking C shared library rosidl_generator_py/warehouse_msgs/libwarehouse_msgs__rosidl_generator_py.so[0m
+[6.301s] [ 84%] Built target warehouse_msgs__rosidl_generator_py
+[6.320s] [ 92%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_typesupport_fastrtps_c__pyext.dir/rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c.o[0m
+[6.320s] [ 92%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_typesupport_introspection_c__pyext.dir/rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_introspection_c.c.o[0m
+[6.320s] [ 92%] [32mBuilding C object CMakeFiles/warehouse_msgs__rosidl_typesupport_c__pyext.dir/rosidl_generator_py/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_c.c.o[0m
+[6.420s] [100%] [32m[1mLinking C shared library rosidl_generator_py/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so[0m
+[6.420s] [100%] [32m[1mLinking C shared library rosidl_generator_py/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so[0m
+[6.420s] [100%] [32m[1mLinking C shared library rosidl_generator_py/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so[0m
+[6.459s] [100%] Built target warehouse_msgs__rosidl_typesupport_fastrtps_c__pyext
+[6.459s] [100%] Built target warehouse_msgs__rosidl_typesupport_c__pyext
+[6.459s] [100%] Built target warehouse_msgs__rosidl_typesupport_introspection_c__pyext
+[6.470s] Invoked command in '/home/cihangir/ros2_ws/src/build/warehouse_msgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/ros2_ws/src/build/warehouse_msgs -- -j12 -l12
+[6.471s] Invoking command in '/home/cihangir/ros2_ws/src/build/warehouse_msgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/ros2_ws/src/build/warehouse_msgs
+[6.478s] -- Install configuration: ""
+[6.478s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/ament_index/resource_index/rosidl_interfaces/warehouse_msgs
+[6.478s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs
+[6.478s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg
+[6.478s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail
+[6.478s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__struct.h
+[6.478s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__functions.c
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__type_support.h
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__type_support.h
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__functions.h
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__functions.c
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__functions.h
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__struct.h
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/agents_state_array.h
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/rosidl_generator_c__visibility_control.h
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/agent_state.h
+[6.479s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/environment/library_path.sh
+[6.480s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/environment/library_path.dsv
+[6.480s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_generator_c.so
+[6.480s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_generator_c.so" to ""
+[6.480s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs
+[6.480s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg
+[6.480s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail
+[6.480s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__rosidl_typesupport_fastrtps_c.h
+[6.481s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__rosidl_typesupport_fastrtps_c.h
+[6.481s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
+[6.481s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_fastrtps_c.so
+[6.481s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_fastrtps_c.so" to ""
+[6.481s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs
+[6.481s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg
+[6.481s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail
+[6.481s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__struct.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__builder.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__traits.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__traits.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__type_support.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__builder.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__type_support.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__struct.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/agent_state.hpp
+[6.482s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/agents_state_array.hpp
+[6.483s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/rosidl_generator_cpp__visibility_control.hpp
+[6.483s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs
+[6.483s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg
+[6.483s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail
+[6.483s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__rosidl_typesupport_fastrtps_cpp.hpp
+[6.483s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/dds_fastrtps
+[6.483s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__rosidl_typesupport_fastrtps_cpp.hpp
+[6.483s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+[6.483s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so
+[6.483s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_fastrtps_cpp.so" to ""
+[6.484s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs
+[6.484s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg
+[6.484s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail
+[6.484s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__type_support.c
+[6.484s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__rosidl_typesupport_introspection_c.h
+[6.484s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__type_support.c
+[6.484s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__rosidl_typesupport_introspection_c.h
+[6.484s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/rosidl_typesupport_introspection_c__visibility_control.h
+[6.484s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_introspection_c.so
+[6.485s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_introspection_c.so" to ""
+[6.485s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_c.so
+[6.485s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_c.so" to ""
+[6.485s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs
+[6.485s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg
+[6.485s] -- Up-to-date: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail
+[6.485s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__type_support.cpp
+[6.485s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__rosidl_typesupport_introspection_cpp.hpp
+[6.486s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agents_state_array__rosidl_typesupport_introspection_cpp.hpp
+[6.486s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/include/warehouse_msgs/warehouse_msgs/msg/detail/agent_state__type_support.cpp
+[6.486s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_introspection_cpp.so
+[6.486s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_introspection_cpp.so" to ""
+[6.486s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_cpp.so
+[6.486s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_typesupport_cpp.so" to ""
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/environment/pythonpath.sh
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/environment/pythonpath.dsv
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs-0.0.0-py3.10.egg-info
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs-0.0.0-py3.10.egg-info/top_level.txt
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs-0.0.0-py3.10.egg-info/dependency_links.txt
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs-0.0.0-py3.10.egg-info/PKG-INFO
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs-0.0.0-py3.10.egg-info/SOURCES.txt
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs
+[6.487s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so
+[6.488s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_introspection_c.c
+[6.488s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/__init__.py
+[6.488s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
+[6.488s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so
+[6.488s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/_warehouse_msgs_s.ep.rosidl_typesupport_c.c
+[6.488s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg
+[6.488s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg/__init__.py
+[6.488s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg/_agents_state_array.py
+[6.489s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg/_agent_state_s.c
+[6.489s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg/_agents_state_array_s.c
+[6.489s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg/_agent_state.py
+[6.489s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/libwarehouse_msgs__rosidl_generator_py.so
+[6.489s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so
+[6.519s] Listing '/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs'...
+[6.520s] Compiling '/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/__init__.py'...
+[6.520s] Listing '/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg'...
+[6.520s] Compiling '/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg/__init__.py'...
+[6.520s] Compiling '/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg/_agent_state.py'...
+[6.520s] Compiling '/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/msg/_agents_state_array.py'...
+[6.524s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so
+[6.524s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so" to ""
+[6.524s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so
+[6.525s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so" to ""
+[6.525s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so
+[6.525s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/local/lib/python3.10/dist-packages/warehouse_msgs/warehouse_msgs_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so" to ""
+[6.525s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_generator_py.so
+[6.526s] -- Set runtime path of "/home/cihangir/ros2_ws/src/install/warehouse_msgs/lib/libwarehouse_msgs__rosidl_generator_py.so" to ""
+[6.526s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/msg/AgentsStateArray.idl
+[6.526s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/msg/AgentState.idl
+[6.526s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/msg/AgentsStateArray.msg
+[6.526s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/msg/AgentState.msg
+[6.526s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/ament_index/resource_index/package_run_dependencies/warehouse_msgs
+[6.526s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/ament_index/resource_index/parent_prefix_path/warehouse_msgs
+[6.526s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/environment/ament_prefix_path.sh
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/environment/ament_prefix_path.dsv
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/environment/path.sh
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/environment/path.dsv
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/local_setup.bash
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/local_setup.sh
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/local_setup.zsh
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/local_setup.dsv
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/package.dsv
+[6.527s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/ament_index/resource_index/packages/warehouse_msgs
+[6.528s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_generator_cExport.cmake
+[6.528s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_generator_cExport-noconfig.cmake
+[6.528s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_typesupport_fastrtps_cExport.cmake
+[6.528s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_typesupport_fastrtps_cExport-noconfig.cmake
+[6.528s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_generator_cppExport.cmake
+[6.528s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_typesupport_fastrtps_cppExport.cmake
+[6.528s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake
+[6.529s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgs__rosidl_typesupport_introspection_cExport.cmake
+[6.529s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgs__rosidl_typesupport_introspection_cExport-noconfig.cmake
+[6.529s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgs__rosidl_typesupport_cExport.cmake
+[6.529s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgs__rosidl_typesupport_cExport-noconfig.cmake
+[6.529s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgs__rosidl_typesupport_introspection_cppExport.cmake
+[6.529s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgs__rosidl_typesupport_introspection_cppExport-noconfig.cmake
+[6.529s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgs__rosidl_typesupport_cppExport.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgs__rosidl_typesupport_cppExport-noconfig.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_generator_pyExport.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/export_warehouse_msgs__rosidl_generator_pyExport-noconfig.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/rosidl_cmake-extras.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/ament_cmake_export_dependencies-extras.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/ament_cmake_export_include_directories-extras.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/ament_cmake_export_libraries-extras.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/ament_cmake_export_targets-extras.cmake
+[6.530s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake
+[6.531s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake
+[6.531s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgsConfig.cmake
+[6.531s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/cmake/warehouse_msgsConfig-version.cmake
+[6.531s] -- Installing: /home/cihangir/ros2_ws/src/install/warehouse_msgs/share/warehouse_msgs/package.xml
+[6.534s] Invoked command in '/home/cihangir/ros2_ws/src/build/warehouse_msgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/ros2_ws/src/build/warehouse_msgs

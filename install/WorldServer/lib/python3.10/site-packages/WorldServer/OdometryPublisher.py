@@ -23,7 +23,7 @@ class OdometryPublisher(Node):
         if agentId not in self._publishers.keys():
             self._publishers[agentId] = self.create_publisher(
                 Odometry,
-                f"/agents/{agentId}/odom",
+                f"/agents/agent{agentId}/odom",
                 self.qos
             )
 

@@ -54,7 +54,7 @@ endif()
 add_library(warehouse_msgs::warehouse_msgs__rosidl_typesupport_cpp SHARED IMPORTED)
 
 set_target_properties(warehouse_msgs::warehouse_msgs__rosidl_typesupport_cpp PROPERTIES
-  INTERFACE_LINK_LIBRARIES "warehouse_msgs::warehouse_msgs__rosidl_generator_cpp;geometry_msgs::geometry_msgs__rosidl_typesupport_cpp;std_msgs::std_msgs__rosidl_typesupport_cpp"
+  INTERFACE_LINK_LIBRARIES "warehouse_msgs::warehouse_msgs__rosidl_generator_cpp;builtin_interfaces::builtin_interfaces__rosidl_typesupport_cpp;geometry_msgs::geometry_msgs__rosidl_typesupport_cpp;std_msgs::std_msgs__rosidl_typesupport_cpp"
 )
 
 if(CMAKE_VERSION VERSION_LESS 2.8.12)

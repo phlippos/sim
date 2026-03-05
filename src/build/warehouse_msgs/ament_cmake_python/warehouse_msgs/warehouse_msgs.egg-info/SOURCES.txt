@@ -1,0 +1,6 @@
+setup.py
+warehouse_msgs/__init__.py
+warehouse_msgs.egg-info/PKG-INFO
+warehouse_msgs.egg-info/SOURCES.txt
+warehouse_msgs.egg-info/dependency_links.txt
+warehouse_msgs.egg-info/top_level.txt
