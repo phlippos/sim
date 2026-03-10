@@ -112,18 +112,18 @@ class GridMap(Node):
 
 
     def worldToCell(self, xMap, yMap):
-    	px = xMap - self.origin.x
-    	py = yMap - self.origin.y
+        px = xMap - self.origin.x
+        py = yMap - self.origin.y
 
-    	ux = math.cos(self.rotation) * px + math.sin(self.rotation) * py
-    	uy = -math.sin(self.rotation) * px + math.cos(self.rotation) * py
+        ux = math.cos(self.rotation) * px + math.sin(self.rotation) * py
+        uy = -math.sin(self.rotation) * px + math.cos(self.rotation) * py
 
-    	cx = int(ux // self.resolution)
-    	cy = int(uy // self.resolution)
+        cx = int(ux // self.resolution)
+        cy = int(uy // self.resolution)
 
-    	if self.inBounds(cx, cy):
+        if self.inBounds(cx, cy):
             return self.data[cy][cx]
-    	return None
+        return None
 
     def inBounds(self , cx, cy):
         if cx < 0 or cy < 0:
