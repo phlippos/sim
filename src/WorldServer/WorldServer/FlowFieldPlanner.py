@@ -40,8 +40,7 @@ import heapq
 import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
-
-from PlanPath import PlanPath, PlanPoseStamped
+from TimedPath import TimedPath as PlanPath, PoseStamped as PlanPoseStamped
 
 
 # ─────────────────────────────────────────────────────────
@@ -445,7 +444,7 @@ class FlowFieldPlanner:
                 break
 
             cx, cy = nx, ny
-
+            
         return cells
 
     def _cellsToPath(self, cells: list, t0: float) -> PlanPath:

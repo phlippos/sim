@@ -1,0 +1,6 @@
+Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/WareHouseSim/ros2_ws/src/WarehouseSrvs -DCMAKE_INSTALL_PREFIX=/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseSrvs
+Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cihangir/WareHouseSim/ros2_ws/src/WarehouseSrvs -DCMAKE_INSTALL_PREFIX=/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseSrvs
+Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs -- -j16 -l16
+Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs -- -j16 -l16
+Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs
+Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseSrvs

@@ -107,7 +107,6 @@ class DynamicsIntegrator:
 
             # Integrate via kinematics strategy
             new_pose, new_twist = self._kin.integrate(agent_prev, u_des, dt)
-
             # Static safety gate against map
             ok, reason, cell = self._static_safety_ok(new_pose)
 
@@ -175,7 +174,6 @@ class DynamicsIntegrator:
     # -------------------------
     def _desired_control_or_zero(self, agent: Any, state: Any) -> Twist:
         zero = Twist(0.0, 0.0, 0.0)
-
         if state == EAgentState.IDLE.value:
             return zero
 

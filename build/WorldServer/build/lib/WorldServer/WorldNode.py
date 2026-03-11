@@ -1,3 +1,5 @@
+from typing import Any
+
 from ClockPublisher import ClockPublisher
 from GridMap import GridMap
 from HolonomicKinematics import HolonomicKinematics
@@ -7,9 +9,10 @@ from OdometryPublisher import OdometryPublisher
 from PathFollower import PathFollower
 from WorldModel import WorldModel
 from AgentStatePublisher import AgentStatePublisher
-import rclpy 
+from MissionManager import MissionManager
+from FlowFieldPlanner import FlowFieldPlanner
+import rclpy
 from rclpy.node import Node
-from Agent import Agent, Pose, Twist
 
 class WorldNode(Node):
 
@@ -19,6 +22,8 @@ class WorldNode(Node):
         self._clockPublisher.load()
         self._dt = self._clockPublisher.getDeltaTime()
         self._logEveryNTicks : int
+        self._missionManager = MissionManager()
+
         self._grid = GridMap()
         self._world = WorldModel(self._grid)
         self._world.init()
@@ -28,16 +33,36 @@ class WorldNode(Node):
             kinematics = self._kin,
             dt = self._dt
         )
+        self._flowFieldPlanner = FlowFieldPlanner(self._grid)
         self._tfPublisher = TfPublisher()
         self._odometryPublisher = OdometryPublisher()
         self._pathFollower = PathFollower()
         self._agentStatePublisher = AgentStatePublisher()
         self._timer = self.create_timer(self._dt, self._onTick)
-        test = Agent(agentId=0, pose=Pose(1.25, 2.25, 0.0),
-             twist=Twist(0.0, 0.0, 0.0),
-             maxSpeed=1.5, maxAccel=2.0, maxTurn=3.14,
-             alphaMax=6.28, radius=0.15)
-        self._world.upsertAgent(test)
+
+        # ── Spawn agent 0 at cell (2, 4) and register with MissionManager ──
+        # spawnAgent validates the cell, converts to world coords, creates the
+        # Agent, inserts it into WorldModel, and calls registerAgent().
+        spawned = self._missionManager.spawnAgent(
+            world=self._world,
+            agentId=0,
+            cx=2, cy=4,
+            grid=self._grid,
+        )
+        if not spawned:
+            self.get_logger().error("Failed to spawn agent 0 – check cell (2,4) is free")
+
+        # ── Register goals in FlowFieldPlanner ──
+        # goalId 0 → pickup station at cell (5, 2)
+        # goalId 1 → dropoff station at cell (7, 5)
+        # Adjust cell coordinates to match free cells in your map.
+        self._flowFieldPlanner.addGoal(goalId=0, cx=1, cy=1)
+        self._flowFieldPlanner.addGoal(goalId=1, cx=8, cy=6)
+
+        # ── Create an order and let MissionManager auto-assign it to agent 0 ──
+        # createOrder() pushes the order onto the queue; the auto-assign logic
+        # in MissionManager.update() will hand it to the first idle agent.
+        self._missionManager.createOrder(pickup_goal=0, dropoff_goal=1)
 
 
     def _onTick(self):
@@ -79,6 +104,8 @@ class WorldNode(Node):
         self._clockPublisher.tickOnce() # advances sim time and publish /clock
         current_t = self._clockPublisher.getCurrentT()
         self._world.beginTick(current_t)
+        self._missionManager.update(self._world, self._flowFieldPlanner, current_t, self._dt)
+        self._flowFieldPlanner.update(self._world,current_t)
         self._pathFollower.publish_all_for_orca(self._world, current_t, self._dt )
         self._integrator.step(current_t)
         self._world.commitTick()

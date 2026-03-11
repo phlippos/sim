@@ -43,8 +43,8 @@ class Agent:
         # Footprint (already inflated)
         self._radius = float(radius)
 
-        # FSM
-        self._state = EAgentState.IDLE.value
+        # FSM  – store enum, NOT .value, so _checkFSMTransition can call .value
+        self._state = EAgentState.IDLE
 
         # Bookkeeping
         self._pathVersion = 0
@@ -130,11 +130,13 @@ class Agent:
         """
         self._check_finite_twist(control)
         self._control = Twist(float(control.wx), float(control.wy), float(control.omega))
+        #print(f"control setted : {self._control}")
         if now is not None:
             self._lastUpdatedAt = float(now)
 
-    def getState(self):
-        return self._state
+    def getState(self) -> int:
+        """Returns the current FSM state as an int (EAgentState.value)."""
+        return self._state.value
 
     def setState(self, newState, now: float | None = None):
         """
@@ -142,7 +144,13 @@ class Agent:
           Idle -> Executing
           Executing -> Idle
           Executing <-> Blocked
+
+        Accepts either an EAgentState enum or its int value.
         """
+        # Normalize to enum so _state is always an EAgentState
+        if isinstance(newState, int):
+            newState = EAgentState(newState)
+
         if self._state == newState:
             return  # no-op
 
@@ -185,9 +193,9 @@ class Agent:
     # -------------------------
     # FSM validation
     # -------------------------
-    def _checkFSMTransition(self, newState) -> None:
-        cur = self._state.value
-        ns = newState
+    def _checkFSMTransition(self, newState: "EAgentState") -> None:
+        cur = self._state.value   # _state is always EAgentState enum
+        ns  = newState.value      # newState normalized to enum in setState()
 
         IDLE = EAgentState.IDLE.value
         EXEC = EAgentState.EXECUTING.value

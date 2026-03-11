@@ -1,0 +1,34 @@
+[0.891s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseTools': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseTools build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log --single-version-externally-managed install_data
+[1.023s] running egg_info
+[1.023s] creating ../../build/WarehouseTools/WarehouseTools.egg-info
+[1.023s] writing ../../build/WarehouseTools/WarehouseTools.egg-info/PKG-INFO
+[1.023s] writing dependency_links to ../../build/WarehouseTools/WarehouseTools.egg-info/dependency_links.txt
+[1.023s] writing entry points to ../../build/WarehouseTools/WarehouseTools.egg-info/entry_points.txt
+[1.023s] writing requirements to ../../build/WarehouseTools/WarehouseTools.egg-info/requires.txt
+[1.023s] writing top-level names to ../../build/WarehouseTools/WarehouseTools.egg-info/top_level.txt
+[1.023s] writing manifest file '../../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[1.023s] reading manifest file '../../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[1.023s] adding license file 'LICENSE'
+[1.023s] writing manifest file '../../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[1.024s] running build
+[1.024s] running build_py
+[1.024s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build
+[1.024s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib
+[1.024s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools
+[1.024s] copying WarehouseTools/__init__.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools
+[1.024s] running install
+[1.024s] running install_lib
+[1.024s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[1.024s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools/__init__.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[1.024s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools/__init__.py to __init__.cpython-310.pyc
+[1.024s] running install_data
+[1.024s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/ament_index
+[1.024s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/ament_index/resource_index
+[1.025s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/ament_index/resource_index/packages
+[1.025s] copying resource/WarehouseTools -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/ament_index/resource_index/packages
+[1.025s] copying package.xml -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/WarehouseTools
+[1.025s] running install_egg_info
+[1.026s] Copying ../../build/WarehouseTools/WarehouseTools.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools-0.0.0-py3.10.egg-info
+[1.026s] running install_scripts
+[1.039s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log'
+[1.059s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseTools' returned '0': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseTools build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log --single-version-externally-managed install_data

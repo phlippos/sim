@@ -9,6 +9,12 @@ setup.py
 ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/requires.txt
 ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/top_level.txt
 ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/zip-safe
+WarehouseAllocator/AllocatorNode.py
+WarehouseAllocator/AssignmentStrategy.py
+WarehouseAllocator/CostFunction.py
+WarehouseAllocator/GreedyAssignment.py
+WarehouseAllocator/HungarianAssignment.py
+WarehouseAllocator/QueueEstimator.py
 WarehouseAllocator/__init__.py
 resource/WarehouseAllocator
 test/test_copyright.py

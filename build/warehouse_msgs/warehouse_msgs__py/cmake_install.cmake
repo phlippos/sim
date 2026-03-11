@@ -1,8 +1,8 @@
-# Install script for directory: /home/cihangir/ros2_ws/build/warehouse_msgs/warehouse_msgs__py
+# Install script for directory: /home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/warehouse_msgs__py
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/home/cihangir/ros2_ws/install/warehouse_msgs")
+  set(CMAKE_INSTALL_PREFIX "/home/cihangir/WareHouseSim/ros2_ws/install/warehouse_msgs")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 

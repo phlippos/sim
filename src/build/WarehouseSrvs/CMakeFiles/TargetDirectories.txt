@@ -1,9 +1,0 @@
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/uninstall.dir
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/WarehouseSrvs_uninstall.dir
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/test.dir
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/edit_cache.dir
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/rebuild_cache.dir
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/list_install_components.dir
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/install.dir
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/install/local.dir
-/home/cihangir/ros2_ws/src/build/WarehouseSrvs/CMakeFiles/install/strip.dir

@@ -1,0 +1,32 @@
+[0.941s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/WorldServer': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data
+[1.083s] running egg_info
+[1.084s] writing ../../build/WorldServer/WorldServer.egg-info/PKG-INFO
+[1.084s] writing dependency_links to ../../build/WorldServer/WorldServer.egg-info/dependency_links.txt
+[1.084s] writing entry points to ../../build/WorldServer/WorldServer.egg-info/entry_points.txt
+[1.084s] writing requirements to ../../build/WorldServer/WorldServer.egg-info/requires.txt
+[1.084s] writing top-level names to ../../build/WorldServer/WorldServer.egg-info/top_level.txt
+[1.087s] reading manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[1.087s] adding license file 'LICENSE'
+[1.087s] writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[1.087s] running build
+[1.087s] running build_py
+[1.087s] running install
+[1.087s] running install_lib
+[1.093s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/__pycache__/WorldNode.cpython-310.pyc -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__
+[1.093s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldNode.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[1.093s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldNode.py to WorldNode.cpython-310.pyc
+[1.093s] running install_data
+[1.093s] running install_egg_info
+[1.093s] removing '/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info' (and everything under it)
+[1.093s] Copying ../../build/WorldServer/WorldServer.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info
+[1.093s] running install_scripts
+[1.107s] Installing AgentStatePublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.116s] Installing ClockPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.116s] Installing GridMap script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.116s] Installing OdometryPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.116s] Installing PathFollower script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.116s] Installing TfPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.116s] Installing WorldNode script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.116s] Installing bringup script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.116s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log'
+[1.131s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/WorldServer' returned '0': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data

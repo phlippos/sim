@@ -107,7 +107,7 @@ class PathFollower(Node):
     def _get_orca_pub(self, agent_id: str):
         pub = self._orca_pub_by_agent.get(agent_id)
         if pub is None:
-            topic = f"{self._orca_topic_prefix}/{agent_id}/preferred_velocity"
+            topic = f"{self._orca_topic_prefix}/agent{agent_id}/preferred_velocity"
             pub = self.create_publisher(TwistStamped, topic, 10)
             self._orca_pub_by_agent[agent_id] = pub
         return pub
@@ -115,7 +115,8 @@ class PathFollower(Node):
     def publish_for_orca(self, agent, current_t: float, dt_sim: float):
         agent_id = agent.getAgentId()
         vx, vy, w = self.compute_ref_control(agent, current_t, dt_sim)
-
+        TwistType = type(agent.getControl())
+        agent.setControl(TwistType(vx,vy,w), now=current_t)
         msg = TwistStamped()
         msg.header.stamp = _float_to_time_msg(current_t)   # sim-time float → builtin Time
         msg.header.frame_id = self._frame_id               # "map"
@@ -339,7 +340,7 @@ class PathFollower(Node):
         rx = p_la.x - pose_now.x
         ry = p_la.y - pose_now.y
         d_la = math.hypot(rx, ry)
-
+        print(f"x : {p_la.x} y : {p_la.y} , current pos : {pose_now.x} , {pose_now.y}")
         if d_la < self._eps:
             ex, ey = 0.0, 0.0
         else:

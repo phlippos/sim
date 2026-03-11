@@ -1,0 +1,21 @@
+[0.936s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseAllocator': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseAllocator/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseAllocator build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseAllocator/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseAllocator/install.log --single-version-externally-managed install_data
+[1.076s] running egg_info
+[1.076s] writing ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/PKG-INFO
+[1.077s] writing dependency_links to ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/dependency_links.txt
+[1.077s] writing entry points to ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/entry_points.txt
+[1.078s] writing requirements to ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/requires.txt
+[1.078s] writing top-level names to ../../build/WarehouseAllocator/WarehouseAllocator.egg-info/top_level.txt
+[1.079s] reading manifest file '../../build/WarehouseAllocator/WarehouseAllocator.egg-info/SOURCES.txt'
+[1.079s] adding license file 'LICENSE'
+[1.079s] writing manifest file '../../build/WarehouseAllocator/WarehouseAllocator.egg-info/SOURCES.txt'
+[1.079s] running build
+[1.079s] running build_py
+[1.079s] running install
+[1.080s] running install_lib
+[1.080s] running install_data
+[1.080s] running install_egg_info
+[1.080s] removing '/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages/WarehouseAllocator-0.0.0-py3.10.egg-info' (and everything under it)
+[1.081s] Copying ../../build/WarehouseAllocator/WarehouseAllocator.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages/WarehouseAllocator-0.0.0-py3.10.egg-info
+[1.090s] running install_scripts
+[1.103s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseAllocator/install.log'
+[1.128s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseAllocator' returned '0': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseAllocator/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseAllocator build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseAllocator/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseAllocator/install.log --single-version-externally-managed install_data
