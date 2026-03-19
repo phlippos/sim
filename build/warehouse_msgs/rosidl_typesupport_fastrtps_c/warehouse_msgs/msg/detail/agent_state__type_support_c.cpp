@@ -132,6 +132,11 @@ static bool _AgentState__cdr_serialize(
     cdr << ros_message->state;
   }
 
+  // Field name: radius
+  {
+    cdr << ros_message->radius;
+  }
+
   return true;
 }
 
@@ -199,6 +204,11 @@ static bool _AgentState__cdr_deserialize(
     cdr >> ros_message->state;
   }
 
+  // Field name: radius
+  {
+    cdr >> ros_message->radius;
+  }
+
   return true;
 }  // NOLINT(readability/fn_size)
 
@@ -251,6 +261,12 @@ size_t get_serialized_size_warehouse_msgs__msg__AgentState(
   // field.name state
   {
     size_t item_size = sizeof(ros_message->state);
+    current_alignment += item_size +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
+  }
+  // field.name radius
+  {
+    size_t item_size = sizeof(ros_message->radius);
     current_alignment += item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
   }
@@ -358,6 +374,14 @@ size_t max_serialized_size_warehouse_msgs__msg__AgentState(
     last_member_size = array_size * sizeof(uint8_t);
     current_alignment += array_size * sizeof(uint8_t);
   }
+  // member: radius
+  {
+    size_t array_size = 1;
+
+    last_member_size = array_size * sizeof(uint32_t);
+    current_alignment += array_size * sizeof(uint32_t) +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
+  }
 
   size_t ret_val = current_alignment - initial_alignment;
   if (is_plain) {
@@ -367,7 +391,7 @@ size_t max_serialized_size_warehouse_msgs__msg__AgentState(
     using DataType = warehouse_msgs__msg__AgentState;
     is_plain =
       (
-      offsetof(DataType, state) +
+      offsetof(DataType, radius) +
       last_member_size
       ) == ret_val;
   }

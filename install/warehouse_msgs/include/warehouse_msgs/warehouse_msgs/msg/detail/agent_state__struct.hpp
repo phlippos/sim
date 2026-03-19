@@ -52,6 +52,7 @@ struct AgentState_
       this->has_active_path = false;
       this->path_version = 0ul;
       this->state = 0;
+      this->radius = 0.0f;
     }
   }
 
@@ -67,6 +68,7 @@ struct AgentState_
       this->has_active_path = false;
       this->path_version = 0ul;
       this->state = 0;
+      this->radius = 0.0f;
     }
   }
 
@@ -92,6 +94,9 @@ struct AgentState_
   using _state_type =
     uint8_t;
   _state_type state;
+  using _radius_type =
+    float;
+  _radius_type radius;
 
   // setters for named parameter idiom
   Type & set__agent_id(
@@ -134,6 +139,12 @@ struct AgentState_
     const uint8_t & _arg)
   {
     this->state = _arg;
+    return *this;
+  }
+  Type & set__radius(
+    const float & _arg)
+  {
+    this->radius = _arg;
     return *this;
   }
 
@@ -198,6 +209,9 @@ struct AgentState_
       return false;
     }
     if (this->state != other.state) {
+      return false;
+    }
+    if (this->radius != other.radius) {
       return false;
     }
     return true;

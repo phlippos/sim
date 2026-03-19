@@ -91,7 +91,7 @@ class FlowFieldPlanner:
         # ── Config ──
         self._dt_plan:          float = cfg.get("dt_plan", 0.2)
         self._speed_fraction:   float = cfg.get("speed_fraction", 0.7)
-        self._goal_reach_dist:  float = cfg.get("goal_reach_dist", 0.3)
+        self._goal_reach_dist:  float = cfg.get("goal_reach_dist", 0.08)
         self._congestion_weight:float = cfg.get("congestion_weight", 0.0)
         self._congestion_decay: float = cfg.get("congestion_decay", 0.95)
         self._max_path_steps:   int   = cfg.get("max_path_steps", 5000)
@@ -447,31 +447,62 @@ class FlowFieldPlanner:
             
         return cells
 
-    def _cellsToPath(self, cells: list, t0: float) -> PlanPath:
-        """
-        Convert a list of Cell objects into a timed PlanPath.
 
-        Each waypoint is spaced by self._dt_plan seconds.
-        Coordinates come from grid.cellToWorld(cell).
-        Yaw points toward the next waypoint for smooth heading.
-        """
+    def _cellsToPath(self, cells: list, t0: float) -> PlanPath:
         poses = []
+        dt = self._dt_plan
+
+        time_cursor = t0
 
         for i, cell in enumerate(cells):
             wx, wy = self._grid.cellToWorld(cell)
-            t_i = t0 + i * self._dt_plan
 
-            # Compute yaw: direction toward next waypoint
-            yaw = 0.0
-            if i < len(cells) - 1:
-                nwx, nwy = self._grid.cellToWorld(cells[i + 1])
-                yaw = math.atan2(nwy - wy, nwx - wx)
-            elif i > 0:
-                # Last waypoint: keep previous heading
-                pwx, pwy = self._grid.cellToWorld(cells[i - 1])
-                yaw = math.atan2(wy - pwy, wx - pwx)
+            # ── Dönüş tespiti ──
+            is_turn = False
+            if 0 < i < len(cells) - 1:
+                prev = cells[i - 1]
+                nxt  = cells[i + 1]
+                # Önceki yön
+                dx1 = cell.cx - prev.cx
+                dy1 = cell.cy - prev.cy
+                # Sonraki yön
+                dx2 = nxt.cx - cell.cx
+                dy2 = nxt.cy - cell.cy
+                # Yön değiştiyse bu bir dönüş
+                is_turn = (dx1 != dx2 or dy1 != dy2)
 
-            poses.append(PlanPoseStamped(t_i, wx, wy, yaw))
+            if is_turn:
+                nxt = cells[i + 1]
+                nwx, nwy = self._grid.cellToWorld(nxt)
+
+                # Waypoint 1: eski yönle GEL (önceki heading)
+                prev = cells[i - 1]
+                pwx, pwy = self._grid.cellToWorld(prev)
+                yaw_arrive = math.atan2(wy - pwy, wx - pwx)
+                poses.append(PlanPoseStamped(time_cursor, wx, wy, yaw_arrive))
+                time_cursor += dt
+
+                # Waypoint 2: AYNI NOKTADA DUR, yeni yöne bak
+                yaw_depart = math.atan2(nwy - wy, nwx - wx)
+                poses.append(PlanPoseStamped(time_cursor, wx, wy, yaw_depart))
+                time_cursor += dt
+
+                # Waypoint 3: AYNI NOKTADA, hâlâ yeni yöne bakıyor (frenleme zamanı)
+                poses.append(PlanPoseStamped(time_cursor, wx, wy, yaw_depart))
+                time_cursor += dt
+            else:
+                # Düz yol: normal waypoint
+                if i < len(cells) - 1:
+                    nwx, nwy = self._grid.cellToWorld(cells[i + 1])
+                    yaw = math.atan2(nwy - wy, nwx - wx)
+                elif i > 0:
+                    pwx, pwy = self._grid.cellToWorld(cells[i - 1])
+                    yaw = math.atan2(wy - pwy, wx - pwx)
+                else:
+                    yaw = 0.0
+
+                poses.append(PlanPoseStamped(time_cursor, wx, wy, yaw))
+                time_cursor += dt
 
         return PlanPath(t0, poses)
 

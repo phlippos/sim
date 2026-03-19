@@ -41,7 +41,7 @@ void warehouse_msgs__msg__AgentState__rosidl_typesupport_introspection_c__AgentS
   warehouse_msgs__msg__AgentState__fini(message_memory);
 }
 
-static rosidl_typesupport_introspection_c__MessageMember warehouse_msgs__msg__AgentState__rosidl_typesupport_introspection_c__AgentState_message_member_array[7] = {
+static rosidl_typesupport_introspection_c__MessageMember warehouse_msgs__msg__AgentState__rosidl_typesupport_introspection_c__AgentState_message_member_array[8] = {
   {
     "agent_id",  // name
     rosidl_typesupport_introspection_c__ROS_TYPE_UINT8,  // type
@@ -160,13 +160,30 @@ static rosidl_typesupport_introspection_c__MessageMember warehouse_msgs__msg__Ag
     NULL,  // fetch(index, &value) function pointer
     NULL,  // assign(index, value) function pointer
     NULL  // resize(index) function pointer
+  },
+  {
+    "radius",  // name
+    rosidl_typesupport_introspection_c__ROS_TYPE_FLOAT,  // type
+    0,  // upper bound of string
+    NULL,  // members of sub message
+    false,  // is array
+    0,  // array size
+    false,  // is upper bound
+    offsetof(warehouse_msgs__msg__AgentState, radius),  // bytes offset in struct
+    NULL,  // default value
+    NULL,  // size() function pointer
+    NULL,  // get_const(index) function pointer
+    NULL,  // get(index) function pointer
+    NULL,  // fetch(index, &value) function pointer
+    NULL,  // assign(index, value) function pointer
+    NULL  // resize(index) function pointer
   }
 };
 
 static const rosidl_typesupport_introspection_c__MessageMembers warehouse_msgs__msg__AgentState__rosidl_typesupport_introspection_c__AgentState_message_members = {
   "warehouse_msgs__msg",  // message namespace
   "AgentState",  // message name
-  7,  // number of fields
+  8,  // number of fields
   sizeof(warehouse_msgs__msg__AgentState),
   warehouse_msgs__msg__AgentState__rosidl_typesupport_introspection_c__AgentState_message_member_array,  // message members
   warehouse_msgs__msg__AgentState__rosidl_typesupport_introspection_c__AgentState_init_function,  // function to initialize message memory (memory has to be allocated)

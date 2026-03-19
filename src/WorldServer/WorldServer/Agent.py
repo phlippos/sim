@@ -148,7 +148,6 @@ class Agent:
         Accepts either an EAgentState enum or its int value.
         """
         # Normalize to enum so _state is always an EAgentState
-        print(f"agent new state : {newState}")
         if isinstance(newState, int):
             newState = EAgentState(newState)
 
@@ -157,7 +156,6 @@ class Agent:
 
         self._checkFSMTransition(newState)
         self._state = newState
-        print(f"agent set state : {self._state}")
         if now is not None:
             self._stateEnteredAt = float(now)
             self._lastUpdatedAt = float(now)
@@ -191,6 +189,8 @@ class Agent:
         return self._alphaMax
     def getLimTurn(self):
         return self._limTurn
+    def getRadius(self):
+        return self._radius
 
     # -------------------------
     # FSM validation

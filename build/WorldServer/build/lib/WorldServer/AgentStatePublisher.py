@@ -36,6 +36,7 @@ class AgentStatePublisher(Node):
             state.has_active_path = agent_snap.has_active_path
             state.path_version = agent_snap.path_version
             state.state = agent_snap.state
+            state.radius = agent_snap.radius
 
             agent_states.append(state)
 

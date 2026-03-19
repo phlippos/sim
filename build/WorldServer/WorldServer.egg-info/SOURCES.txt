@@ -15,6 +15,7 @@ WorldServer/AgentStatePublisher.py
 WorldServer/Cell.py
 WorldServer/ClockPublisher.py
 WorldServer/Config.py
+WorldServer/DebugVisNode.py
 WorldServer/DynamicsIntegrator.py
 WorldServer/EAgentStates.py
 WorldServer/EMapMask.py

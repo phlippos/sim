@@ -17,6 +17,7 @@
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/TimedPath.py
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/test_flowfield.py
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldNode.py
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/DebugVisNode.py
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Cell.py
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EAgentStates.py
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/OdometryPublisher.py
@@ -42,6 +43,7 @@
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/TimedPath.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/test_flowfield.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/WorldNode.cpython-310.pyc
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/DebugVisNode.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/Cell.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/EAgentStates.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/OdometryPublisher.cpython-310.pyc

@@ -1,0 +1,33 @@
+running egg_info
+writing ../../build/WorldServer/WorldServer.egg-info/PKG-INFO
+writing dependency_links to ../../build/WorldServer/WorldServer.egg-info/dependency_links.txt
+writing entry points to ../../build/WorldServer/WorldServer.egg-info/entry_points.txt
+writing requirements to ../../build/WorldServer/WorldServer.egg-info/requires.txt
+writing top-level names to ../../build/WorldServer/WorldServer.egg-info/top_level.txt
+reading manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+running build
+running build_py
+copying WorldServer/PathFollower.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+copying WorldServer/MissionManager.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+running install
+running install_lib
+copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/PathFollower.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/MissionManager.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/PathFollower.py to PathFollower.cpython-310.pyc
+byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/MissionManager.py to MissionManager.cpython-310.pyc
+running install_data
+running install_egg_info
+removing '/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info' (and everything under it)
+Copying ../../build/WorldServer/WorldServer.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info
+running install_scripts
+Installing AgentStatePublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+Installing ClockPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+Installing GridMap script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+Installing OdometryPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+Installing PathFollower script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+Installing TfPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+Installing WorldNode script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+Installing bringup script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log'

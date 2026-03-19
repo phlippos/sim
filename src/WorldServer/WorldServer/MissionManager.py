@@ -387,7 +387,7 @@ class MissionManager:
 
         try:
             agent.setState(target, now=t)
-            world.enqueueUpsertAgent(agent)
+            world.upsertAgent(agent)
         except ValueError as e:
             # FSM transition not allowed (e.g. BLOCKED → EXECUTING is allowed,
             # but if agent is in unexpected state, log and skip)
@@ -409,7 +409,7 @@ class MissionManager:
             agent.setState(target, now=t)
             # Also zero the control so agent stops cleanly
             agent.setControl(Twist(0.0, 0.0, 0.0), now=t)
-            world.enqueueUpsertAgent(agent)
+            world.upsertAgent(agent)
         except ValueError as e:
             self._log(f"[Mission] Agent {agentId}: cannot set IDLE: {e}")
 
@@ -421,7 +421,7 @@ class MissionManager:
         self, world, agentId: int,
         cx: int, cy: int, grid,
         maxSpeed: float = 1.5,
-        maxAccel: float = 2.0,
+        maxAccel: float = 5.0,
         maxTurn:  float = 3.14,
         alphaMax: float = 6.28,
         radius:   float = 0.15,

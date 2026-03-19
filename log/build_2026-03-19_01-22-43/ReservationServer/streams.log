@@ -1,0 +1,21 @@
+[0.931s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/ReservationServer': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/ReservationServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/ReservationServer build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/ReservationServer/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/ReservationServer/install.log --single-version-externally-managed install_data
+[1.077s] running egg_info
+[1.077s] writing ../../build/ReservationServer/ReservationServer.egg-info/PKG-INFO
+[1.077s] writing dependency_links to ../../build/ReservationServer/ReservationServer.egg-info/dependency_links.txt
+[1.077s] writing entry points to ../../build/ReservationServer/ReservationServer.egg-info/entry_points.txt
+[1.077s] writing requirements to ../../build/ReservationServer/ReservationServer.egg-info/requires.txt
+[1.077s] writing top-level names to ../../build/ReservationServer/ReservationServer.egg-info/top_level.txt
+[1.078s] reading manifest file '../../build/ReservationServer/ReservationServer.egg-info/SOURCES.txt'
+[1.078s] adding license file 'LICENSE'
+[1.079s] writing manifest file '../../build/ReservationServer/ReservationServer.egg-info/SOURCES.txt'
+[1.079s] running build
+[1.079s] running build_py
+[1.079s] running install
+[1.079s] running install_lib
+[1.080s] running install_data
+[1.080s] running install_egg_info
+[1.081s] removing '/home/cihangir/WareHouseSim/ros2_ws/install/ReservationServer/lib/python3.10/site-packages/ReservationServer-0.0.0-py3.10.egg-info' (and everything under it)
+[1.082s] Copying ../../build/ReservationServer/ReservationServer.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/ReservationServer/lib/python3.10/site-packages/ReservationServer-0.0.0-py3.10.egg-info
+[1.083s] running install_scripts
+[1.098s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/ReservationServer/install.log'
+[1.116s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/ReservationServer' returned '0': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/ReservationServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/ReservationServer build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/ReservationServer/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/ReservationServer/install.log --single-version-externally-managed install_data

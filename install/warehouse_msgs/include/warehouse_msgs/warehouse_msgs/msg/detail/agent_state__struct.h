@@ -33,6 +33,7 @@ typedef struct warehouse_msgs__msg__AgentState
   bool has_active_path;
   uint32_t path_version;
   uint8_t state;
+  float radius;
 } warehouse_msgs__msg__AgentState;
 
 // Struct for a sequence of warehouse_msgs__msg__AgentState.

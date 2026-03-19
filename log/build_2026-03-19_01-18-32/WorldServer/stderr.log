@@ -1,0 +1,5 @@
+  File "/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/PathFollower.py", line 179
+    e = math.hypot(dx, dy)(
+                          ^
+SyntaxError: '(' was never closed
+

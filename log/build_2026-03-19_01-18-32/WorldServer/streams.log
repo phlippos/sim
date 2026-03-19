@@ -1,0 +1,40 @@
+[0.959s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/WorldServer': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data
+[1.100s] running egg_info
+[1.100s] writing ../../build/WorldServer/WorldServer.egg-info/PKG-INFO
+[1.100s] writing dependency_links to ../../build/WorldServer/WorldServer.egg-info/dependency_links.txt
+[1.100s] writing entry points to ../../build/WorldServer/WorldServer.egg-info/entry_points.txt
+[1.100s] writing requirements to ../../build/WorldServer/WorldServer.egg-info/requires.txt
+[1.100s] writing top-level names to ../../build/WorldServer/WorldServer.egg-info/top_level.txt
+[1.101s] reading manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[1.101s] adding license file 'LICENSE'
+[1.102s] writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[1.102s] running build
+[1.102s] running build_py
+[1.102s] copying WorldServer/PathFollower.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[1.102s] copying WorldServer/WorldNode.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[1.103s] running install
+[1.103s] running install_lib
+[1.103s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/PathFollower.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[1.103s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldNode.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[1.104s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/PathFollower.py to PathFollower.cpython-310.pyc
+[1.105s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldNode.py to WorldNode.cpython-310.pyc
+[1.105s]   File "/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/PathFollower.py", line 179
+[1.105s]     e = math.hypot(dx, dy)(
+[1.105s]                           ^
+[1.105s] SyntaxError: '(' was never closed
+[1.105s] 
+[1.106s] running install_data
+[1.106s] running install_egg_info
+[1.109s] removing '/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info' (and everything under it)
+[1.109s] Copying ../../build/WorldServer/WorldServer.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info
+[1.109s] running install_scripts
+[1.120s] Installing AgentStatePublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.120s] Installing ClockPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.120s] Installing GridMap script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.120s] Installing OdometryPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.120s] Installing PathFollower script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.120s] Installing TfPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.121s] Installing WorldNode script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.121s] Installing bringup script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[1.121s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log'
+[1.134s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/WorldServer' returned '0': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data

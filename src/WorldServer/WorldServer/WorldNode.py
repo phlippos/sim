@@ -11,6 +11,7 @@ from WorldModel import WorldModel
 from AgentStatePublisher import AgentStatePublisher
 from MissionManager import MissionManager
 from FlowFieldPlanner import FlowFieldPlanner
+from DebugVisNode import DebugVisNode
 import rclpy
 from rclpy.node import Node
 
@@ -36,9 +37,10 @@ class WorldNode(Node):
         self._flowFieldPlanner = FlowFieldPlanner(self._grid)
         self._tfPublisher = TfPublisher()
         self._odometryPublisher = OdometryPublisher()
-        self._pathFollower = PathFollower()
+        self._pathFollower = PathFollower(self._grid)
         self._agentStatePublisher = AgentStatePublisher()
         self._timer = self.create_timer(self._dt, self._onTick)
+        
 
         # ── Spawn agent 0 at cell (2, 4) and register with MissionManager ──
         # spawnAgent validates the cell, converts to world coords, creates the
@@ -49,6 +51,7 @@ class WorldNode(Node):
             cx=2, cy=4,
             grid=self._grid,
         )
+        self._debugVisNode = DebugVisNode(self._world, 0)
         if not spawned:
             self.get_logger().error("Failed to spawn agent 0 – check cell (2,4) is free")
 
@@ -113,6 +116,7 @@ class WorldNode(Node):
         self._agentStatePublisher.publish_agent_states(snapshot,self._dt,self._clockPublisher.getTickIndex())
         self._tfPublisher.tick_publish(snapshot)
         #self._odometryPublisher.tick_publish(snapshot)
+        self._debugVisNode.tick_publish(current_t)
 
 def main():
     rclpy.init(args = None)

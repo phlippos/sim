@@ -196,7 +196,8 @@ class WorldModel:
                 *self._agents[agent_id].getTwist(),
                 self._agents[agent_id].getState(),
                 self.hasActivePath(agent_id),
-                self._agents[agent_id].getPathVersion()
+                self._agents[agent_id].getPathVersion(),
+                self._agents[agent_id].getRadius()
             )
             for agent_id in agent_ids
         )

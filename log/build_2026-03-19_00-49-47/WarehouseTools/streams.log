@@ -1,0 +1,21 @@
+[0.935s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseTools': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseTools build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log --single-version-externally-managed install_data
+[1.082s] running egg_info
+[1.082s] writing ../../build/WarehouseTools/WarehouseTools.egg-info/PKG-INFO
+[1.083s] writing dependency_links to ../../build/WarehouseTools/WarehouseTools.egg-info/dependency_links.txt
+[1.084s] writing entry points to ../../build/WarehouseTools/WarehouseTools.egg-info/entry_points.txt
+[1.084s] writing requirements to ../../build/WarehouseTools/WarehouseTools.egg-info/requires.txt
+[1.084s] writing top-level names to ../../build/WarehouseTools/WarehouseTools.egg-info/top_level.txt
+[1.084s] reading manifest file '../../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[1.084s] adding license file 'LICENSE'
+[1.084s] writing manifest file '../../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[1.084s] running build
+[1.084s] running build_py
+[1.084s] running install
+[1.085s] running install_lib
+[1.085s] running install_data
+[1.085s] running install_egg_info
+[1.085s] removing '/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools-0.0.0-py3.10.egg-info' (and everything under it)
+[1.087s] Copying ../../build/WarehouseTools/WarehouseTools.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools-0.0.0-py3.10.egg-info
+[1.087s] running install_scripts
+[1.102s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log'
+[1.117s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseTools' returned '0': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseTools build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log --single-version-externally-managed install_data

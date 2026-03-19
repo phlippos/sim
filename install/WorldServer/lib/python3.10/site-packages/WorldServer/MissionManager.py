@@ -421,7 +421,7 @@ class MissionManager:
         self, world, agentId: int,
         cx: int, cy: int, grid,
         maxSpeed: float = 1.5,
-        maxAccel: float = 2.0,
+        maxAccel: float = 5.0,
         maxTurn:  float = 3.14,
         alphaMax: float = 6.28,
         radius:   float = 0.15,

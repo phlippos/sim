@@ -38,6 +38,7 @@ warehouse_msgs__msg__AgentState__init(warehouse_msgs__msg__AgentState * msg)
   // has_active_path
   // path_version
   // state
+  // radius
   return true;
 }
 
@@ -56,6 +57,7 @@ warehouse_msgs__msg__AgentState__fini(warehouse_msgs__msg__AgentState * msg)
   // has_active_path
   // path_version
   // state
+  // radius
 }
 
 bool
@@ -96,6 +98,10 @@ warehouse_msgs__msg__AgentState__are_equal(const warehouse_msgs__msg__AgentState
   if (lhs->state != rhs->state) {
     return false;
   }
+  // radius
+  if (lhs->radius != rhs->radius) {
+    return false;
+  }
   return true;
 }
 
@@ -129,6 +135,8 @@ warehouse_msgs__msg__AgentState__copy(
   output->path_version = input->path_version;
   // state
   output->state = input->state;
+  // radius
+  output->radius = input->radius;
   return true;
 }
 

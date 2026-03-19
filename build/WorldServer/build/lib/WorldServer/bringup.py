@@ -23,6 +23,7 @@ def main():
         world._agentStatePublisher, # /world/agents_state
         world._pathFollower,
         world,
+        world._debugVisNode,
         # Add others if they are Nodes (e.g., PathFollower) 
     ]
 

@@ -20,7 +20,6 @@ class HolonomicKinematics(KinematicsModel):
         if dt <= 0.0:
             raise ValueError(f"dt must be > 0, got {dt}")
 
-        print(f"Kinematic : desired twist : {uDesired.wx}, {uDesired.wy}")
         t = self._clamp_linear_accel(agent, uDesired, dt)
         t = self._clamp_angular_accel(agent, t, dt)
 
@@ -37,7 +36,6 @@ class HolonomicKinematics(KinematicsModel):
         prevPose = agent.getPose()
         xNew = prevPose.x + t.wx * dt
         yNew = prevPose.y + t.wy * dt
-        print(f"Kinematic : new pose  : {xNew} , {yNew}  ----> twist : {t.wx}, {t.wy}")
         thetaNew = _normalize_angle_pi(prevPose.theta + t.omega * dt)
         return Pose(xNew, yNew, thetaNew)
 

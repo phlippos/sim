@@ -13,3 +13,4 @@ class AgentSnapshot:
     state: int
     has_active_path: bool
     path_version: int
+    radius: float

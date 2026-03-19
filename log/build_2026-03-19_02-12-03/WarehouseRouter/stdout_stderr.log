@@ -1,0 +1,19 @@
+running egg_info
+writing ../../build/WarehouseRouter/WarehouseRouter.egg-info/PKG-INFO
+writing dependency_links to ../../build/WarehouseRouter/WarehouseRouter.egg-info/dependency_links.txt
+writing entry points to ../../build/WarehouseRouter/WarehouseRouter.egg-info/entry_points.txt
+writing requirements to ../../build/WarehouseRouter/WarehouseRouter.egg-info/requires.txt
+writing top-level names to ../../build/WarehouseRouter/WarehouseRouter.egg-info/top_level.txt
+reading manifest file '../../build/WarehouseRouter/WarehouseRouter.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../build/WarehouseRouter/WarehouseRouter.egg-info/SOURCES.txt'
+running build
+running build_py
+running install
+running install_lib
+running install_data
+running install_egg_info
+removing '/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages/WarehouseRouter-0.0.0-py3.10.egg-info' (and everything under it)
+Copying ../../build/WarehouseRouter/WarehouseRouter.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages/WarehouseRouter-0.0.0-py3.10.egg-info
+running install_scripts
+writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseRouter/install.log'

@@ -189,6 +189,8 @@ class Agent:
         return self._alphaMax
     def getLimTurn(self):
         return self._limTurn
+    def getRadius(self):
+        return self._radius
 
     # -------------------------
     # FSM validation
