@@ -91,7 +91,7 @@ class PathFollower(Node):
         self._k_theta: float = 3.0         # P-gain for heading
 
         # Arrival thresholds
-        self._arrive_dist: float = 0.1    # m: close enough to current waypoint
+        self._arrive_dist: float = 0.08  # m: close enough to current waypoint
         self._stop_dist: float = 0.05      # m: close enough to enter stop phase
         self._yaw_tol: float = 0.15        # rad (~8°): heading aligned
         self._vel_tol: float = 0.03        # m/s: fully stopped

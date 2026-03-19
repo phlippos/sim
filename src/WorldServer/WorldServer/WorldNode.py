@@ -51,10 +51,18 @@ class WorldNode(Node):
             cx=2, cy=4,
             grid=self._grid,
         )
-        self._debugVisNode = DebugVisNode(self._world, 0)
+        self._debugVisNode0 = DebugVisNode(self._world, 0)
         if not spawned:
             self.get_logger().error("Failed to spawn agent 0 – check cell (2,4) is free")
-
+        spawned = self._missionManager.spawnAgent(
+            world=self._world,
+            agentId=1,
+            cx=1, cy=4,
+            grid=self._grid,
+        )
+        self._debugVisNode1 = DebugVisNode(self._world, 1)
+        if not spawned:
+            self.get_logger().error("Failed to spawn agent 0 – check cell (2,4) is free")
         # ── Register goals in FlowFieldPlanner ──
         # goalId 0 → pickup station at cell (5, 2)
         # goalId 1 → dropoff station at cell (7, 5)
@@ -62,10 +70,13 @@ class WorldNode(Node):
         self._flowFieldPlanner.addGoal(goalId=0, cx=5, cy=2)
         self._flowFieldPlanner.addGoal(goalId=1, cx=7, cy=5)
 
+        self._flowFieldPlanner.addGoal(goalId=2, cx=7, cy=3)
+        self._flowFieldPlanner.addGoal(goalId=3, cx=7, cy=5)
         # ── Create an order and let MissionManager auto-assign it to agent 0 ──
         # createOrder() pushes the order onto the queue; the auto-assign logic
         # in MissionManager.update() will hand it to the first idle agent.
         self._missionManager.createOrder(pickup_goal=0, dropoff_goal=1)
+        self._missionManager.createOrder(pickup_goal=2, dropoff_goal=3)
 
 
     def _onTick(self):
@@ -116,7 +127,8 @@ class WorldNode(Node):
         self._agentStatePublisher.publish_agent_states(snapshot,self._dt,self._clockPublisher.getTickIndex())
         self._tfPublisher.tick_publish(snapshot)
         #self._odometryPublisher.tick_publish(snapshot)
-        self._debugVisNode.tick_publish(current_t)
+        self._debugVisNode0.tick_publish(current_t)
+        self._debugVisNode1.tick_publish(current_t)
 
 def main():
     rclpy.init(args = None)

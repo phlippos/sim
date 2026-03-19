@@ -125,15 +125,6 @@ bool warehouse_msgs__msg__agent_state__convert_from_py(PyObject * _pymsg, void *
     ros_message->state = (uint8_t)PyLong_AsUnsignedLong(field);
     Py_DECREF(field);
   }
-  {  // radius
-    PyObject * field = PyObject_GetAttrString(_pymsg, "radius");
-    if (!field) {
-      return false;
-    }
-    assert(PyFloat_Check(field));
-    ros_message->radius = (float)PyFloat_AS_DOUBLE(field);
-    Py_DECREF(field);
-  }
 
   return true;
 }
@@ -233,17 +224,6 @@ PyObject * warehouse_msgs__msg__agent_state__convert_to_py(void * raw_ros_messag
     field = PyLong_FromUnsignedLong(ros_message->state);
     {
       int rc = PyObject_SetAttrString(_pymessage, "state", field);
-      Py_DECREF(field);
-      if (rc) {
-        return NULL;
-      }
-    }
-  }
-  {  // radius
-    PyObject * field = NULL;
-    field = PyFloat_FromDouble(ros_message->radius);
-    {
-      int rc = PyObject_SetAttrString(_pymessage, "radius", field);
       Py_DECREF(field);
       if (rc) {
         return NULL;

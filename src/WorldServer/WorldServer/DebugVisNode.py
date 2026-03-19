@@ -15,12 +15,12 @@ class DebugVisNode(Node):
         self.agentId = agentId
         self.path_marker_array_publisher = self.create_publisher(
             MarkerArray,
-            "/world/debug/path_marker_array",
+            f"/world/debug/path_marker_array{agentId}",
             10
         )
         self.agent_marker_array_publisher = self.create_publisher(
             MarkerArray,
-            "/world/debug/agent_marker_array",
+            f"/world/debug/agent_marker_array{agentId}",
             10
         )
     

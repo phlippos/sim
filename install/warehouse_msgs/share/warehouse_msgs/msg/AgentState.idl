@@ -21,8 +21,6 @@ module warehouse_msgs {
       uint32 path_version;
 
       uint8 state;
-
-      float radius;
     };
   };
 };

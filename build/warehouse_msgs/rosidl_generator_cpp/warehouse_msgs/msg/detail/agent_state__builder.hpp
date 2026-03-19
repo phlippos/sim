@@ -21,32 +21,16 @@ namespace msg
 namespace builder
 {
 
-class Init_AgentState_radius
-{
-public:
-  explicit Init_AgentState_radius(::warehouse_msgs::msg::AgentState & msg)
-  : msg_(msg)
-  {}
-  ::warehouse_msgs::msg::AgentState radius(::warehouse_msgs::msg::AgentState::_radius_type arg)
-  {
-    msg_.radius = std::move(arg);
-    return std::move(msg_);
-  }
-
-private:
-  ::warehouse_msgs::msg::AgentState msg_;
-};
-
 class Init_AgentState_state
 {
 public:
   explicit Init_AgentState_state(::warehouse_msgs::msg::AgentState & msg)
   : msg_(msg)
   {}
-  Init_AgentState_radius state(::warehouse_msgs::msg::AgentState::_state_type arg)
+  ::warehouse_msgs::msg::AgentState state(::warehouse_msgs::msg::AgentState::_state_type arg)
   {
     msg_.state = std::move(arg);
-    return Init_AgentState_radius(msg_);
+    return std::move(msg_);
   }
 
 private:

@@ -72,7 +72,6 @@ class AgentState(metaclass=Metaclass_AgentState):
         '_has_active_path',
         '_path_version',
         '_state',
-        '_radius',
     ]
 
     _fields_and_field_types = {
@@ -83,7 +82,6 @@ class AgentState(metaclass=Metaclass_AgentState):
         'has_active_path': 'boolean',
         'path_version': 'uint32',
         'state': 'uint8',
-        'radius': 'float',
     }
 
     SLOT_TYPES = (
@@ -94,7 +92,6 @@ class AgentState(metaclass=Metaclass_AgentState):
         rosidl_parser.definition.BasicType('boolean'),  # noqa: E501
         rosidl_parser.definition.BasicType('uint32'),  # noqa: E501
         rosidl_parser.definition.BasicType('uint8'),  # noqa: E501
-        rosidl_parser.definition.BasicType('float'),  # noqa: E501
     )
 
     def __init__(self, **kwargs):
@@ -110,7 +107,6 @@ class AgentState(metaclass=Metaclass_AgentState):
         self.has_active_path = kwargs.get('has_active_path', bool())
         self.path_version = kwargs.get('path_version', int())
         self.state = kwargs.get('state', int())
-        self.radius = kwargs.get('radius', float())
 
     def __repr__(self):
         typename = self.__class__.__module__.split('.')
@@ -154,8 +150,6 @@ class AgentState(metaclass=Metaclass_AgentState):
         if self.path_version != other.path_version:
             return False
         if self.state != other.state:
-            return False
-        if self.radius != other.radius:
             return False
         return True
 
@@ -264,18 +258,3 @@ class AgentState(metaclass=Metaclass_AgentState):
             assert value >= 0 and value < 256, \
                 "The 'state' field must be an unsigned integer in [0, 255]"
         self._state = value
-
-    @builtins.property
-    def radius(self):
-        """Message field 'radius'."""
-        return self._radius
-
-    @radius.setter
-    def radius(self, value):
-        if __debug__:
-            assert \
-                isinstance(value, float), \
-                "The 'radius' field must be of type 'float'"
-            assert not (value < -3.402823466e+38 or value > 3.402823466e+38) or math.isinf(value), \
-                "The 'radius' field must be a float in [-3.402823466e+38, 3.402823466e+38]"
-        self._radius = value
