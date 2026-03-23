@@ -15,7 +15,9 @@ class ClockPublisher(Node):
 
 
     def __init__(self):
-        super().__init__("ClockPublisherNode")
+        super().__init__("ClockPublisherNode", 
+            parameter_overrides= [ rclpy.parameter.Parameter("use_sim_time", value=True)]
+        )
         self._dt : float
         self._dt_ns : int
         self._startTime : float

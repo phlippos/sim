@@ -229,7 +229,6 @@ class PathFollower(Node):
         dx = tx - pose_now.x
         dy = ty - pose_now.y
         dist = math.hypot(dx, dy)
-        print(f"dist : {dist} , idx : {target_i}")
 
         # ════════════════════════════════
         #  PHASE: BRAKE (decelerating to zero at stop zone)

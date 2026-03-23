@@ -10,6 +10,9 @@ setup.py
 ../../build/WarehouseTools/WarehouseTools.egg-info/top_level.txt
 ../../build/WarehouseTools/WarehouseTools.egg-info/zip-safe
 WarehouseTools/__init__.py
+WarehouseTools/accumulator.py
+WarehouseTools/events.py
+WarehouseTools/stats.py
 resource/WarehouseTools
 test/test_copyright.py
 test/test_flake8.py

@@ -2,8 +2,8 @@
 
 class Config : 
     __config__ = {
-        "MAP_FILE_PATH" : "/home/cihangir/WareHouseSim/ros2_ws/maps/map_10x8.yaml",
-        "DELTA_TIME" : 0.1,
+        "MAP_FILE_PATH" : "/home/cihangir/WareHouseSim/ros2_ws/maps/map_20x20.yaml",
+        "DELTA_TIME" : 0.05,
         "REAL_TIME_FACTOR" : 1.0 
     }
 

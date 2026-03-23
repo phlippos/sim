@@ -11,6 +11,7 @@ setup.py
 ../../build/WorldServer/WorldServer.egg-info/zip-safe
 WorldServer/Agent.py
 WorldServer/AgentSnapshot.py
+WorldServer/AgentSpawner.py
 WorldServer/AgentStatePublisher.py
 WorldServer/Cell.py
 WorldServer/ClockPublisher.py
@@ -26,7 +27,10 @@ WorldServer/HolonomicKinematics.py
 WorldServer/KinematicsModel.py
 WorldServer/MissionManager.py
 WorldServer/OdometryPublisher.py
+WorldServer/OrderGenerator.py
 WorldServer/PathFollower.py
+WorldServer/ScenarioConfig.py
+WorldServer/StationRegistry.py
 WorldServer/TfPublisher.py
 WorldServer/TickSnapshot.py
 WorldServer/TimedPath.py

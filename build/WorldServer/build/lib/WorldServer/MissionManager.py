@@ -36,7 +36,7 @@ from typing import Dict, List, Optional, Tuple
 from EAgentStates import EAgentState
 from Agent import Agent, Pose, Twist
 from FlowFieldPlanner import FlowFieldPlanner
-
+from WarehouseTools import KPIAccumulator
 # ─────────────────────────────────────────────────────────
 #  Order definition
 # ─────────────────────────────────────────────────────────
@@ -90,8 +90,10 @@ class MissionManager:
         "unloading_time"  : float – seconds to unload at dropoff (default 1.0)
     """
 
-    def __init__(self, config: dict | None = None):
+    def __init__(self, kpi : KPIAccumulator, config: dict | None = None):
+        self._kpi = kpi
         cfg = config or {}
+
         self._loading_time:   float = float(cfg.get("loading_time", 2.0))
         self._unloading_time: float = float(cfg.get("unloading_time", 1.0))
 
@@ -131,7 +133,7 @@ class MissionManager:
     #  PUBLIC API  –  Order management
     # ═════════════════════════════════════════════════════
 
-    def createOrder(self, pickup_goal: int, dropoff_goal: int) -> Order:
+    def createOrder(self,t : float, pickup_goal: int, dropoff_goal: int) -> Order:
         """
         Create a new order and add it to the queue.
         Returns the Order for reference.
@@ -143,8 +145,14 @@ class MissionManager:
         )
         self._next_order_id += 1
         self._order_queue.append(order)
+        if self._kpi:
+            self._kpi.recordOrderCreated(
+                order.order_id,
+                t
+            )
         self._log(f"[Mission] Order {order.order_id} created: "
                   f"pickup={pickup_goal} → dropoff={dropoff_goal}")
+        
         return order
 
     def assignOrder(self, agentId: int, order: Order) -> bool:
@@ -322,7 +330,12 @@ class MissionManager:
                 "dropoff_goal": mission.order.dropoff_goal,
             })
             mission.completed += 1
-
+            if self._kpi:
+                self._kpi.recordOrderCompleted(
+                    mission.order.order_id,
+                    agentId,
+                    t
+                )
             self._log(f"[Mission] Agent {agentId}: order {mission.order.order_id} "
                       f"COMPLETE (total={mission.completed})")
 

@@ -1,0 +1,74 @@
+# scenario_10x8_mid_s0.yaml
+#
+# Map layout (10 wide × 8 tall, resolution 0.5 m/cell):
+#
+#     cx→  0   1   2   3   4   5   6   7   8   9
+# cy↓ ┌───┬───┬───┬───┬───┬───┬───┬───┬───┬───┐
+#  0  │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │
+#  1  │ ░ │ C │   │   │ ░ │   │   │   │ P │ ░ │
+#  2  │ ░ │ D │   │   │ ░ │   │   │   │ P │ ░ │
+#  3  │ ░ │   │   │   │   │   │   │   │   │ ░ │
+#  4  │ ░ │   │   │   │ ░ │   │ ░ │ ░ │   │ ░ │
+#  5  │ ░ │ D │   │   │ ░ │   │   │   │ P │ ░ │
+#  6  │ ░ │ C │   │   │ ░ │   │   │   │   │ ░ │
+#  7  │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │ ░ │
+#     └───┴───┴───┴───┴───┴───┴───┴───┴───┴───┘
+#
+#  C=Charger  P=Pickup  D=Dropoff  ░=Blocked
+
+scenario:
+  name: "10x8 Mid Load S0 Baseline"
+  seed: 12345
+  duration: 60   # 1 hour of sim time
+  dt: 0.1
+
+map:
+  file: "maps/map_10x8.yaml"
+
+stations:
+  # Pickup stations — right side of warehouse
+  - {id: 0, type: PICKUP,  cx: 8, cy: 1, capacity: 4, service_time: 2.0}
+  - {id: 1, type: PICKUP,  cx: 8, cy: 2, capacity: 4, service_time: 2.0}
+
+  # Dropoff stations — left side of warehouse
+  - {id: 2, type: DROPOFF, cx: 1, cy: 2, capacity: 4, service_time: 1.0}
+  - {id: 3, type: DROPOFF, cx: 1, cy: 5, capacity: 4, service_time: 1.0}
+
+  # Charger stations — top-left and bottom-left corners
+  - {id: 4, type: CHARGER, cx: 1, cy: 1, capacity: 3, service_time: 0.0}
+  - {id: 5, type: CHARGER, cx: 1, cy: 6, capacity: 3, service_time: 0.0}
+
+agents:
+  count: 4
+  spawn_mode: "at_chargers"   # agents start at charger stations
+  spawn_positions: []          # ignored when spawn_mode != "fixed"
+  max_speed: 1.5
+  max_accel: 2.0
+  radius: 0.15
+
+orders:
+  rate: 30               # orders per hour (mid load)
+  mode: "fixed_interval"
+  fixed_interval : 2.0
+  pickup_stations:  [0, 1]
+  dropoff_stations: [2, 3]
+
+battery:
+  enabled: false         # disabled for S0 baseline
+  drain_per_meter: 0.1
+  charge_rate: 10.0
+  low_threshold: 20.0
+  critical_threshold: 5.0
+
+policy:
+  name: "S0"
+  orca: false
+  reservation: false
+  assignment: "fifo"
+  congestion_weight: 0.0
+
+metrics:
+  output_dir: "results/10x8_mid_s0_seed12345/"
+  tick_csv: true
+  event_csv: true
+  summary_json: true

@@ -5,7 +5,7 @@ import rclpy
 from rclpy.executors import MultiThreadedExecutor
 
 from WorldNode import WorldNode
-
+import signal
 
 
 def main():
@@ -16,16 +16,14 @@ def main():
 
 
     nodes = [
-        world._clockPublisher,    # publishes /clock
-        world._grid,              # publishes /map
-        world._tfPublisher,       # /tf and /tf_static
-        world._odometryPublisher, # /agents/<id>/odom
+        world._clockPublisher,      # publishes /clock
+        world._grid,                # publishes /map
+        world._tfPublisher,         # /tf and /tf_static
+        world._odometryPublisher,   # /agents/<id>/odom
         world._agentStatePublisher, # /world/agents_state
         world._pathFollower,
         world,
-        world._debugVisNode0,
-        world._debugVisNode1,
-        # Add others if they are Nodes (e.g., PathFollower) 
+        *world._debugVisNodes,      # one per spawned agent
     ]
 
     dt = world._dt
@@ -35,9 +33,15 @@ def main():
     for n in nodes:
         executor.add_node(n)
 
+
+    def shutdown_handler(sig, frame):
+        world._finish()
+
+    signal.signal(signal.SIGINT, shutdown_handler)
     try:
         executor.spin()
     finally:
+        world._finish()
         for n in nodes:
             n.destroy_node()
         rclpy.shutdown()

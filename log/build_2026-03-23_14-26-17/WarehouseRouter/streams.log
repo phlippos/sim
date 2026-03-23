@@ -1,0 +1,21 @@
+[0.798s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseRouter': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseRouter/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseRouter build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseRouter/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseRouter/install.log --single-version-externally-managed install_data
+[0.934s] running egg_info
+[0.934s] writing ../../build/WarehouseRouter/WarehouseRouter.egg-info/PKG-INFO
+[0.934s] writing dependency_links to ../../build/WarehouseRouter/WarehouseRouter.egg-info/dependency_links.txt
+[0.934s] writing entry points to ../../build/WarehouseRouter/WarehouseRouter.egg-info/entry_points.txt
+[0.934s] writing requirements to ../../build/WarehouseRouter/WarehouseRouter.egg-info/requires.txt
+[0.934s] writing top-level names to ../../build/WarehouseRouter/WarehouseRouter.egg-info/top_level.txt
+[0.935s] reading manifest file '../../build/WarehouseRouter/WarehouseRouter.egg-info/SOURCES.txt'
+[0.935s] adding license file 'LICENSE'
+[0.935s] writing manifest file '../../build/WarehouseRouter/WarehouseRouter.egg-info/SOURCES.txt'
+[0.935s] running build
+[0.936s] running build_py
+[0.936s] running install
+[0.936s] running install_lib
+[0.937s] running install_data
+[0.937s] running install_egg_info
+[0.938s] removing '/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages/WarehouseRouter-0.0.0-py3.10.egg-info' (and everything under it)
+[0.939s] Copying ../../build/WarehouseRouter/WarehouseRouter.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages/WarehouseRouter-0.0.0-py3.10.egg-info
+[0.939s] running install_scripts
+[0.957s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseRouter/install.log'
+[1.092s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseRouter' returned '0': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseRouter/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseRouter build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseRouter/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseRouter/install.log --single-version-externally-managed install_data

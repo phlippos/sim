@@ -1,0 +1,491 @@
+"""
+KPIAccumulator — streaming metrics collector for warehouse AMR experiments.
+
+Called by WorldNode each tick. No ROS2 dependency.
+
+Usage:
+    from kpi_collector import KPIAccumulator
+
+    kpi = KPIAccumulator(config={"output_dir": "results/"})
+
+    # In tick loop:
+    kpi.beginTick(t, dt)
+    ... simulation work ...
+    kpi.recordAgentStates(world)
+    kpi.endTick(t)
+
+    # Events from MissionManager:
+    kpi.recordOrderCreated(order_id, t)
+    kpi.recordOrderCompleted(order_id, agent_id, t)
+
+    # End of run:
+    kpi.printSummary()
+    kpi.exportAll()
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import os
+import time
+from typing import Dict, List, Optional, Tuple
+
+from WarehouseTools.stats import StreamingStat, PercentileTracker
+from WarehouseTools.events import CollisionEvent, GridlockEvent
+
+
+class KPIAccumulator:
+    """
+    Parameters
+    ----------
+    config : dict, optional
+        "collision_radius_multiplier" : float (default 2.0)
+        "gridlock_threshold_sec"      : float (default 10.0)
+        "output_dir"                  : str   (default "results/")
+    """
+
+    def __init__(self, config: dict | None = None):
+        cfg = config or {}
+        self._collision_mult:     float = float(cfg.get("collision_radius_multiplier", 2.0))
+        self._gridlock_threshold: float = float(cfg.get("gridlock_threshold_sec", 10.0))
+        self._output_dir:         str   = cfg.get("output_dir", "results/")
+
+        # ── System ──
+        self._frame_time = PercentileTracker()
+
+        # ── Safety (per-tick minimums across all pairs) ──
+        self._ttc_min_per_tick  = PercentileTracker()
+        self._dist_min_per_tick = PercentileTracker()
+
+        # ── Collisions ──
+        self._collisions: List[CollisionEvent] = []
+        self._collision_pairs_this_tick: set = set()
+
+        # ── Gridlock ──
+        self._blocked_since: Dict[int, float] = {}
+        self._gridlocks: List[GridlockEvent] = []
+
+        # ── Order lifecycle ──
+        self._order_created_at:  Dict[int, float] = {}
+        self._order_assigned_at: Dict[int, float] = {}
+        self._cycle_times = PercentileTracker()
+
+        # ── Throughput ──
+        self._completed_count: int = 0
+        self._completed_per_agent: Dict[int, int] = {}
+
+        # ── Utilization ──
+        self._time_executing: Dict[int, float] = {}
+        self._time_total:     Dict[int, float] = {}
+
+        # ── Density ──
+        self._density_max_per_tick = PercentileTracker()
+
+        # ── Station queue ──
+        self._queue_wait_times = PercentileTracker()
+
+        # ── Tick bookkeeping ──
+        self._tick_count:     int   = 0
+        self._sim_start_t:    Optional[float] = None
+        self._sim_end_t:      float = 0.0
+        self._wall_tick_start:float = 0.0
+        self._dt:             float = 0.1
+
+        # ── Per-tick CSV rows ──
+        self._tick_rows: List[dict] = []
+
+        self._log = print
+
+    # ═════════════════════════════════════════════════════
+    #  TICK BOUNDARIES
+    # ═════════════════════════════════════════════════════
+
+    def beginTick(self, t: float, dt: float) -> None:
+        """Call at the very start of _onTick, before any work."""
+        self._wall_tick_start = time.perf_counter()
+        self._dt = dt
+        if self._sim_start_t is None:
+            self._sim_start_t = t
+
+    def endTick(self, t: float) -> None:
+        """Call at the very end of _onTick, after publishing."""
+        wall_ms = (time.perf_counter() - self._wall_tick_start) * 1000.0
+        self._frame_time.push(wall_ms)
+        self._sim_end_t = t
+        self._tick_count += 1
+
+    # ═════════════════════════════════════════════════════
+    #  AGENT STATE RECORDING (once per tick)
+    # ═════════════════════════════════════════════════════
+
+    def recordAgentStates(self, world) -> None:
+        """
+        Collect per-tick metrics from all agents:
+          pairwise distances, TTC, collisions, density, utilization, gridlock
+        """
+        agents = []
+
+        def _collect(agent):
+            agents.append({
+                "id":    agent.getAgentId(),
+                "px":    agent.getPose().x,
+                "py":    agent.getPose().y,
+                "vx":    agent.getTwist().wx,
+                "vy":    agent.getTwist().wy,
+                "r":     agent._radius,
+                "state": agent.getState(),
+            })
+
+        world.forEachAgent(_collect)
+
+        n = len(agents)
+        t = self._sim_end_t
+
+        # ── Pairwise: distance, TTC, collisions ──
+        tick_min_dist = float("inf")
+        tick_min_ttc  = float("inf")
+        self._collision_pairs_this_tick.clear()
+
+        for i in range(n):
+            for j in range(i + 1, n):
+                a, b = agents[i], agents[j]
+                dx = b["px"] - a["px"]
+                dy = b["py"] - a["py"]
+                dist = math.hypot(dx, dy)
+                clearance = dist - a["r"] - b["r"]
+
+                if clearance < tick_min_dist:
+                    tick_min_dist = clearance
+
+                # Collision
+                threshold = self._collision_mult * max(a["r"], b["r"])
+                if dist < threshold:
+                    pair = (min(a["id"], b["id"]), max(a["id"], b["id"]))
+                    if pair not in self._collision_pairs_this_tick:
+                        self._collision_pairs_this_tick.add(pair)
+                        self._collisions.append(CollisionEvent(
+                            t=t, agent_a=pair[0], agent_b=pair[1],
+                            distance=dist,
+                            pos_a=(a["px"], a["py"]),
+                            pos_b=(b["px"], b["py"]),
+                        ))
+
+                # TTC
+                ttc = self._computeTTC(a, b, dist, dx, dy)
+                if ttc < tick_min_ttc:
+                    tick_min_ttc = ttc
+
+        if n >= 2:
+            self._dist_min_per_tick.push(tick_min_dist)
+            self._ttc_min_per_tick.push(tick_min_ttc)
+
+        # ── Density ──
+        if agents:
+            self._recordDensity(agents)
+
+        # ── Utilization ──
+        dt = self._dt
+        for a in agents:
+            aid = a["id"]
+            self._time_total[aid] = self._time_total.get(aid, 0.0) + dt
+            if a["state"] == 1:  # EXECUTING
+                self._time_executing[aid] = self._time_executing.get(aid, 0.0) + dt
+
+        # ── Gridlock ──
+        self._detectGridlocks(agents, t)
+
+        # ── Tick CSV row ──
+        num_idle    = sum(1 for a in agents if a["state"] == 0)
+        num_exec    = sum(1 for a in agents if a["state"] == 1)
+        num_blocked = sum(1 for a in agents if a["state"] == 2)
+
+        self._tick_rows.append({
+            "tick":          self._tick_count,
+            "sim_time":      round(t, 4),
+            "frame_time_ms": round(self._frame_time._values[-1], 3)
+                             if self._frame_time._values else 0.0,
+            "min_dist":      round(tick_min_dist, 4) if n >= 2 else -1,
+            "min_ttc":       round(tick_min_ttc, 4)  if n >= 2 else -1,
+            "num_idle":      num_idle,
+            "num_exec":      num_exec,
+            "num_blocked":   num_blocked,
+            "completed":     self._completed_count,
+        })
+
+    # ═════════════════════════════════════════════════════
+    #  EVENT RECORDING (called by other modules)
+    # ═════════════════════════════════════════════════════
+
+    def recordOrderCreated(self, order_id: int, t: float) -> None:
+        self._order_created_at[order_id] = t
+
+    def recordOrderAssigned(self, order_id: int, t: float) -> None:
+        self._order_assigned_at[order_id] = t
+
+    def recordOrderCompleted(self, order_id: int, agent_id: int, t: float) -> None:
+        self._completed_count += 1
+        self._completed_per_agent[agent_id] = (
+            self._completed_per_agent.get(agent_id, 0) + 1
+        )
+        created_at = self._order_created_at.get(order_id)
+        if created_at is not None:
+            self._cycle_times.push(t - created_at)
+
+    def recordQueueWait(self, agent_id: int, wait_seconds: float) -> None:
+        self._queue_wait_times.push(wait_seconds)
+
+    # ═════════════════════════════════════════════════════
+    #  INTERNAL — TTC
+    # ═════════════════════════════════════════════════════
+
+    def _computeTTC(self, a: dict, b: dict,
+                    dist: float, dx: float, dy: float) -> float:
+        """
+        Time-to-collision assuming linear velocity extrapolation.
+        dx, dy point from a to b.
+        Returns inf if diverging, 0 if already overlapping.
+        """
+        combined_r = a["r"] + b["r"]
+
+        if dist <= combined_r:
+            return 0.0
+
+        if dist < 1e-9:
+            return 0.0
+
+        # Relative velocity (a relative to b)
+        dvx = a["vx"] - b["vx"]
+        dvy = a["vy"] - b["vy"]
+
+        # Closing speed: projection of relative velocity onto line a→b
+        # Positive = agents approaching
+        dir_x = dx / dist
+        dir_y = dy / dist
+        closing_speed = dvx * dir_x + dvy * dir_y
+
+        if closing_speed <= 0.0:
+            return float("inf")  # diverging
+
+        return max(0.0, (dist - combined_r) / closing_speed)
+
+    # ═════════════════════════════════════════════════════
+    #  INTERNAL — Density
+    # ═════════════════════════════════════════════════════
+
+    def _recordDensity(self, agents: list) -> None:
+        """Max agents in any 1m × 1m cell (spatial hashing)."""
+        cells: Dict[Tuple[int, int], int] = {}
+        for a in agents:
+            key = (int(math.floor(a["px"])), int(math.floor(a["py"])))
+            cells[key] = cells.get(key, 0) + 1
+        self._density_max_per_tick.push(float(max(cells.values())))
+
+    # ═════════════════════════════════════════════════════
+    #  INTERNAL — Gridlock detection
+    # ═════════════════════════════════════════════════════
+
+    def _detectGridlocks(self, agents: list, t: float) -> None:
+        for a in agents:
+            aid = a["id"]
+            if a["state"] == 2:  # BLOCKED
+                if aid not in self._blocked_since:
+                    self._blocked_since[aid] = t
+                elif t - self._blocked_since[aid] >= self._gridlock_threshold:
+                    already = any(
+                        g.agent_id == aid and g.t_end == 0.0
+                        for g in self._gridlocks
+                    )
+                    if not already:
+                        self._gridlocks.append(GridlockEvent(
+                            t_start=self._blocked_since[aid],
+                            t_end=0.0, agent_id=aid,
+                            duration=t - self._blocked_since[aid],
+                        ))
+            else:
+                if aid in self._blocked_since:
+                    for g in self._gridlocks:
+                        if g.agent_id == aid and g.t_end == 0.0:
+                            g.t_end = t
+                            g.duration = t - g.t_start
+                    del self._blocked_since[aid]
+
+    # ═════════════════════════════════════════════════════
+    #  END-OF-RUN SUMMARY
+    # ═════════════════════════════════════════════════════
+
+    def computeSummary(self) -> dict:
+        """Compute all KPIs. Call at end of simulation."""
+        duration = self._sim_end_t - (self._sim_start_t or 0.0)
+        duration_h = duration / 3600.0 if duration > 0 else 1.0
+
+        return {
+            "run_info": {
+                "tick_count":     self._tick_count,
+                "sim_duration_s": round(duration, 2),
+                "sim_start":      self._sim_start_t or 0.0,
+                "sim_end":        self._sim_end_t,
+            },
+
+            "system": {
+                "frame_time_p50_ms": round(self._frame_time.p50, 3),
+                "frame_time_p95_ms": round(self._frame_time.p95, 3),
+                "frame_time_p99_ms": round(self._frame_time.p99, 3),
+            },
+
+            "safety": {
+                "ttc_p5":            round(self._ttc_min_per_tick.p5, 4),
+                "ttc_p50":           round(self._ttc_min_per_tick.p50, 4),
+                "min_distance_p5":   round(self._dist_min_per_tick.p5, 4),
+                "min_distance_p50":  round(self._dist_min_per_tick.p50, 4),
+                "collision_count":   len(self._collisions),
+                "collision_free":    len(self._collisions) == 0,
+                "gridlock_count":    len(self._gridlocks),
+            },
+
+            "operations": {
+                "throughput_per_hour": round(self._completed_count / duration_h, 2),
+                "orders_completed":    self._completed_count,
+                "cycle_time_p50":      round(self._cycle_times.p50, 2),
+                "cycle_time_p95":      round(self._cycle_times.p95, 2),
+                "queue_time_p95":      round(self._queue_wait_times.p95, 2),
+            },
+
+            "utilization": self._computeUtilization(),
+
+            "quality": {
+                "density_p95": round(self._density_max_per_tick.p95, 2),
+                "gini":        round(self._computeGini(), 4),
+            },
+        }
+
+    def _computeUtilization(self) -> dict:
+        per_agent = {}
+        total_util = 0.0
+        count = 0
+        for aid in sorted(self._time_total.keys()):
+            total = self._time_total.get(aid, 0.0)
+            executing = self._time_executing.get(aid, 0.0)
+            util = (executing / total * 100.0) if total > 0 else 0.0
+            per_agent[aid] = round(util, 1)
+            total_util += util
+            count += 1
+        return {
+            "average_pct": round(total_util / count, 1) if count > 0 else 0.0,
+            "per_agent":   per_agent,
+        }
+
+    def _computeGini(self) -> float:
+        """Gini coefficient: 0 = equal, 1 = one agent did everything."""
+        values = list(self._completed_per_agent.values())
+        if not values or sum(values) == 0:
+            return 0.0
+        n = len(values)
+        values_sorted = sorted(values)
+        total = sum(values)
+        gini_sum = sum(
+            (2 * (i + 1) - n - 1) * v
+            for i, v in enumerate(values_sorted)
+        )
+        return gini_sum / (n * total)
+
+    # ═════════════════════════════════════════════════════
+    #  CSV / JSON EXPORT
+    # ═════════════════════════════════════════════════════
+
+    def exportTickCSV(self, path: str = None) -> str:
+        path = path or os.path.join(self._output_dir, "tick_data.csv")
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        if not self._tick_rows:
+            return path
+        with open(path, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(self._tick_rows[0].keys()))
+            w.writeheader()
+            w.writerows(self._tick_rows)
+        self._log(f"[KPI] Tick CSV: {path} ({len(self._tick_rows)} rows)")
+        return path
+
+    def exportEventCSV(self, path: str = None) -> str:
+        path = path or os.path.join(self._output_dir, "events.csv")
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["sim_time", "event_type", "agent_a", "agent_b",
+                        "distance", "data"])
+            for c in self._collisions:
+                w.writerow([c.t, "collision", c.agent_a, c.agent_b,
+                            round(c.distance, 4), ""])
+            for g in self._gridlocks:
+                w.writerow([g.t_start, "gridlock", g.agent_id, "",
+                            "", f"duration={g.duration:.2f}"])
+        self._log(f"[KPI] Events CSV: {path} "
+                  f"({len(self._collisions)} collisions, "
+                  f"{len(self._gridlocks)} gridlocks)")
+        return path
+
+    def exportSummaryJSON(self, path: str = None) -> str:
+        path = path or os.path.join(self._output_dir, "summary.json")
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w") as f:
+            json.dump(self.computeSummary(), f, indent=2, default=str)
+        self._log(f"[KPI] Summary JSON: {path}")
+        return path
+
+    def exportAll(self, output_dir: str = None) -> dict:
+        if output_dir:
+            self._output_dir = output_dir
+        return {
+            "tick_csv":     self.exportTickCSV(),
+            "event_csv":    self.exportEventCSV(),
+            "summary_json": self.exportSummaryJSON(),
+        }
+
+    # ═════════════════════════════════════════════════════
+    #  PRINT SUMMARY
+    # ═════════════════════════════════════════════════════
+
+    def printSummary(self) -> None:
+        s = self.computeSummary()
+
+        print("\n" + "=" * 60)
+        print("  KPI SUMMARY")
+        print("=" * 60)
+
+        ri = s["run_info"]
+        print(f"\n  Run: {ri['tick_count']} ticks, {ri['sim_duration_s']}s")
+
+        sy = s["system"]
+        print(f"\n  System:")
+        print(f"    Frame time  p50={sy['frame_time_p50_ms']:.1f}ms  "
+              f"p95={sy['frame_time_p95_ms']:.1f}ms  "
+              f"p99={sy['frame_time_p99_ms']:.1f}ms")
+
+        sa = s["safety"]
+        print(f"\n  Safety:")
+        print(f"    TTC p5={sa['ttc_p5']:.2f}s  p50={sa['ttc_p50']:.2f}s")
+        print(f"    Min distance p5={sa['min_distance_p5']:.3f}m")
+        print(f"    Collisions: {sa['collision_count']}")
+        print(f"    Gridlocks:  {sa['gridlock_count']}")
+
+        op = s["operations"]
+        print(f"\n  Operations:")
+        print(f"    Throughput: {op['throughput_per_hour']:.1f} orders/hour")
+        print(f"    Completed:  {op['orders_completed']}")
+        print(f"    Cycle time  p50={op['cycle_time_p50']:.1f}s  "
+              f"p95={op['cycle_time_p95']:.1f}s")
+
+        ut = s["utilization"]
+        print(f"\n  Utilization: {ut['average_pct']:.1f}% average")
+
+        qu = s["quality"]
+        print(f"\n  Quality:")
+        print(f"    Density p95: {qu['density_p95']:.1f}")
+        print(f"    Gini: {qu['gini']:.3f}")
+
+        print("=" * 60 + "\n")
+
+    def __repr__(self):
+        return (f"KPIAccumulator(ticks={self._tick_count}, "
+                f"collisions={len(self._collisions)}, "
+                f"completed={self._completed_count})")
