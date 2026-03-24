@@ -33,10 +33,14 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
+import math
+
 from EAgentStates import EAgentState
 from Agent import Agent, Pose, Twist
 from FlowFieldPlanner import FlowFieldPlanner
 from WarehouseTools import KPIAccumulator
+from StationRegistry import StationRegistry
+from GridMap import GridMap
 # ─────────────────────────────────────────────────────────
 #  Order definition
 # ─────────────────────────────────────────────────────────
@@ -90,8 +94,10 @@ class MissionManager:
         "unloading_time"  : float – seconds to unload at dropoff (default 1.0)
     """
 
-    def __init__(self, kpi : KPIAccumulator, config: dict | None = None):
+    def __init__(self, kpi : KPIAccumulator, stationRegistery : StationRegistry, grid : GridMap , config: dict | None = None):
         self._kpi = kpi
+        self._stationReg = stationRegistery
+        self._grid = grid
         cfg = config or {}
 
         self._loading_time:   float = float(cfg.get("loading_time", 2.0))
@@ -401,6 +407,8 @@ class MissionManager:
         try:
             agent.setState(target, now=t)
             world.upsertAgent(agent)
+            
+
         except ValueError as e:
             # FSM transition not allowed (e.g. BLOCKED → EXECUTING is allowed,
             # but if agent is in unexpected state, log and skip)
@@ -423,6 +431,12 @@ class MissionManager:
             # Also zero the control so agent stops cleanly
             agent.setControl(Twist(0.0, 0.0, 0.0), now=t)
             world.upsertAgent(agent)
+            cell = self._grid.worldToCell(agent.getPose().x,agent.getPose().y)
+            nearestCharger = self._stationReg.getNearestChargerWithCapacity(cell.cx,cell.cy)
+            dist = math.sqrt((cell.cx - nearestCharger.cx)**2 + (cell.cy - nearestCharger.cy)**2)
+            if dist > 0.4 : 
+                order = self.createOrder(t,nearestCharger.station_id,nearestCharger.station_id)
+                self.assignOrder(agent._agentId ,order)
         except ValueError as e:
             self._log(f"[Mission] Agent {agentId}: cannot set IDLE: {e}")
 

@@ -48,7 +48,7 @@ class OrderGenerator:
         scenario   = config.scenario
 
         # λ in orders/second
-        self._lam: float = orders_cfg.rate / 3600.0
+        self._lam: float = orders_cfg.rate / 180.0
 
         self._mode:           str   = orders_cfg.mode
         self._pickup_ids:     List[int] = list(orders_cfg.pickup_stations)

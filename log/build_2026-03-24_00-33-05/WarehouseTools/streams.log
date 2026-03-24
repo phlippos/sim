@@ -1,0 +1,43 @@
+[0.922s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseTools': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseTools build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log --single-version-externally-managed install_data
+[1.083s] running egg_info
+[1.084s] creating ../../build/WarehouseTools/WarehouseTools.egg-info
+[1.084s] writing ../../build/WarehouseTools/WarehouseTools.egg-info/PKG-INFO
+[1.084s] writing dependency_links to ../../build/WarehouseTools/WarehouseTools.egg-info/dependency_links.txt
+[1.084s] writing entry points to ../../build/WarehouseTools/WarehouseTools.egg-info/entry_points.txt
+[1.084s] writing requirements to ../../build/WarehouseTools/WarehouseTools.egg-info/requires.txt
+[1.085s] writing top-level names to ../../build/WarehouseTools/WarehouseTools.egg-info/top_level.txt
+[1.085s] writing manifest file '../../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[1.087s] reading manifest file '../../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[1.095s] adding license file 'LICENSE'
+[1.095s] writing manifest file '../../build/WarehouseTools/WarehouseTools.egg-info/SOURCES.txt'
+[1.095s] running build
+[1.095s] running build_py
+[1.095s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build
+[1.095s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib
+[1.095s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools
+[1.095s] copying WarehouseTools/__init__.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools
+[1.095s] copying WarehouseTools/accumulator.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools
+[1.095s] copying WarehouseTools/stats.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools
+[1.095s] copying WarehouseTools/events.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools
+[1.095s] running install
+[1.095s] running install_lib
+[1.096s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[1.096s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools/__init__.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[1.096s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools/accumulator.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[1.096s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools/stats.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[1.096s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build/lib/WarehouseTools/events.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools
+[1.096s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools/__init__.py to __init__.cpython-310.pyc
+[1.096s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools/accumulator.py to accumulator.cpython-310.pyc
+[1.097s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools/stats.py to stats.cpython-310.pyc
+[1.097s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools/events.py to events.cpython-310.pyc
+[1.097s] running install_data
+[1.097s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/ament_index
+[1.097s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/ament_index/resource_index
+[1.097s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/ament_index/resource_index/packages
+[1.097s] copying resource/WarehouseTools -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/ament_index/resource_index/packages
+[1.097s] copying package.xml -> /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/share/WarehouseTools
+[1.097s] running install_egg_info
+[1.098s] Copying ../../build/WarehouseTools/WarehouseTools.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages/WarehouseTools-0.0.0-py3.10.egg-info
+[1.098s] running install_scripts
+[1.114s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log'
+[1.145s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/WarehouseTools' returned '0': PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WarehouseTools build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WarehouseTools/install.log --single-version-externally-managed install_data

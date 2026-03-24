@@ -1,0 +1,129 @@
+[0.467s] Invoking command in '/home/cihangir/WareHouseSim/ros2_ws/src/WorldServer': AMENT_PREFIX_PATH=/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools:/home/cihangir/WareHouseSim/ros2_ws/install/warehouse_msgs:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseSrvs:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseAllocator:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseActions:/home/cihangir/WareHouseSim/ros2_ws/install/ReservationServer:/opt/ros/humble PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/warehouse_msgs/local/lib/python3.10/dist-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data
+[0.610s] running egg_info
+[0.610s] creating ../../build/WorldServer/WorldServer.egg-info
+[0.610s] writing ../../build/WorldServer/WorldServer.egg-info/PKG-INFO
+[0.610s] writing dependency_links to ../../build/WorldServer/WorldServer.egg-info/dependency_links.txt
+[0.610s] writing entry points to ../../build/WorldServer/WorldServer.egg-info/entry_points.txt
+[0.610s] writing requirements to ../../build/WorldServer/WorldServer.egg-info/requires.txt
+[0.610s] writing top-level names to ../../build/WorldServer/WorldServer.egg-info/top_level.txt
+[0.610s] writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[0.610s] reading manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[0.611s] adding license file 'LICENSE'
+[0.611s] writing manifest file '../../build/WorldServer/WorldServer.egg-info/SOURCES.txt'
+[0.611s] running build
+[0.611s] running build_py
+[0.611s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build
+[0.611s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib
+[0.611s] creating /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.611s] copying WorldServer/PathFollower.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.611s] copying WorldServer/MissionManager.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.611s] copying WorldServer/__init__.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.611s] copying WorldServer/OrderGenerator.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.611s] copying WorldServer/AgentSpawner.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.611s] copying WorldServer/Agent.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.611s] copying WorldServer/AgentStatePublisher.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.612s] copying WorldServer/EOrientation.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.612s] copying WorldServer/WorldModel.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.612s] copying WorldServer/StationRegistry.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.612s] copying WorldServer/ClockPublisher.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.612s] copying WorldServer/ScenarioConfig.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.612s] copying WorldServer/TickSnapshot.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/FlowFieldPlanner.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/AgentSnapshot.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/HolonomicKinematics.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/EMapMask.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/KinematicsModel.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/Config.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/DynamicsIntegrator.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/TimedPath.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/test_flowfield.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/WorldNode.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/DebugVisNode.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/Cell.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.613s] copying WorldServer/EAgentStates.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.614s] copying WorldServer/OdometryPublisher.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.614s] copying WorldServer/GridMap.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.614s] copying WorldServer/bringup.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.614s] copying WorldServer/TfPublisher.py -> /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer
+[0.614s] running install
+[0.614s] running install_lib
+[0.614s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.614s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/PathFollower.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.614s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/MissionManager.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.614s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/__init__.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/OrderGenerator.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/AgentSpawner.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/Agent.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/AgentStatePublisher.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/EOrientation.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldModel.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/StationRegistry.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/ClockPublisher.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/ScenarioConfig.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/TickSnapshot.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/FlowFieldPlanner.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/AgentSnapshot.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/HolonomicKinematics.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/EMapMask.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/KinematicsModel.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/Config.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/DynamicsIntegrator.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/TimedPath.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.615s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/test_flowfield.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/WorldNode.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/DebugVisNode.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/Cell.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/EAgentStates.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/OdometryPublisher.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/GridMap.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/bringup.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] copying /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build/lib/WorldServer/TfPublisher.py -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer
+[0.616s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/PathFollower.py to PathFollower.cpython-310.pyc
+[0.617s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/MissionManager.py to MissionManager.cpython-310.pyc
+[0.618s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__init__.py to __init__.cpython-310.pyc
+[0.618s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/OrderGenerator.py to OrderGenerator.cpython-310.pyc
+[0.618s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/AgentSpawner.py to AgentSpawner.cpython-310.pyc
+[0.619s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Agent.py to Agent.cpython-310.pyc
+[0.620s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/AgentStatePublisher.py to AgentStatePublisher.cpython-310.pyc
+[0.620s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EOrientation.py to EOrientation.cpython-310.pyc
+[0.620s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldModel.py to WorldModel.cpython-310.pyc
+[0.621s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/StationRegistry.py to StationRegistry.cpython-310.pyc
+[0.621s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/ClockPublisher.py to ClockPublisher.cpython-310.pyc
+[0.622s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/ScenarioConfig.py to ScenarioConfig.cpython-310.pyc
+[0.623s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/TickSnapshot.py to TickSnapshot.cpython-310.pyc
+[0.623s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/FlowFieldPlanner.py to FlowFieldPlanner.cpython-310.pyc
+[0.624s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/AgentSnapshot.py to AgentSnapshot.cpython-310.pyc
+[0.625s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/HolonomicKinematics.py to HolonomicKinematics.cpython-310.pyc
+[0.625s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EMapMask.py to EMapMask.cpython-310.pyc
+[0.625s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/KinematicsModel.py to KinematicsModel.cpython-310.pyc
+[0.625s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Config.py to Config.cpython-310.pyc
+[0.625s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/DynamicsIntegrator.py to DynamicsIntegrator.cpython-310.pyc
+[0.627s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/TimedPath.py to TimedPath.cpython-310.pyc
+[0.627s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/test_flowfield.py to test_flowfield.cpython-310.pyc
+[0.629s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/WorldNode.py to WorldNode.cpython-310.pyc
+[0.629s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/DebugVisNode.py to DebugVisNode.cpython-310.pyc
+[0.629s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Cell.py to Cell.cpython-310.pyc
+[0.629s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/EAgentStates.py to EAgentStates.cpython-310.pyc
+[0.630s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/OdometryPublisher.py to OdometryPublisher.cpython-310.pyc
+[0.630s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/GridMap.py to GridMap.cpython-310.pyc
+[0.631s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/bringup.py to bringup.cpython-310.pyc
+[0.632s] byte-compiling /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/TfPublisher.py to TfPublisher.cpython-310.pyc
+[0.632s] running install_data
+[0.632s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/share/ament_index
+[0.632s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/share/ament_index/resource_index
+[0.632s] creating /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/share/ament_index/resource_index/packages
+[0.632s] copying resource/WorldServer -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/share/ament_index/resource_index/packages
+[0.632s] copying package.xml -> /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/share/WorldServer
+[0.632s] running install_egg_info
+[0.634s] Copying ../../build/WorldServer/WorldServer.egg-info to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info
+[0.634s] running install_scripts
+[0.647s] Installing AgentStatePublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[0.647s] Installing ClockPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[0.647s] Installing GridMap script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[0.647s] Installing OdometryPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[0.647s] Installing PathFollower script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[0.647s] Installing TfPublisher script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[0.647s] Installing WorldNode script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[0.647s] Installing bringup script to /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/WorldServer
+[0.647s] writing list of installed files to '/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log'
+[0.665s] Invoked command in '/home/cihangir/WareHouseSim/ros2_ws/src/WorldServer' returned '0': AMENT_PREFIX_PATH=/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools:/home/cihangir/WareHouseSim/ros2_ws/install/warehouse_msgs:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseSrvs:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseAllocator:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseActions:/home/cihangir/WareHouseSim/ros2_ws/install/ReservationServer:/opt/ros/humble PYTHONPATH=/home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseTools/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/warehouse_msgs/local/lib/python3.10/dist-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseRouter/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseAllocator/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/WarehouseActions/lib/python3.10/site-packages:/home/cihangir/WareHouseSim/ros2_ws/install/ReservationServer/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/WorldServer build --build-base /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/build install --record /home/cihangir/WareHouseSim/ros2_ws/build/WorldServer/install.log --single-version-externally-managed install_data

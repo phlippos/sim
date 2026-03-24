@@ -3,7 +3,7 @@
 class Config : 
     __config__ = {
         "MAP_FILE_PATH" : "/home/cihangir/WareHouseSim/ros2_ws/maps/map_20x20.yaml",
-        "DELTA_TIME" : 0.05,
+        "DELTA_TIME" : 0.1,
         "REAL_TIME_FACTOR" : 1.0 
     }
 
@@ -14,4 +14,5 @@ class Config :
 
     @classmethod
     def __set__(cls, key : str , value : str) -> str:
-        return cls.__config__.setdefault(key,value)
+        vType = type(cls.__get__(key))
+        return cls.__config__.setdefault(key,vType(value))

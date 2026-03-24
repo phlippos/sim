@@ -1,4 +1,5 @@
 import os
+import sys
 from typing import Any, List
 
 from ClockPublisher import ClockPublisher
@@ -52,16 +53,23 @@ class WorldNode(Node):
         )
         Config.__config__["MAP_FILE_PATH"] = map_path
         self.get_logger().info(f"[WorldNode] Map: {map_path}")
-
+        Config.__set__("DELTA_TIME",self._cfg.scenario.dt)
+        self.get_logger().info(f"[WorldNode] DELTA TIME: {self._cfg.scenario.dt} ")
         # ── Core infrastructure ───────────────────────────────────────────────
         self._clockPublisher : Any = ClockPublisher()
         self._clockPublisher.load()
         self._dt = self._clockPublisher.getDeltaTime()
 
-        self._missionManager = MissionManager(self._kpi)
+        
         self._grid = GridMap()
+        # self._world.init() satırından sonra:
+
         self._world = WorldModel(self._grid)
         self._world.init()                          # triggers grid.load()
+        self.get_logger().info(
+            f"[WorldNode] Grid loaded: {self._grid.width}x{self._grid.height}, "
+            f"file={Config.__get__('MAP_FILE_PATH')}"
+        )
         self._kin = HolonomicKinematics()
         self._integrator = DynamicsIntegrator(
             world      = self._world,
@@ -79,6 +87,8 @@ class WorldNode(Node):
         self._registry.loadFromConfig(self._cfg)
         self._registry.registerGoals(self._flowFieldPlanner)
 
+        self._missionManager = MissionManager(self._kpi, self._registry, self._grid)
+
         # ── Spawn agents ──────────────────────────────────────────────────────
         spawner = AgentSpawner(self._cfg, self._registry)
         spawned_ids: List[int] = spawner.spawnAll(
@@ -95,7 +105,8 @@ class WorldNode(Node):
         # ── Order generator ───────────────────────────────────────────────────
         self._orderGenerator = OrderGenerator(self._cfg, self._registry)
 
-
+        # ── KPI output dir from scenario name ─────────────────────────────────
+        self._kpi._output_dir = f"results/{self._cfg.scenario.name}/"
 
         self._max_sim_time = self._cfg.scenario.duration
         self._finished = False
@@ -105,67 +116,34 @@ class WorldNode(Node):
         self._log = print
 
     def _onTick(self):
-        """
-            Tick loop contract (single-threaded, fixed-step, deterministic):
-            Runs exactly once every dt and advances authoritative simulation time. The tick order
-            MUST remain:
+        if self._finished:
+            self._finish(current_t)
+            return
 
-            1) Advance sim time: t := t + dt, then publish /clock stamped at t (clock is first).
-            2) Begin tick: clear per-tick queues and bind the world to this sim timestamp.
-            3) Default controls: with no command inputs, force each agent’s desired control to
-            (0,0,0) so agents do not drift.
-            4) Integrate: step dynamics for all agents in sorted agent_id order; apply kinematic
-            clamps; propose pose updates; reject moves into blocked map cells; queue updates.
-            5) Commit: atomically apply queued updates and produce a TickSnapshot for publishing.
-            6) Publish (all stamped at this tick’s sim time t): TF (map→odom static once at startup,
-            odom→base_link_<id> per agent), Odometry per agent, optional aggregated state.
-            7) Diagnostics: measure wall time for the tick; warn if it exceeds threshold; log a
-            summary every N ticks. Do not change dt or "catch up" when overrunning.
+        self._clockPublisher.tickOnce()
+        current_t = self._clockPublisher.getCurrentT()
 
-            Correctness criteria: /clock increments by exactly dt, all published stamps equal the
-            current sim time, agents remain still with zero controls, and agent iteration/publishing
-            order is deterministic (sorted by agent_id).
-            A[WorldNode._onTick] --> B[ClockPublisher.tickOnce<br/>publish /clock first]
-            B --> C[Get sim time t<br/>(needs getter)]
-            C --> D[WorldModel.forEachAgent<br/>agent.setControl(0,0,0)]
-            D --> E[DynamicsIntegrator.step(t)]
-            E --> E1[world.beginTick(t)]
-            E1 --> E2[for agent_id in sorted order]
-            E2 --> E3[read agent.getControl or zero-if-IDLE]
-            E3 --> E4[HolonomicKinematics.integrate]
-            E4 --> E5[GridMap worldToCell/isFree gate]
-            E5 --> E6[world.enqueueUpsertAgent]
-            E6 --> E7[world.commitTick -> TickSnapshot]
-            E7 --> F[Publish from snapshot<br/>tf/odom/state]
-            F --> G[Diagnostics]
-        """
-        if(not self._finished):
-            self._clockPublisher.tickOnce()
-            current_t = self._clockPublisher.getCurrentT()
-            if current_t >= self._max_sim_time:
-                self._finish(current_t)
-                return
+        if current_t >= self._max_sim_time:
+            self._finish(current_t)
+            return
 
-            self._kpi.beginTick(current_t, self._dt)
-            self._world.beginTick(current_t)
-            self._orderGenerator.update(current_t, self._dt, self._missionManager)
-            self._missionManager.update(self._world, self._flowFieldPlanner, current_t, self._dt)
-            self._flowFieldPlanner.update(self._world, current_t)
-            self._pathFollower.publish_all_for_orca(self._world, current_t, self._dt)
-            self._integrator.step(current_t)
-            self._world.commitTick()
-            snapshot = self._world.getSnapshot()
-            self._agentStatePublisher.publish_agent_states(snapshot, self._dt, self._clockPublisher.getTickIndex())
-            self._tfPublisher.tick_publish(snapshot)
-            #self._odometryPublisher.tick_publish(snapshot)
-            self._kpi.recordAgentStates(self._world)
-            self._kpi.endTick(current_t)
-            for vis in self._debugVisNodes:
-                vis.tick_publish(current_t)
-        else : 
-            self._kpi.printSummary()
-            self._kpi.exportAll()
-            return 
+        self._kpi.beginTick(current_t, self._dt)
+        self._world.beginTick(current_t)
+        self._orderGenerator.update(current_t, self._dt, self._missionManager)
+        self._missionManager.update(self._world, self._flowFieldPlanner, current_t, self._dt)
+        self._flowFieldPlanner.update(self._world, current_t)
+        self._pathFollower.publish_all_for_orca(self._world, current_t, self._dt)
+        self._integrator.step(current_t)
+        self._world.commitTick()
+        snapshot = self._world.getSnapshot()
+        self._agentStatePublisher.publish_agent_states(snapshot, self._dt, self._clockPublisher.getTickIndex())
+        self._tfPublisher.tick_publish(snapshot)
+        #self._odometryPublisher.tick_publish(snapshot)
+        self._kpi.recordAgentStates(self._world)
+        self._kpi.endTick(current_t)
+        for vis in self._debugVisNodes:
+            vis.tick_publish(current_t)
+
     def _finish(self, t=None):
         if self._finished:
             return
@@ -179,8 +157,8 @@ class WorldNode(Node):
         self._kpi.printSummary()
         self._kpi.exportAll()
 
-        # Timer'ı durdur
         self._timer.cancel()
+        sys.exit(0)
 def main():
     rclpy.init(args = None)
     world_node = WorldNode()
