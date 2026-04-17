@@ -105,6 +105,7 @@ class WorldModel:
         agent = self._agents[agent_id]
         agent.setPose(newAgentState.getPose(),self._current_t)
         agent.setTwist(newAgentState.getTwist(),self._current_t)
+        agent.setControl(newAgentState.getControl(), self._current_t)
         agent.setState(newAgentState.getState(),self._current_t)
         return True
 
@@ -159,7 +160,11 @@ class WorldModel:
     def clearPath(self, agentId):
         return self._assignedPaths.pop(agentId, None)
 
-
+    def setAgentControl(self, agentId, control, t=None):
+        """Write desired control directly to the live agent (no queue, no validation)."""
+        agent = self._agents.get(agentId)
+        if agent is not None:
+            agent.setControl(control, now=t if t is not None else self._current_t)
     # ---------- Queues ----------
     def enqueueAssignPath(self, agentId, timedPath, v):
         self._pendingAssignPath.append((agentId, timedPath, v))

@@ -395,7 +395,21 @@ class PathFollower(Node):
             if agent.getAgentId() in self._plan_buffer:
                 self.publish_for_orca(agent, current_t, dt_sim)
         world_model.forEachAgent(_pub)
+        
+    def computeAllPreferred(self, world_model, current_t, dt_sim):
+        """Return preferred velocities without writing to agent."""
+        self.load_plan(world_model)
+        preferred = {}
 
+        def _compute(agent):
+            aid = agent.getAgentId()
+            if aid in self._plan_buffer:
+                result = self.compute_ref_control(agent, current_t, dt_sim)
+                # compute_ref_control returns a Twist (wx, wy, omega)
+                preferred[aid] = (float(result.wx), float(result.wy), float(result.omega))
+
+        world_model.forEachAgent(_compute)
+        return preferred
     # ─────────────────────────────
     #  Plan loading
     # ─────────────────────────────

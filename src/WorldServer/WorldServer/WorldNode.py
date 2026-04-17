@@ -20,6 +20,7 @@ from StationRegistry import StationRegistry
 from AgentSpawner import AgentSpawner
 from OrderGenerator import OrderGenerator
 from WarehouseTools import KPIAccumulator
+from Avoidance.AvoidanceFactory import AvoidanceFactory
 
 import rclpy
 from rclpy.node import Node
@@ -27,7 +28,7 @@ from rclpy.node import Node
 # Default scenario loaded when no ROS2 parameter is provided.
 _DEFAULT_SCENARIO = os.path.join(
     os.path.dirname(__file__),
-    "..", "..", "..", "scenarios", "scenario_10x8_mid_s0.yaml"
+    "..", "..", "..", "scenarios", "A_high_S1_ORCA_seed1024.yaml"
 )
 
 class WorldNode(Node):
@@ -35,7 +36,7 @@ class WorldNode(Node):
     def __init__(self):
         super().__init__("WorldNode")
         self._kpi = KPIAccumulator(config={
-            "output_dir": "results/s0_mapA_high/"
+            "output_dir": "results/A_mid_S1_ORCA_seed1024/"
         })
         # ── Load scenario config ──────────────────────────────────────────────
         self.declare_parameter("scenario_file", _DEFAULT_SCENARIO)
@@ -81,7 +82,16 @@ class WorldNode(Node):
         self._odometryPublisher = OdometryPublisher()
         self._pathFollower     = PathFollower(self._grid)
         self._agentStatePublisher = AgentStatePublisher()
-
+        avoidance_name = getattr(self._cfg.policy, 'avoidance', 'none')
+        self.get_logger().info(f"policy : {self._cfg.policy}")
+        self.get_logger().info(f"avoidance_name : {self._cfg.policy.avoidance}")
+        self._avoidance = AvoidanceFactory.create(avoidance_name, {
+            "tau": 2.0,
+            "neighbor_dist": 5.0,
+            "max_neighbors": 10,
+            "safety_buffer": 0.05,
+        })
+        self.get_logger().info(f"[WorldNode] Policy: {self._avoidance.name()}")
         # ── Station registry ──────────────────────────────────────────────────
         self._registry = StationRegistry()
         self._registry.loadFromConfig(self._cfg)
@@ -132,7 +142,9 @@ class WorldNode(Node):
         self._orderGenerator.update(current_t, self._dt, self._missionManager)
         self._missionManager.update(self._world, self._flowFieldPlanner, current_t, self._dt)
         self._flowFieldPlanner.update(self._world, current_t)
-        self._pathFollower.publish_all_for_orca(self._world, current_t, self._dt)
+        #self._pathFollower.publish_all_for_orca(self._world, current_t, self._dt)
+        preferred = self._pathFollower.computeAllPreferred(self._world, current_t, self._dt)
+        self._avoidance.step(self._world, preferred, current_t, self._dt)
         self._integrator.step(current_t)
         self._world.commitTick()
         snapshot = self._world.getSnapshot()

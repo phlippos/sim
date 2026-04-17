@@ -130,7 +130,6 @@ class Agent:
         """
         self._check_finite_twist(control)
         self._control = Twist(float(control.wx), float(control.wy), float(control.omega))
-        #print(f"control setted : {self._control}")
         if now is not None:
             self._lastUpdatedAt = float(now)
 

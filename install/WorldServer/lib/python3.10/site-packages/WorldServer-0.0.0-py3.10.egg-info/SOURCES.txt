@@ -39,6 +39,13 @@ WorldServer/WorldNode.py
 WorldServer/__init__.py
 WorldServer/bringup.py
 WorldServer/test_flowfield.py
+WorldServer/Avoidance/AvoidanceFactory.py
+WorldServer/Avoidance/CollisionAvoidanceBase.py
+WorldServer/Avoidance/NoAvoidance.py
+WorldServer/Avoidance/ORCAAvoidance.py
+WorldServer/Avoidance/RVOAvoidance.py
+WorldServer/Avoidance/VOAvoidance.py
+WorldServer/Avoidance/__init__.py
 resource/WorldServer
 test/test_copyright.py
 test/test_flake8.py

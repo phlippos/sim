@@ -189,7 +189,7 @@ class DynamicsIntegrator:
         omega = getattr(ctrl, "omega", None)
         if omega is None:
             omega = getattr(ctrl, "Omega", 0.0)
-
+        print(f" dynamic : {ctrl.wx} , {ctrl.wy}")
         try:
             return Twist(float(ctrl.wx), float(ctrl.wy), float(omega))
         except Exception:

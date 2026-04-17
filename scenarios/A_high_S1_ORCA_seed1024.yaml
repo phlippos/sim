@@ -4,7 +4,7 @@ scenario:
   load_id: high
   policy_id: S1_ORCA
   seed: 1024
-  duration: 180
+  duration: 30
   dt: 0.1
 map:
   file: maps/map_A_narrow.yaml
@@ -158,7 +158,7 @@ policy:
   avoidance: ORCA
   reservation: false
   assignment: fifo
-  congestion_weight: 0.0
+  congestion_weight: 0.5
 avoidance_config:
   tau: 2.0
   neighbor_dist: 5.0

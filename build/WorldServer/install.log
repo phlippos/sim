@@ -28,6 +28,13 @@
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/GridMap.py
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/bringup.py
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/TfPublisher.py
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/NoAvoidance.py
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/__init__.py
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/VOAvoidance.py
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/ORCAAvoidance.py
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/AvoidanceFactory.py
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/RVOAvoidance.py
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/CollisionAvoidanceBase.py
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/PathFollower.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/MissionManager.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/__init__.cpython-310.pyc
@@ -58,6 +65,13 @@
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/GridMap.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/bringup.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/__pycache__/TfPublisher.cpython-310.pyc
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/__pycache__/NoAvoidance.cpython-310.pyc
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/__pycache__/__init__.cpython-310.pyc
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/__pycache__/VOAvoidance.cpython-310.pyc
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/__pycache__/ORCAAvoidance.cpython-310.pyc
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/__pycache__/AvoidanceFactory.cpython-310.pyc
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/__pycache__/RVOAvoidance.cpython-310.pyc
+/home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer/Avoidance/__pycache__/CollisionAvoidanceBase.cpython-310.pyc
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/share/ament_index/resource_index/packages/WorldServer
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/share/WorldServer/package.xml
 /home/cihangir/WareHouseSim/ros2_ws/install/WorldServer/lib/python3.10/site-packages/WorldServer-0.0.0-py3.10.egg-info/top_level.txt

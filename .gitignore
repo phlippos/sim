@@ -1,0 +1,12 @@
+# Experiment outputs (large files)
+results/
+*.db3
+*.db3.zstd
+*.bag
+
+# Build artifacts
+build/
+install/
+log/
+__pycache__/
+*.pyc

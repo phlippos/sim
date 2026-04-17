@@ -170,8 +170,9 @@ class BatteryDef:
 
 @dataclass
 class PolicyDef:
-    name:              str   = "S0"
-    orca:              bool  = False
+    # name:              str   = "S0"
+    # orca:              bool  = False
+    avoidance:         str = "none"
     reservation:       bool  = False
     assignment:        str   = "fifo"   # "fifo" | "hungarian"
     congestion_weight: float = 0.0
@@ -179,8 +180,9 @@ class PolicyDef:
     @classmethod
     def fromDict(cls, d: dict) -> "PolicyDef":
         return cls(
-            name              = str(d.get("name", "S0")),
-            orca              = bool(d.get("orca", False)),
+            # name              = str(d.get("name", "S0")),
+            # orca              = bool(d.get("orca", False)),
+            avoidance         = str(d.get("avoidance","none")),
             reservation       = bool(d.get("reservation", False)),
             assignment        = str(d.get("assignment", "fifo")),
             congestion_weight = float(d.get("congestion_weight", 0.0)),
@@ -318,5 +320,5 @@ class ScenarioConfig:
             f"stations={len(self.stations)}, "
             f"agents={self.agents.count}, "
             f"order_rate={self.orders.rate}/hr, "
-            f"policy={self.policy.name})"
+            f"policy={self.policy.avoidance})"
         )
