@@ -11,6 +11,10 @@ from typing import List, Tuple
 
 class NoAvoidance(CollisionAvoidanceBase):
 
+    def __init__(self, config=None):
+        super().__init__(config)
+        self._use_asymmetry = False  # S0 baseline: no injection
+
     def name(self) -> str:
         return "S0_NoAvoidance"
 

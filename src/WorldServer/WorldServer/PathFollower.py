@@ -460,9 +460,27 @@ class PathFollower(Node):
                 "N": N,
             }
 
-            # New plan → reset tracker to start
+            # New plan → find first un-passed waypoint so replans don't
+            # send the agent backward toward a waypoint it already passed.
+            pose_now = agent.getPose()
+            target_i = 0
+            while target_i < N - 1:
+                tx, ty = _wp_pos(poses, target_i)
+                tx_next, ty_next = _wp_pos(poses, target_i + 1)
+                pdx = tx_next - tx
+                pdy = ty_next - ty
+                # Stop zone (duplicate position): never skip this waypoint.
+                if abs(pdx) < self._same_pos_tol and abs(pdy) < self._same_pos_tol:
+                    break
+                adx = pose_now.x - tx
+                ady = pose_now.y - ty
+                # Agent is past this waypoint in path direction → advance.
+                if pdx * adx + pdy * ady > 0:
+                    target_i += 1
+                else:
+                    break
             self._tracker[agent_id] = {
-                "target_i": 0,
+                "target_i": min(target_i, N - 1),
                 "phase": "MOVE",
                 "turn_yaw": 0.0,
             }

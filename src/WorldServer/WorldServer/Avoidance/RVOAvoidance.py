@@ -24,6 +24,10 @@ from .CollisionAvoidanceBase import CollisionAvoidanceBase, AgentState2D
 
 class RVOAvoidance(CollisionAvoidanceBase):
 
+    def __init__(self, config: dict | None = None):
+        super().__init__(config)
+        self._use_asymmetry = True
+
     def name(self) -> str:
         return "S1_RVO"
 

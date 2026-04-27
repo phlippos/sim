@@ -77,7 +77,18 @@ class WorldNode(Node):
             kinematics = self._kin,
             dt         = self._dt,
         )
-        self._flowFieldPlanner = FlowFieldPlanner(self._grid)
+        ff = self._cfg.flowfield_config
+        self._flowFieldPlanner = FlowFieldPlanner(self._grid, config={
+            "dt_plan":                  ff.dt_plan,
+            "goal_reach_dist":          ff.goal_reach_dist,
+            "congestion_weight":        ff.congestion_weight,
+            "congestion_decay":         ff.congestion_decay,
+            "congestion_incr":          ff.congestion_incr,
+            "stationary_threshold":     ff.stationary_threshold,
+            "corridor_arbitration":     ff.corridor_arbitration,
+            "field_recompute_interval": ff.field_recompute_interval,
+            "replan_cooldown_frames":   ff.replan_cooldown_frames,
+        })
         self._tfPublisher      = TfPublisher()
         self._odometryPublisher = OdometryPublisher()
         self._pathFollower     = PathFollower(self._grid)
@@ -85,11 +96,16 @@ class WorldNode(Node):
         avoidance_name = getattr(self._cfg.policy, 'avoidance', 'none')
         self.get_logger().info(f"policy : {self._cfg.policy}")
         self.get_logger().info(f"avoidance_name : {self._cfg.policy.avoidance}")
+        ac = self._cfg.avoidance_config
         self._avoidance = AvoidanceFactory.create(avoidance_name, {
-            "tau": 2.0,
-            "neighbor_dist": 5.0,
-            "max_neighbors": 10,
-            "safety_buffer": 0.05,
+            "tau":             ac.tau,
+            "neighbor_dist":   ac.neighbor_dist,
+            "max_neighbors":   ac.max_neighbors,
+            "safety_buffer":   ac.safety_buffer,
+            "min_speed":       ac.min_speed,
+            "stall_threshold": ac.stall_threshold,
+            "stall_perturb":   ac.stall_perturb,
+            "reservation":     self._cfg.policy.reservation,
         })
         self.get_logger().info(f"[WorldNode] Policy: {self._avoidance.name()}")
         # ── Station registry ──────────────────────────────────────────────────
@@ -97,17 +113,28 @@ class WorldNode(Node):
         self._registry.loadFromConfig(self._cfg)
         self._registry.registerGoals(self._flowFieldPlanner)
 
-        self._missionManager = MissionManager(self._kpi, self._registry, self._grid)
+        self._missionManager = MissionManager(self._kpi, self._registry, self._grid, {
+            "battery_enabled": self._cfg.battery.enabled,
+        })
+
+        # Give avoidance access to the grid (needed for corridor diagnostics).
+        self._avoidance.setGrid(self._grid)
+
+        if self._cfg.policy.reservation:
+            self.get_logger().warn(
+                "[WorldNode] policy.reservation=True but CorridorReservation is not "
+                "yet implemented — corridor conflicts will only be logged, not blocked."
+            )
 
         # ── Spawn agents ──────────────────────────────────────────────────────
-        spawner = AgentSpawner(self._cfg, self._registry)
-        spawned_ids: List[int] = spawner.spawnAll(
+        self._spawner = AgentSpawner(self._cfg, self._registry)
+        spawned_ids: List[int] = self._spawner.spawnAll(
             self._world, self._missionManager, self._grid
         )
         if not spawned_ids:
             self.get_logger().error("[WorldNode] No agents spawned — check scenario config")
 
-        # ── Debug visualisation (one node per spawned agent) ──────────────────
+        # ── Debug visualisation (one node per spawned agent) ─────────────────
         self._debugVisNodes: List[DebugVisNode] = [
             DebugVisNode(self._world, aid) for aid in spawned_ids
         ]
@@ -127,7 +154,7 @@ class WorldNode(Node):
 
     def _onTick(self):
         if self._finished:
-            self._finish(current_t)
+            self._finish()
             return
 
         self._clockPublisher.tickOnce()
@@ -139,11 +166,27 @@ class WorldNode(Node):
 
         self._kpi.beginTick(current_t, self._dt)
         self._world.beginTick(current_t)
+
+        # Deferred spawns: try to place any queued agents now that space may have opened.
+        if self._spawner.hasPending():
+            new_ids = self._spawner.tickSpawn(
+                self._world, self._missionManager, self._grid, current_t
+            )
+            if new_ids:
+                self.get_logger().info(f"[WorldNode] Deferred spawn: agents {new_ids}")
+
         self._orderGenerator.update(current_t, self._dt, self._missionManager)
         self._missionManager.update(self._world, self._flowFieldPlanner, current_t, self._dt)
+        # Steps 1-3: congestion update, replan triggers, corridor arbitration
         self._flowFieldPlanner.update(self._world, current_t)
-        #self._pathFollower.publish_all_for_orca(self._world, current_t, self._dt)
+        # Step 4: compute preferred velocities from flow-field
         preferred = self._pathFollower.computeAllPreferred(self._world, current_t, self._dt)
+        # Step 3 (apply): zero out preferred for corridor-blocked agents
+        blocked = self._flowFieldPlanner.getBlockedAgents()
+        for aid in blocked:
+            if aid in preferred:
+                preferred[aid] = (0.0, 0.0, preferred[aid][2])
+        # Steps 5-7: asymmetry injection + ORCA/RVO/VO solve + hard overlap
         self._avoidance.step(self._world, preferred, current_t, self._dt)
         self._integrator.step(current_t)
         self._world.commitTick()
@@ -155,6 +198,25 @@ class WorldNode(Node):
         self._kpi.endTick(current_t)
         for vis in self._debugVisNodes:
             vis.tick_publish(current_t)
+
+        # Per-100-tick debug summary
+        tick_idx = self._clockPublisher.getTickIndex()
+        if tick_idx % 100 == 0:
+            completed = self._missionManager.getTotalCompleted()
+            lines = [f"[DBG t={current_t:.1f}] completed={completed}"]
+            for aid in sorted(self._world._agents.keys()):
+                agent = self._world._agents[aid]
+                p = agent.getPose()
+                c = agent.getControl()
+                mm = self._missionManager.getAgentMission(aid)
+                leg = mm.leg.value if mm else "?"
+                goal = self._flowFieldPlanner.getAgentGoalId(aid)
+                lines.append(
+                    f"  a{aid} pos=({p.x:.2f},{p.y:.2f}) "
+                    f"state={agent.getState()} ctrl=({c.wx:.2f},{c.wy:.2f}) "
+                    f"leg={leg} goal={goal}"
+                )
+            print("\n".join(lines), flush=True)
 
     def _finish(self, t=None):
         if self._finished:

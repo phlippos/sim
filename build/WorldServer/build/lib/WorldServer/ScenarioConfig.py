@@ -190,6 +190,56 @@ class PolicyDef:
 
 
 @dataclass
+class AvoidanceConfigDef:
+    tau:             float = 0.8
+    neighbor_dist:   float = 3.0
+    max_neighbors:   int   = 10
+    safety_buffer:   float = 0.05
+    min_speed:       float = 0.15
+    stall_threshold: float = 1.0
+    stall_perturb:   float = 0.05
+
+    @classmethod
+    def fromDict(cls, d: dict) -> "AvoidanceConfigDef":
+        return cls(
+            tau             = float(d.get("tau",             0.8)),
+            neighbor_dist   = float(d.get("neighbor_dist",   3.0)),
+            max_neighbors   = int(d.get("max_neighbors",     10)),
+            safety_buffer   = float(d.get("safety_buffer",   0.05)),
+            min_speed       = float(d.get("min_speed",       0.15)),
+            stall_threshold = float(d.get("stall_threshold", 1.0)),
+            stall_perturb   = float(d.get("stall_perturb",   0.05)),
+        )
+
+
+@dataclass
+class FlowFieldConfigDef:
+    dt_plan:                  float = 0.2
+    goal_reach_dist:          float = 0.3
+    congestion_weight:        float = 0.0    # 0 = off; 8.0 for S1
+    congestion_decay:         float = 0.90
+    congestion_incr:          float = 0.20
+    stationary_threshold:     int   = 45
+    corridor_arbitration:     bool  = False  # enable only for S1
+    field_recompute_interval: int   = 20     # frames between full field recomputes
+    replan_cooldown_frames:   int   = 20     # min frames between replans per agent
+
+    @classmethod
+    def fromDict(cls, d: dict) -> "FlowFieldConfigDef":
+        return cls(
+            dt_plan                  = float(d.get("dt_plan",                  0.2)),
+            goal_reach_dist          = float(d.get("goal_reach_dist",          0.3)),
+            congestion_weight        = float(d.get("congestion_weight",        0.0)),
+            congestion_decay         = float(d.get("congestion_decay",         0.90)),
+            congestion_incr          = float(d.get("congestion_incr",          0.20)),
+            stationary_threshold     = int(d.get("stationary_threshold",       45)),
+            corridor_arbitration     = bool(d.get("corridor_arbitration",      False)),
+            field_recompute_interval = int(d.get("field_recompute_interval",   10)),
+            replan_cooldown_frames   = int(d.get("replan_cooldown_frames",     10)),
+        )
+
+
+@dataclass
 class MetricsDef:
     output_dir:   str  = "results/"
     tick_csv:     bool = True
@@ -222,13 +272,15 @@ class ScenarioConfig:
     """
 
     def __init__(self, data: dict):
-        self.scenario: ScenarioDef  = ScenarioDef.fromDict(data.get("scenario", {}))
-        self.map:      MapDef       = MapDef.fromDict(data.get("map", {}))
-        self.agents:   AgentsDef    = AgentsDef.fromDict(data.get("agents", {}))
-        self.orders:   OrdersDef    = OrdersDef.fromDict(data.get("orders", {}))
-        self.battery:  BatteryDef   = BatteryDef.fromDict(data.get("battery", {}))
-        self.policy:   PolicyDef    = PolicyDef.fromDict(data.get("policy", {}))
-        self.metrics:  MetricsDef   = MetricsDef.fromDict(data.get("metrics", {}))
+        self.scenario:          ScenarioDef        = ScenarioDef.fromDict(data.get("scenario", {}))
+        self.map:               MapDef             = MapDef.fromDict(data.get("map", {}))
+        self.agents:            AgentsDef          = AgentsDef.fromDict(data.get("agents", {}))
+        self.orders:            OrdersDef          = OrdersDef.fromDict(data.get("orders", {}))
+        self.battery:           BatteryDef         = BatteryDef.fromDict(data.get("battery", {}))
+        self.policy:            PolicyDef          = PolicyDef.fromDict(data.get("policy", {}))
+        self.avoidance_config:  AvoidanceConfigDef = AvoidanceConfigDef.fromDict(data.get("avoidance_config", {}))
+        self.flowfield_config:  FlowFieldConfigDef = FlowFieldConfigDef.fromDict(data.get("flowfield", {}))
+        self.metrics:           MetricsDef         = MetricsDef.fromDict(data.get("metrics", {}))
 
         raw_stations = data.get("stations", [])
         self.stations: List[StationDef] = [

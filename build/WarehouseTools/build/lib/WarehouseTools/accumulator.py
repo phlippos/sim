@@ -48,9 +48,10 @@ class KPIAccumulator:
 
     def __init__(self, config: dict | None = None):
         cfg = config or {}
-        self._collision_mult:     float = float(cfg.get("collision_radius_multiplier", 2.0))
-        self._gridlock_threshold: float = float(cfg.get("gridlock_threshold_sec", 10.0))
-        self._output_dir:         str   = cfg.get("output_dir", "results/")
+        self._collision_mult:           float = float(cfg.get("collision_radius_multiplier", 2.0))
+        self._gridlock_threshold:       int   = int(cfg.get("gridlock_threshold_frames", 30))
+        self._gridlock_proximity_mult:  float = float(cfg.get("gridlock_proximity_mult", 1.5))
+        self._output_dir:               str   = cfg.get("output_dir", "results/")
 
         # ── System ──
         self._frame_time = PercentileTracker()
@@ -64,7 +65,8 @@ class KPIAccumulator:
         self._collision_pairs_this_tick: set = set()
 
         # ── Gridlock ──
-        self._blocked_since: Dict[int, float] = {}
+        self._blocked_since:  Dict[int, float] = {}   # agent_id → sim time first blocked
+        self._blocked_frames: Dict[int, int]   = {}   # agent_id → consecutive blocked frame count
         self._gridlocks: List[GridlockEvent] = []
 
         # ── Order lifecycle ──
@@ -148,7 +150,12 @@ class KPIAccumulator:
         tick_min_ttc  = float("inf")
         self._collision_pairs_this_tick.clear()
 
-        for i in range(n):
+        # Warm-up: skip pairwise safety on tick 0 so spawn-position artefacts
+        # (robots near charger cells that haven't moved yet) are not counted
+        # as collisions or negative clearance.
+        _run_pairwise = (self._tick_count >= 1)
+
+        for i in range(n if _run_pairwise else 0):
             for j in range(i + 1, n):
                 a, b = agents[i], agents[j]
                 dx = b["px"] - a["px"]
@@ -158,6 +165,17 @@ class KPIAccumulator:
 
                 if clearance < tick_min_dist:
                     tick_min_dist = clearance
+
+                if clearance < 0.0:
+                    self._log(
+                        f"[KPI][OVERLAP] t={round(t,2)} "
+                        f"agents ({a['id']},{b['id']}) "
+                        f"pos=({a['px']:.3f},{a['py']:.3f}) "
+                        f"vs ({b['px']:.3f},{b['py']:.3f}) "
+                        f"dist={dist:.4f} "
+                        f"r_a={a['r']:.3f} r_b={b['r']:.3f} "
+                        f"clearance={clearance:.4f}"
+                    )
 
                 # Collision
                 threshold = self._collision_mult * max(a["r"], b["r"])
@@ -177,7 +195,7 @@ class KPIAccumulator:
                 if ttc < tick_min_ttc:
                     tick_min_ttc = ttc
 
-        if n >= 2:
+        if n >= 2 and _run_pairwise:
             self._dist_min_per_tick.push(tick_min_dist)
             self._ttc_min_per_tick.push(tick_min_ttc)
 
@@ -206,8 +224,8 @@ class KPIAccumulator:
             "sim_time":      round(t, 4),
             "frame_time_ms": round(self._frame_time._values[-1], 3)
                              if self._frame_time._values else 0.0,
-            "min_dist":      round(tick_min_dist, 4) if n >= 2 else -1,
-            "min_ttc":       round(tick_min_ttc, 4)  if n >= 2 else -1,
+            "min_dist": round(tick_min_dist, 4)             if (n >= 2 and _run_pairwise) else -1,
+            "min_ttc":  round(min(tick_min_ttc, 9999.0), 4) if (n >= 2 and _run_pairwise) else -1,
             "num_idle":      num_idle,
             "num_exec":      num_exec,
             "num_blocked":   num_blocked,
@@ -249,11 +267,15 @@ class KPIAccumulator:
         """
         combined_r = a["r"] + b["r"]
 
-        if dist <= combined_r:
-            return 0.0
-
         if dist < 1e-9:
-            return 0.0
+            # Robots are on top of each other — already colliding,
+            # not a meaningful "future" collision to measure.
+            return float("inf")
+
+        if dist <= combined_r:
+            # Already overlapping — collision is happening now.
+            # collision_count captures this; don't let it zero out TTC.
+            return float("inf")
 
         # Relative velocity (a relative to b)
         dvx = a["vx"] - b["vx"]
@@ -266,9 +288,9 @@ class KPIAccumulator:
         closing_speed = dvx * dir_x + dvy * dir_y
 
         if closing_speed <= 0.0:
-            return float("inf")  # diverging
+            return float("inf")  # diverging or parallel
 
-        return max(0.0, (dist - combined_r) / closing_speed)
+        return (dist - combined_r) / closing_speed
 
     # ═════════════════════════════════════════════════════
     #  INTERNAL — Density
@@ -287,29 +309,92 @@ class KPIAccumulator:
     # ═════════════════════════════════════════════════════
 
     def _detectGridlocks(self, agents: list, t: float) -> None:
+        # Step 1: update per-agent frame counters and resolve open gridlocks on unblock.
+        current_blocked_ids: set = set()
         for a in agents:
             aid = a["id"]
             if a["state"] == 2:  # BLOCKED
-                if aid not in self._blocked_since:
-                    self._blocked_since[aid] = t
-                elif t - self._blocked_since[aid] >= self._gridlock_threshold:
-                    already = any(
-                        g.agent_id == aid and g.t_end == 0.0
-                        for g in self._gridlocks
-                    )
-                    if not already:
-                        self._gridlocks.append(GridlockEvent(
-                            t_start=self._blocked_since[aid],
-                            t_end=0.0, agent_id=aid,
-                            duration=t - self._blocked_since[aid],
-                        ))
+                self._blocked_frames[aid] = self._blocked_frames.get(aid, 0) + 1
+                self._blocked_since.setdefault(aid, t)
+                current_blocked_ids.add(aid)
             else:
+                if aid in self._blocked_frames:
+                    del self._blocked_frames[aid]
                 if aid in self._blocked_since:
+                    # Close any open gridlock event that includes this agent.
                     for g in self._gridlocks:
-                        if g.agent_id == aid and g.t_end == 0.0:
+                        if g.t_end == 0.0 and aid in g.agent_ids:
                             g.t_end = t
                             g.duration = t - g.t_start
                     del self._blocked_since[aid]
+
+        # Step 2: find agents that have been blocked long enough.
+        long_blocked = [
+            a for a in agents
+            if a["id"] in current_blocked_ids
+            and self._blocked_frames.get(a["id"], 0) >= self._gridlock_threshold
+        ]
+        if len(long_blocked) < 2:
+            return
+
+        # Step 3: union-find over long-blocked agents.
+        # Two agents are adjacent when their current distance < (r_a + r_b) * proximity_mult.
+        parent = {a["id"]: a["id"] for a in long_blocked}
+
+        def _find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        def _union(x, y):
+            px, py = _find(x), _find(y)
+            if px != py:
+                parent[px] = py
+
+        n = len(long_blocked)
+        for i in range(n):
+            for j in range(i + 1, n):
+                a, b = long_blocked[i], long_blocked[j]
+                dx = a["px"] - b["px"]
+                dy = a["py"] - b["py"]
+                dist = math.hypot(dx, dy)
+                if dist < (a["r"] + b["r"]) * self._gridlock_proximity_mult:
+                    _union(a["id"], b["id"])
+
+        # Step 4: collect components of size >= 2.
+        from collections import defaultdict
+        components: dict = defaultdict(list)
+        for a in long_blocked:
+            components[_find(a["id"])].append(a)
+
+        for group in components.values():
+            if len(group) < 2:
+                continue
+
+            group_ids = frozenset(a["id"] for a in group)
+
+            # Skip if this exact group is already an open gridlock event.
+            if any(g.t_end == 0.0 and frozenset(g.agent_ids) == group_ids
+                   for g in self._gridlocks):
+                continue
+
+            t_start = min(self._blocked_since.get(aid, t) for aid in group_ids)
+            positions = [(a["px"], a["py"]) for a in group]
+
+            self._log(
+                f"[KPI][GRIDLOCK] t={t:.2f} agents={sorted(group_ids)} "
+                f"blocked_frames={[self._blocked_frames.get(aid,0) for aid in sorted(group_ids)]} "
+                f"pos={[(round(p[0], 2), round(p[1], 2)) for p in positions]}"
+            )
+
+            self._gridlocks.append(GridlockEvent(
+                t_start=t_start,
+                t_end=0.0,
+                agent_ids=sorted(group_ids),
+                positions=positions,
+                duration=t - t_start,
+            ))
 
     # ═════════════════════════════════════════════════════
     #  END-OF-RUN SUMMARY
@@ -346,6 +431,7 @@ class KPIAccumulator:
 
             "operations": {
                 "throughput_per_hour": round(self._completed_count / duration_h, 2),
+                "orders_created":      len(self._order_created_at),
                 "orders_completed":    self._completed_count,
                 "cycle_time_p50":      round(self._cycle_times.p50, 2),
                 "cycle_time_p95":      round(self._cycle_times.p95, 2),
@@ -417,8 +503,9 @@ class KPIAccumulator:
                 w.writerow([c.t, "collision", c.agent_a, c.agent_b,
                             round(c.distance, 4), ""])
             for g in self._gridlocks:
-                w.writerow([g.t_start, "gridlock", g.agent_id, "",
-                            "", f"duration={g.duration:.2f}"])
+                w.writerow([g.t_start, "gridlock",
+                            "|".join(str(aid) for aid in g.agent_ids),
+                            "", "", f"duration={g.duration:.2f}"])
         self._log(f"[KPI] Events CSV: {path} "
                   f"({len(self._collisions)} collisions, "
                   f"{len(self._gridlocks)} gridlocks)")

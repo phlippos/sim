@@ -15,4 +15,5 @@ class Config :
     @classmethod
     def __set__(cls, key : str , value : str) -> str:
         vType = type(cls.__get__(key))
-        return cls.__config__.setdefault(key,vType(value))
+        cls.__config__[key] = vType(value)
+        return cls.__config__[key]

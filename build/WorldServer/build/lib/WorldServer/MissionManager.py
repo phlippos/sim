@@ -100,8 +100,9 @@ class MissionManager:
         self._grid = grid
         cfg = config or {}
 
-        self._loading_time:   float = float(cfg.get("loading_time", 2.0))
-        self._unloading_time: float = float(cfg.get("unloading_time", 1.0))
+        self._loading_time:    float = float(cfg.get("loading_time",    2.0))
+        self._unloading_time:  float = float(cfg.get("unloading_time",  1.0))
+        self._battery_enabled: bool  = bool(cfg.get("battery_enabled",  False))
 
         # Per-agent mission state:  agentId → AgentMission
         self._missions: Dict[int, AgentMission] = {}
@@ -266,9 +267,14 @@ class MissionManager:
         # Check if planner already has this goal assigned
         current_goal = flowField.getAgentGoalId(agentId)
 
-        if current_goal != order.pickup_goal:
-            # First tick in this state (or goal was reset): assign goal
-            flowField.assignGoalToAgent(agentId, order.pickup_goal)
+        agent = world.getAgent(agentId)
+        is_blocked = (agent is not None and
+                      agent.getState() == EAgentState.BLOCKED.value)
+
+        if current_goal != order.pickup_goal or is_blocked:
+            # First tick in this state, goal was reset, or agent stuck BLOCKED
+            if current_goal != order.pickup_goal:
+                flowField.assignGoalToAgent(agentId, order.pickup_goal)
             self._setAgentExecuting(agentId, world, t)
             self._log(f"[Mission] Agent {agentId}: PICKUP → "
                       f"navigating to goal {order.pickup_goal}")
@@ -306,8 +312,13 @@ class MissionManager:
         order = mission.order
         current_goal = flowField.getAgentGoalId(agentId)
 
-        if current_goal != order.dropoff_goal:
-            flowField.assignGoalToAgent(agentId, order.dropoff_goal)
+        agent = world.getAgent(agentId)
+        is_blocked = (agent is not None and
+                      agent.getState() == EAgentState.BLOCKED.value)
+
+        if current_goal != order.dropoff_goal or is_blocked:
+            if current_goal != order.dropoff_goal:
+                flowField.assignGoalToAgent(agentId, order.dropoff_goal)
             self._setAgentExecuting(agentId, world, t)
 
         if flowField.isGoalReached(agentId):
@@ -431,12 +442,13 @@ class MissionManager:
             # Also zero the control so agent stops cleanly
             agent.setControl(Twist(0.0, 0.0, 0.0), now=t)
             world.upsertAgent(agent)
-            cell = self._grid.worldToCell(agent.getPose().x,agent.getPose().y)
-            nearestCharger = self._stationReg.getNearestChargerWithCapacity(cell.cx,cell.cy)
-            dist = math.sqrt((cell.cx - nearestCharger.cx)**2 + (cell.cy - nearestCharger.cy)**2)
-            if dist > 0.4 : 
-                order = self.createOrder(t,nearestCharger.station_id,nearestCharger.station_id)
-                self.assignOrder(agent._agentId ,order)
+            if self._battery_enabled:
+                cell = self._grid.worldToCell(agent.getPose().x, agent.getPose().y)
+                nearestCharger = self._stationReg.getNearestChargerWithCapacity(cell.cx, cell.cy)
+                dist = math.sqrt((cell.cx - nearestCharger.cx)**2 + (cell.cy - nearestCharger.cy)**2)
+                if dist > 0.4:
+                    order = self.createOrder(t, nearestCharger.station_id, nearestCharger.station_id)
+                    self.assignOrder(agent._agentId, order)
         except ValueError as e:
             self._log(f"[Mission] Agent {agentId}: cannot set IDLE: {e}")
 

@@ -1,0 +1,98 @@
+scenario:
+  name: A_debug_burst
+  map_id: A
+  load_id: debug
+  policy_id: S0
+  seed: 42
+  duration: 300
+  dt: 0.1
+map:
+  file: maps/map_A_narrow.yaml
+stations:
+- id: 0
+  cx: 6
+  cy: 2
+  capacity: 2
+  service_time: 2.0
+  type: pickup
+- id: 1
+  cx: 9
+  cy: 6
+  capacity: 2
+  service_time: 2.0
+  type: pickup
+- id: 10
+  cx: 3
+  cy: 1
+  capacity: 2
+  service_time: 1.0
+  type: dropoff
+- id: 11
+  cx: 15
+  cy: 3
+  capacity: 2
+  service_time: 1.0
+  type: dropoff
+- id: 100
+  cx: 1
+  cy: 1
+  capacity: 4
+  type: charger
+- id: 101
+  cx: 18
+  cy: 1
+  capacity: 4
+  type: charger
+- id: 102
+  cx: 1
+  cy: 18
+  capacity: 4
+  type: charger
+- id: 103
+  cx: 18
+  cy: 18
+  capacity: 4
+  type: charger
+agents:
+  count: 4
+  spawn_mode: at_chargers
+  spawn_position: []
+  max_speed: 1.5
+  max_accel: 2.0
+  max_turn: 3.14
+  alpha_max: 6.28
+  radius: 0.15
+orders:
+  rate: 30
+  mode: burst
+  burst_count: 4
+  burst_time: 1.0
+  pickup_stations:
+  - 0
+  - 1
+  dropoff_stations:
+  - 10
+  - 11
+policy:
+  avoidance: none
+  reservation: false
+  assignment: fifo
+  congestion_weight: 0.0
+avoidance_config:
+  tau: 0.8
+  neighbor_dist: 3.0
+  max_neighbors: 10
+  safety_buffer: 0.05
+  min_speed: 0.15
+  stall_threshold: 1.0
+  stall_perturb: 0.05
+flowfield:
+  dt_plan: 0.2
+  goal_reach_dist: 0.3
+mission:
+  loading_time: 2.0
+  unloading_time: 1.0
+metrics:
+  output_dir: results/A_debug_burst/
+  collision_radius_multiplier: 2.0
+  gridlock_threshold_sec: 10.0

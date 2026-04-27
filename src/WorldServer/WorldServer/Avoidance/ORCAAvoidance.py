@@ -27,6 +27,10 @@ from .CollisionAvoidanceBase import (
 
 class ORCAAvoidance(CollisionAvoidanceBase):
 
+    def __init__(self, config: dict | None = None):
+        super().__init__(config)
+        self._use_asymmetry = True
+
     def name(self) -> str:
         return "S1_ORCA"
 
@@ -52,9 +56,9 @@ class ORCAAvoidance(CollisionAvoidanceBase):
         if not planes:
             return (pref_vx, pref_vy)
 
-        # Solve LP: find velocity closest to preferred that satisfies all planes
+        # Solve LP: find velocity closest to preferred that satisfies all planes.
+        # Minimum speed enforcement is handled by CollisionAvoidanceBase.step().
         vx, vy = self._solveLP(planes, pref_vx, pref_vy, agent.max_speed)
-
         return (vx, vy)
 
     # ═════════════════════════════════════════════════════

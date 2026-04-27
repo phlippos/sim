@@ -76,10 +76,15 @@ class DynamicsIntegrator:
         """
         Run one tick at sim time = tick_time (seconds).
         Caller should publish /clock before this, per project tick order.
+
+        Three-pass physical overlap prevention:
+          Pass 1 — compute all proposed poses (kinematics + static safety).
+          Pass 2 — pairwise check: if dist(proposed_i, proposed_j) < r_i + r_j,
+                   cancel BOTH robots for this frame (symmetric, policy-agnostic).
+          Pass 3 — commit only non-blocked proposals.
         """
         t = float(tick_time)
         dt = self._dt
-
 
         agents_dict = getattr(self._world, "_agents", None)
         if agents_dict is None or not isinstance(agents_dict, dict):
@@ -91,8 +96,8 @@ class DynamicsIntegrator:
             self._log(f"[DynamicsIntegrator] deterministic agent order: {agent_ids}")
             self._logged_order_once = True
 
-        # Track accepted poses this tick for optional overlap micro-policy
-        accepted_poses: Dict[str, Pose] = {}
+        # ── Pass 1: compute all proposed poses ──────────────────────────
+        proposals: Dict[str, Any] = {}
 
         for agent_id in agent_ids:
             agent_prev = self._world.getAgent(agent_id)
@@ -101,18 +106,11 @@ class DynamicsIntegrator:
 
             prev_pose: Pose = agent_prev.getPose()
             prev_state = agent_prev.getState()
-
-            # Desired control: zeros if Idle or missing
             u_des = self._desired_control_or_zero(agent_prev, prev_state)
-
-            # Integrate via kinematics strategy
             new_pose, new_twist = self._kin.integrate(agent_prev, u_des, dt)
-            # Static safety gate against map
             ok, reason, cell = self._static_safety_ok(new_pose)
 
-            # Optional collision checker hook (duck-typed)
             if ok and self._collision_checker is not None:
-                # expected: collision_checker.is_pose_valid(agent, pose, world) -> bool
                 try:
                     ok = bool(self._collision_checker.is_pose_valid(agent_prev, new_pose, self._world))
                 except Exception:
@@ -121,45 +119,74 @@ class DynamicsIntegrator:
                 if not ok and reason == "ok":
                     reason = "collision_checker_reject"
 
-            agent_next = agent_prev  # world.getAgent() returns a copy; safe to mutate
+            proposals[agent_id] = {
+                "agent":      agent_prev,   # getAgent() returns a copy; safe to mutate
+                "prev_pose":  prev_pose,
+                "prev_state": prev_state,
+                "new_pose":   new_pose,
+                "new_twist":  new_twist,
+                "ok":         ok,
+                "reason":     reason,
+                "cell":       cell,
+                "radius":     agent_prev.getRadius(),
+            }
 
-            if not ok:
-                self._apply_rejection(
-                    agent_next=agent_next,
-                    prev_pose=prev_pose,
-                    prev_state=prev_state,
-                    tick=t,
-                    reason=reason,
-                    attempted_pose=new_pose,
-                    attempted_cell=cell,
-                )
-                self._compat_shadow_fields(agent_next)  # safe even if not needed
-                self._world.enqueueUpsertAgent(agent_next)
+        # ── Pass 2: physical overlap prevention ─────────────────────────
+        # Symmetric: if proposed positions overlap, cancel BOTH robots.
+        physically_blocked: set = set()
+        ok_ids = [aid for aid in agent_ids if proposals.get(aid, {}).get("ok", False)]
+
+        for i in range(len(ok_ids)):
+            for j in range(i + 1, len(ok_ids)):
+                aid, bid = ok_ids[i], ok_ids[j]
+                pa = proposals[aid]["new_pose"]
+                pb = proposals[bid]["new_pose"]
+                min_dist = proposals[aid]["radius"] + proposals[bid]["radius"]
+                dx = pa.x - pb.x
+                dy = pa.y - pb.y
+                if dx * dx + dy * dy < min_dist * min_dist:
+                    physically_blocked.add(aid)
+                    physically_blocked.add(bid)
+                    self._log(
+                        f"[DynamicsIntegrator][PHYSICAL_OVERLAP] t={t:.2f} "
+                        f"agents ({aid},{bid}) "
+                        f"dist={(dx*dx+dy*dy)**0.5:.4f} < {min_dist:.4f}"
+                    )
+
+        # ── Pass 3: commit results ───────────────────────────────────────
+        for agent_id in agent_ids:
+            p = proposals.get(agent_id)
+            if p is None:
                 continue
 
-            # Accept move
-            agent_next.setPose(new_pose, now=t)
-            agent_next.setTwist(new_twist, now=t)
+            agent_next = p["agent"]
 
-            # Optional micro-policy: prevent near-identical overlaps deterministically
-            # Earlier agents in sorted order "win"
-            if self._eps > 0.0:
-                for other_id, other_pose in accepted_poses.items():
-                    if self._poses_too_close(agent_next.getPose(), other_pose, self._eps):
-                        self._apply_rejection(
-                            agent_next=agent_next,
-                            prev_pose=prev_pose,
-                            prev_state=prev_state,
-                            tick=t,
-                            reason="overlap_epsilon",
-                            attempted_pose=new_pose,
-                            attempted_cell=None,
-                        )
-                        break
+            if not p["ok"]:
+                self._apply_rejection(
+                    agent_next=agent_next,
+                    prev_pose=p["prev_pose"],
+                    prev_state=p["prev_state"],
+                    tick=t,
+                    reason=p["reason"],
+                    attempted_pose=p["new_pose"],
+                    attempted_cell=p["cell"],
+                )
+            elif agent_id in physically_blocked:
+                self._apply_rejection(
+                    agent_next=agent_next,
+                    prev_pose=p["prev_pose"],
+                    prev_state=p["prev_state"],
+                    tick=t,
+                    reason="physical_overlap",
+                    attempted_pose=p["new_pose"],
+                    attempted_cell=p["cell"],
+                    preserve_state=True,
+                )
+            else:
+                agent_next.setPose(p["new_pose"], now=t)
+                agent_next.setTwist(p["new_twist"], now=t)
 
-            accepted_poses[agent_id] = agent_next.getPose()
-
-            self._compat_shadow_fields(agent_next)  # safe even if not needed
+            self._compat_shadow_fields(agent_next)
             self._world.enqueueUpsertAgent(agent_next)
 
 
@@ -189,7 +216,6 @@ class DynamicsIntegrator:
         omega = getattr(ctrl, "omega", None)
         if omega is None:
             omega = getattr(ctrl, "Omega", 0.0)
-        print(f" dynamic : {ctrl.wx} , {ctrl.wy}")
         try:
             return Twist(float(ctrl.wx), float(ctrl.wy), float(omega))
         except Exception:
@@ -219,19 +245,28 @@ class DynamicsIntegrator:
         reason: str,
         attempted_pose: Pose,
         attempted_cell: Any | None,
+        preserve_state: bool = False,
     ) -> None:
-        # Reject move: keep previous pose, set twist to zero, try mark Blocked
+        # Reject move: keep previous pose, set twist to zero.
         agent_next.setPose(prev_pose, now=tick)
         agent_next.setTwist(Twist(0.0, 0.0, 0.0), now=tick)
 
-        try:
-            agent_next.setState(EAgentState.BLOCKED.value, now=tick)
-        except Exception:
-            # If transition illegal (e.g. Idle->Blocked), preserve old state
+        if preserve_state:
+            # For agent-agent overlaps: restore previous FSM state unchanged
+            # so the avoidance layer (ORCA/RVO) can resolve it next tick.
             try:
                 agent_next.setState(prev_state, now=tick)
             except Exception:
                 pass
+        else:
+            try:
+                agent_next.setState(EAgentState.BLOCKED.value, now=tick)
+            except Exception:
+                # If transition illegal (e.g. Idle->Blocked), preserve old state
+                try:
+                    agent_next.setState(prev_state, now=tick)
+                except Exception:
+                    pass
 
         self._record_rejection(tick, agent_next.getAgentId(), reason, attempted_pose, attempted_cell)
 
@@ -253,12 +288,6 @@ class DynamicsIntegrator:
             )
         )
         self._rejection_counts[reason] = self._rejection_counts.get(reason, 0) + 1
-
-    @staticmethod
-    def _poses_too_close(p1: Pose, p2: Pose, eps: float) -> bool:
-        dx = float(p1.x) - float(p2.x)
-        dy = float(p1.y) - float(p2.y)
-        return (dx * dx + dy * dy) < (eps * eps)
 
     @staticmethod
     def _compat_shadow_fields(agent_obj: Any) -> None:

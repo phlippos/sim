@@ -60,10 +60,13 @@ policy:
 
 # ── Avoidance parameters (if avoidance != none) ──
 avoidance_config:
-  tau: 2.0
-  neighbor_dist: 5.0
+  tau: 0.8             # time horizon (s) — shorter reduces far-robot over-reaction
+  neighbor_dist: 3.0   # only react to robots within 3 m (≈ 3 corridor-widths)
   max_neighbors: 10
   safety_buffer: 0.05
+  min_speed: 0.15      # prevent post-ORCA near-zero stalls
+  stall_threshold: 1.0 # seconds before lateral perturbation activates
+  stall_perturb: 0.05  # perturbation amplitude (m/s lateral)
 
 # ── FlowField parameters ──
 flowfield:

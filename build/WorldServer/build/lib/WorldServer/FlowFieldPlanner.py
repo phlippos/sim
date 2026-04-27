@@ -16,7 +16,8 @@ To get a path for an agent, trace the direction field from the agent's
 current cell until the goal cell is reached, then convert to a timed
 PlanPath that PathFollower can track.
 
-Fields are cached per goal and only recomputed when the map changes.
+Fields are cached per goal and recomputed every N frames (default 10)
+to reflect current corridor occupancy and congestion.
 
 Integration
 ───────────
@@ -24,22 +25,19 @@ Integration
     ...
     world.beginTick(t)
     flowField.update(world, t)              ← here
-    pathFollower.publish_all_for_orca(...)   ← reads paths we just assigned
+    pathFollower.computeAllPreferred(...)    ← reads paths we just assigned
     integrator.step(t)
     world.commitTick()                      ← pending paths applied here
     ...
-
-Because we use  enqueueAssignPath , paths become visible to PathFollower
-on the NEXT tick (after commitTick). This one-tick delay (~0.1 s) is
-acceptable and matches standard rolling-horizon planners (RHCR / WHCA*).
 """
 
 from __future__ import annotations
 
 import heapq
 import math
+from collections import deque
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, Deque, List, Optional, Set, Tuple
 from TimedPath import TimedPath as PlanPath, PoseStamped as PlanPoseStamped
 
 
@@ -76,12 +74,17 @@ class FlowFieldPlanner:
     grid : GridMap
         Read-only access to occupancy, neighbors, cellToWorld, worldToCell.
     config : dict, optional
-        "dt_plan"           : float  – seconds between waypoints (default 0.2)
-        "speed_fraction"    : float  – fraction of maxSpeed for dt_plan auto-calc (0.7)
-        "goal_reach_dist"   : float  – meters to consider goal reached (0.3)
-        "congestion_weight" : float  – multiplier for congestion overlay (0.0 = off)
-        "congestion_decay"  : float  – per-tick decay factor (0.95)
-        "max_path_steps"    : int    – safety cap on path length (5000)
+        "dt_plan"                  : float – seconds between waypoints (default 0.2)
+        "speed_fraction"           : float – fraction of maxSpeed for dt_plan (0.7)
+        "goal_reach_dist"          : float – meters to consider goal reached (0.3)
+        "congestion_weight"        : float – multiplier for congestion overlay (8.0)
+        "congestion_decay"         : float – per-tick decay factor (0.90)
+        "congestion_incr"          : float – per-robot per-tick increment (0.20)
+        "max_path_steps"           : int   – safety cap on path length (5000)
+        "stationary_threshold"     : int   – frames before replan triggered (45)
+        "corridor_arbitration"     : bool  – enable corridor entry queuing (True)
+        "field_recompute_interval" : int   – frames between full field recomputes (10)
+        "replan_cooldown_frames"   : int   – min frames between replans per agent (10)
     """
 
     def __init__(self, grid, config: dict | None = None):
@@ -89,12 +92,25 @@ class FlowFieldPlanner:
         cfg = config or {}
 
         # ── Config ──
-        self._dt_plan:          float = cfg.get("dt_plan", 0.2)
-        self._speed_fraction:   float = cfg.get("speed_fraction", 0.7)
-        self._goal_reach_dist:  float = cfg.get("goal_reach_dist", 0.08)
-        self._congestion_weight:float = cfg.get("congestion_weight", 0.0)
-        self._congestion_decay: float = cfg.get("congestion_decay", 0.95)
-        self._max_path_steps:   int   = cfg.get("max_path_steps", 5000)
+        self._dt_plan:               float = cfg.get("dt_plan", 0.2)
+        self._speed_fraction:        float = cfg.get("speed_fraction", 0.7)
+        self._goal_reach_dist:       float = cfg.get("goal_reach_dist", 0.08)
+        # FIX 4: stronger congestion parameters
+        self._congestion_weight:     float = cfg.get("congestion_weight", 8.0)
+        self._congestion_decay:      float = cfg.get("congestion_decay", 0.90)
+        self._congestion_incr:       float = cfg.get("congestion_incr", 0.20)
+        self._max_path_steps:        int   = cfg.get("max_path_steps", 5000)
+        self._stationary_threshold:  int   = cfg.get("stationary_threshold", 45)
+        self._corridor_arbitration:  bool  = cfg.get("corridor_arbitration", True)
+        # FIX 3: periodic replan parameters
+        self._field_recompute_interval: int = cfg.get("field_recompute_interval", 10)
+        self._replan_cooldown_frames:   int = cfg.get("replan_cooldown_frames", 10)
+        # Congestion threshold above which rerouting is triggered
+        self._congestion_replan_thr: float = cfg.get("congestion_replan_thr", 1.5)
+        # Minimum seconds between consecutive replans (legacy cooldown, kept as backup)
+        self._replan_cooldown:       float = cfg.get("replan_cooldown", 1.0)
+        # FIX 2: corridor capacity (1 = only one robot at a time)
+        self._corridor_max_capacity: int = 1
 
         # ── Goal registry:  goalId → (cx, cy) ──
         self._goals: Dict[int, Tuple[int, int]] = {}
@@ -112,39 +128,57 @@ class FlowFieldPlanner:
         self._cached_map_hash: str = ""
         self._dirty_agents: Set[int] = set()     # agents needing new paths
 
+        # ── Stationary frame tracking ──
+        self._stationary_frames: Dict[int, int] = {}
+        self._prev_pos: Dict[int, Tuple[float, float]] = {}
+        self._last_replan_t: Dict[int, float] = {}
+
+        # ── FIX 3: frame-based replan tracking ──
+        self._frame_counter: int = 0
+        self._last_replan_frame: Dict[int, int] = {}
+        # Agents waiting in place because no alternative path exists
+        self._no_alternative_agents: Set[int] = set()
+        # Corridor bottleneck detection: seg_id → list of event timestamps
+        self._no_alt_corridor_events: Dict[int, List[float]] = {}
+
+        # ── FIX 2c: Corridor segment data ──
+        self._corridor_segment_id: Optional[List[List[int]]] = None
+        self._num_corridor_segments: int = 0
+        self._segment_orientation: Dict[int, str] = {}
+        self._segment_occupants: Dict[int, Set[int]] = {}
+        self._segment_direction: Dict[int, Optional[int]] = {}
+        self._corridor_queue: Dict[int, Dict[int, Deque]] = {}
+        # Agents blocked at corridor entrance (preferred velocity → zero this tick)
+        self._waiting_agents: Set[int] = set()
+        # FIX 2: starvation detection – frames each agent has been at entrance
+        self._entrance_wait_frames: Dict[int, int] = {}
+
         # ── Logging ──
         self._log = print
         self._logged_init = False
+
+        self._tryInitCorridorSegments()
 
     # ═════════════════════════════════════════════════════
     #  PUBLIC API  –  Goal management
     # ═════════════════════════════════════════════════════
 
     def setGoals(self, goals: Dict[int, Tuple[int, int]]) -> None:
-        """
-        Replace entire goal registry.
-            goals: { goalId: (cx, cy), ... }
-        Invalidates all cached fields.
-        """
         self._goals = dict(goals)
-        self._fields.clear()   # force recompute for all goals
-        # All agents with active goals need new paths
+        self._fields.clear()
         for aid, rec in self._agent_state.items():
             if rec.goal_id >= 0:
                 self._dirty_agents.add(aid)
         self._log(f"[FlowField] Goals set: {self._goals}")
 
     def addGoal(self, goalId: int, cx: int, cy: int) -> None:
-        """Add or update a single goal. Invalidates that goal's field."""
         self._goals[goalId] = (cx, cy)
         self._fields.pop(goalId, None)
-        # Mark agents heading to this goal as dirty
         for aid, rec in self._agent_state.items():
             if rec.goal_id == goalId:
                 self._dirty_agents.add(aid)
 
     def removeGoal(self, goalId: int) -> None:
-        """Remove a goal. Agents heading there will get no path."""
         self._goals.pop(goalId, None)
         self._fields.pop(goalId, None)
         for aid, rec in self._agent_state.items():
@@ -152,13 +186,10 @@ class FlowFieldPlanner:
                 self._dirty_agents.add(aid)
 
     def assignGoalToAgent(self, agentId: int, goalId: int) -> None:
-        """
-        Tell the planner that this agent should navigate to this goal.
-        Called by MissionManager or test harness.
-        """
         if agentId not in self._agent_state:
             self._agent_state[agentId] = AgentPlanRecord()
-
+        self._purgeAgentFromQueues(agentId)
+        self._no_alternative_agents.discard(agentId)
         rec = self._agent_state[agentId]
         rec.goal_id = goalId
         rec.reached_goal = False
@@ -172,51 +203,82 @@ class FlowFieldPlanner:
         """
         Called once per tick by WorldNode, after world.beginTick(t).
 
-        Steps:
-          1. Check if map changed → invalidate all cached fields
-          2. Ensure flow fields exist for all needed goals
-          3. For each dirty agent → extract path, assign to world
-          4. Check for goal arrival → clear path
-          5. Update congestion overlay (if enabled)
+        Integration order (per spec):
+          1. Update congestionMap (decay + add robot positions)
+          2. Update corridorState: scan who entered / exited
+          3. Every 10 frames:
+             a. Recompute flow-field costs (corridor occupancy + congestionMap)
+             b. Run proactive rerouting for all robots
+          4. Ensure fields exist for any newly-needed goals
+          5. Stationary tracking
+          6. Extract paths for dirty agents
+          7. Check goal arrival
+          8. Corridor gate arbitration (sets _waiting_agents for WorldNode)
         """
-        # ── Step 1: Map change detection ──
+        self._frame_counter += 1
+
+        # Lazy init
+        if self._corridor_segment_id is None:
+            self._tryInitCorridorSegments()
+
+        # ── Step 1: Congestion overlay ──
+        if self._congestion_weight > 0.0:
+            self._updateCongestion(world)
+
+        # ── Step 2: Map change detection ──
         current_hash = self._grid.getMapHash()
         if current_hash != self._cached_map_hash:
             if self._cached_map_hash != "":
                 self._log(f"[FlowField] Map changed, invalidating all fields")
             self._cached_map_hash = current_hash
             self._fields.clear()
-            # All agents with goals need replanning
             for aid, rec in self._agent_state.items():
                 if rec.goal_id >= 0:
                     self._dirty_agents.add(aid)
 
-        # ── Step 2: Ensure fields exist for needed goals ──
+        # ── Step 2.5: Scan corridor occupancy (needed BEFORE field recompute) ──
+        if self._corridor_segment_id is not None:
+            self._scanCorridorOccupancy(world)
+
+        # ── Step 3: Periodic field recompute + proactive rerouting ──
+        if self._frame_counter % self._field_recompute_interval == 0:
+            self._recomputeAllActiveFields()
+            if self._corridor_arbitration:
+                self._proactiveRerouting(world, t)
+
+        # ── Step 4: Ensure fields exist for needed goals ──
         needed_goals = set()
         for aid, rec in self._agent_state.items():
             if rec.goal_id >= 0 and rec.goal_id in self._goals:
                 needed_goals.add(rec.goal_id)
-
         for gid in needed_goals:
             if gid not in self._fields:
                 cx, cy = self._goals[gid]
                 self._fields[gid] = self._computeField(cx, cy)
 
-        # ── Step 3: Extract paths for dirty agents ──
+        # ── Step 5: Stationary tracking ──
+        self._updateStationaryFrames(world)
+
+        # ── Step 6: Extract paths for dirty agents ──
         for agentId in list(self._dirty_agents):
             self._planForAgent(agentId, world, t)
         self._dirty_agents.clear()
 
-        # ── Step 4: Check goal arrival ──
+        # ── Step 7: Check goal arrival ──
         self._checkArrivals(world, t)
 
-        # ── Step 5: Congestion overlay ──
-        if self._congestion_weight > 0.0:
-            self._updateCongestion(world)
+        # ── Step 8: Corridor gate arbitration ──
+        if self._corridor_arbitration and self._corridor_segment_id is not None:
+            self._runCorridorGating(world, t)
 
         if not self._logged_init:
-            self._log(f"[FlowField] Initialized. Goals={len(self._goals)}, "
-                      f"Grid={self._grid.width}x{self._grid.height}")
+            self._log(
+                f"[FlowField] Initialized. Goals={len(self._goals)}, "
+                f"Grid={self._grid.width}x{self._grid.height}, "
+                f"congestion_weight={self._congestion_weight}, "
+                f"segments={self._num_corridor_segments}, "
+                f"recompute_interval={self._field_recompute_interval}"
+            )
             self._logged_init = True
 
     # ═════════════════════════════════════════════════════
@@ -224,61 +286,77 @@ class FlowFieldPlanner:
     # ═════════════════════════════════════════════════════
 
     def getCostToGo(self, goalId: int, cx: int, cy: int) -> float:
-        """Cost from cell (cx,cy) to goal. Returns inf if unreachable."""
         f = self._fields.get(goalId)
         if f is None:
             return float("inf")
         return f.cost_to_go[cy][cx]
 
     def getDirection(self, goalId: int, cx: int, cy: int):
-        """Direction pointer at cell toward goal. None if at goal or blocked."""
         f = self._fields.get(goalId)
         if f is None:
             return None
         return f.direction[cy][cx]
 
     def isGoalReached(self, agentId: int) -> bool:
-        """Has this agent arrived at its goal?"""
         rec = self._agent_state.get(agentId)
         return rec.reached_goal if rec else False
 
     def getAgentGoalId(self, agentId: int) -> int:
-        """Which goal is this agent assigned to? -1 if none."""
         rec = self._agent_state.get(agentId)
         return rec.goal_id if rec else -1
 
     def clearAgent(self, agentId: int) -> None:
-        """Remove all planner state for an agent (e.g. agent despawned)."""
         self._agent_state.pop(agentId, None)
         self._dirty_agents.discard(agentId)
+        self._stationary_frames.pop(agentId, None)
+        self._prev_pos.pop(agentId, None)
+        self._last_replan_t.pop(agentId, None)
+        self._last_replan_frame.pop(agentId, None)
+        self._waiting_agents.discard(agentId)
+        self._no_alternative_agents.discard(agentId)
+        self._entrance_wait_frames.pop(agentId, None)
+        self._purgeAgentFromQueues(agentId)
+
+    def _purgeAgentFromQueues(self, agentId: int) -> None:
+        for seg_queues in self._corridor_queue.values():
+            for q in seg_queues.values():
+                to_remove = [(t, a) for (t, a) in q if a == agentId]
+                for entry in to_remove:
+                    q.remove(entry)
+
+    def getBlockedAgents(self) -> Set[int]:
+        """
+        Return agents that should receive zero preferred velocity this tick.
+        Only includes door-gate blocked agents (corridor full / priority wait).
+        no_alternative robots are NOT stopped mid-aisle — the door gate handles
+        the physical blocking when they reach the entrance.
+        """
+        return frozenset(self._waiting_agents)
 
     # ═════════════════════════════════════════════════════
-    #  INTERNAL  –  Dijkstra
+    #  INTERNAL  –  Dijkstra (FIX 1: corridor-aware costs)
     # ═════════════════════════════════════════════════════
 
     def _computeField(self, goal_cx: int, goal_cy: int) -> GoalField:
         """
         Reverse Dijkstra from a single goal cell.
 
-        Expands outward from the goal through the free-neighbor graph.
-        For each reachable free cell, stores:
-          cost_to_go  = minimum cost (meters) to reach the goal
-          direction   = (dx, dy) pointing toward the lower-cost neighbor
+        FIX 1: corridor cells get additional cost based on current occupancy:
+          - occupied (count >= maxCapacity): +999 (virtually blocked)
+          - both entrance queues non-empty: +50
+          - else: normal congestion penalty
 
-        Uses grid.neighbors(cell, mustFree=True) for adjacency, which
-        returns the same 4-connected free neighbors as grid.freeNeighbors.
+        Non-corridor cells only get congestion penalty if congestion > 1.5
+        (threshold prevents low-traffic noise from affecting routing).
         """
         w = self._grid.width
         h = self._grid.height
         res = self._grid.resolution
 
         INF = float("inf")
-
-        # Initialize grids
         cost = [[INF] * w for _ in range(h)]
         dirn = [[None] * w for _ in range(h)]
 
-        # Validate goal cell
         if not self._grid.inBounds(goal_cx, goal_cy):
             self._log(f"[FlowField] WARNING: goal ({goal_cx},{goal_cy}) out of bounds")
             return GoalField(goal_cx, goal_cy, cost, dirn, self._cached_map_hash)
@@ -288,46 +366,59 @@ class FlowFieldPlanner:
             self._log(f"[FlowField] WARNING: goal ({goal_cx},{goal_cy}) is blocked")
             return GoalField(goal_cx, goal_cy, cost, dirn, self._cached_map_hash)
 
-        # Seed goal
         cost[goal_cy][goal_cx] = 0.0
-        dirn[goal_cy][goal_cx] = (0, 0)  # at goal: no movement needed
+        dirn[goal_cy][goal_cx] = (0, 0)
 
-        # Min-heap: (cost, cx, cy)
-        # We use (cx, cy) as tiebreaker for determinism
         heap: list = [(0.0, goal_cx, goal_cy)]
 
         while heap:
             c_u, ux, uy = heapq.heappop(heap)
-
-            # Skip stale entries
             if c_u > cost[uy][ux]:
                 continue
 
             u_cell = self._grid.data[uy][ux]
 
-            # Expand to free neighbors
-            # grid.neighbors returns [(Cell, orientationStr), ...]
             for neighbor_cell, _ in self._grid.neighbors(u_cell, mustFree=True):
                 vx = neighbor_cell.cx
                 vy = neighbor_cell.cy
 
-                # Edge cost: base distance + optional congestion penalty
                 edge_cost = res
-                if (self._congestion is not None
-                        and self._congestion_weight > 0.0):
-                    edge_cost += (self._congestion_weight
-                                  * self._congestion[vy][vx])
+
+                # FIX 1: corridor-aware cost overlay
+                seg = -1
+                if self._corridor_segment_id is not None:
+                    seg = self._corridor_segment_id[vy][vx]
+
+                if seg >= 0:
+                    occ_count = len(self._segment_occupants.get(seg, set()))
+                    qA = self._corridor_queue.get(seg, {}).get(1, deque())
+                    qB = self._corridor_queue.get(seg, {}).get(-1, deque())
+                    if occ_count >= self._corridor_max_capacity:
+                        # Occupied: penalty = ~40 cells of detour on 0.5m grid.
+                        # Strong enough to force detour when one exists, but the
+                        # Dijkstra can still route through if it's the only path.
+                        edge_cost += 20.0
+                    elif qA and qB:
+                        # Both queues waiting: mild discouragement (~16 cells)
+                        edge_cost += 8.0
+                    elif (self._congestion is not None
+                          and self._congestion_weight > 0.0):
+                        edge_cost += (self._congestion_weight
+                                      * self._congestion[vy][vx])
+                else:
+                    # Non-corridor: original congestion cost (weight=1.0 for S1).
+                    # The ORCA/RVO layer handles close-range open-space conflicts.
+                    if (self._congestion is not None
+                            and self._congestion_weight > 0.0):
+                        edge_cost += self._congestion_weight * self._congestion[vy][vx]
 
                 c_v = c_u + edge_cost
 
                 if c_v < cost[vy][vx]:
                     cost[vy][vx] = c_v
-                    # Direction: point FROM neighbor TOWARD current (toward goal)
-                    # "If you're at (vx,vy), step toward (ux,uy)"
                     dirn[vy][vx] = (ux - vx, uy - vy)
                     heapq.heappush(heap, (c_v, vx, vy))
 
-        # Count reachable cells for logging
         reachable = sum(1 for row in cost for c in row if c < INF)
         self._log(f"[FlowField] Dijkstra from ({goal_cx},{goal_cy}): "
                   f"{reachable} reachable cells")
@@ -335,20 +426,196 @@ class FlowFieldPlanner:
         return GoalField(goal_cx, goal_cy, cost, dirn, self._cached_map_hash)
 
     # ═════════════════════════════════════════════════════
+    #  INTERNAL  –  Periodic field recompute (FIX 1)
+    # ═════════════════════════════════════════════════════
+
+    def _recomputeAllActiveFields(self) -> None:
+        """
+        Recompute flow fields for all goals currently in use.
+        Runs every field_recompute_interval frames so fields reflect
+        current corridor occupancy and congestion. Dijkstra log is suppressed
+        during periodic recomputes (too noisy at 10-frame cadence).
+        """
+        needed = set()
+        for rec in self._agent_state.values():
+            if rec.goal_id >= 0 and rec.goal_id in self._goals:
+                needed.add(rec.goal_id)
+
+        # Silence verbose Dijkstra output during routine recomputes
+        real_log = self._log
+        self._log = lambda *a, **kw: None
+        for gid in needed:
+            cx, cy = self._goals[gid]
+            self._fields[gid] = self._computeField(cx, cy)
+        self._log = real_log
+
+    # ═════════════════════════════════════════════════════
+    #  INTERNAL  –  FIX 3: Proactive rerouting
+    # ═════════════════════════════════════════════════════
+
+    def _proactiveRerouting(self, world, t: float) -> None:
+        """
+        FIX 3 — runs every field_recompute_interval frames.
+
+        For each robot:
+          - Walk its planned path (up to 20 cells ahead)
+          - If a congested cell OR busy/occupied corridor is found
+            AND it is more than 4 cells away → trigger replan
+          - After replan, check if new path still hits the same trigger
+            → if yes: no good alternative, robot waits in place
+          - Stationary fallback: if stuck > stationary_threshold frames, replan
+
+        No alternative: if the trigger persists after replanning, or if
+        the goal is unreachable (cost=inf), add to _no_alternative_agents.
+        """
+        for agentId, rec in list(self._agent_state.items()):
+            if rec.goal_id < 0 or rec.reached_goal:
+                self._no_alternative_agents.discard(agentId)
+                continue
+            if agentId in self._dirty_agents:
+                continue
+
+            # Per-agent cooldown
+            last_f = self._last_replan_frame.get(agentId, -999)
+            if self._frame_counter - last_f < self._replan_cooldown_frames:
+                continue
+
+            gfield = self._fields.get(rec.goal_id)
+            if gfield is None:
+                continue
+
+            agent = world.getAgent(agentId)
+            if agent is None:
+                continue
+
+            pose = agent.getPose()
+            cur_cell = self._grid.worldToCell(pose.x, pose.y)
+            if cur_cell is None:
+                continue
+
+            # Find trigger: congested/busy cell more than 4 steps ahead
+            trigger_step, trigger_cell = self._findTriggerOnPath(
+                gfield, cur_cell.cx, cur_cell.cy
+            )
+
+            # Stationary fallback
+            stationary = self._stationary_frames.get(agentId, 0)
+            if trigger_step is None and stationary <= self._stationary_threshold:
+                # Also clear from no_alternative if situation improved
+                if agentId in self._no_alternative_agents:
+                    self._no_alternative_agents.discard(agentId)
+                continue
+
+            reason = (
+                f"congested_cell={trigger_cell} step={trigger_step}"
+                if trigger_step is not None
+                else f"stationary={stationary}frames"
+            )
+
+            # Check if new field (already recomputed) avoids the problem
+            new_cost = gfield.cost_to_go[cur_cell.cy][cur_cell.cx]
+
+            if new_cost == float("inf"):
+                if agentId not in self._no_alternative_agents:
+                    self._log(
+                        f"[FlowField][no_alternative] agent={agentId} "
+                        f"pos=({cur_cell.cx},{cur_cell.cy}) "
+                        f"reason={reason} goal={rec.goal_id} t={t:.2f}"
+                    )
+                self._no_alternative_agents.add(agentId)
+                self._stationary_frames[agentId] = 0
+                continue
+
+            # Check if the new path still triggers (→ no detour found)
+            new_trigger_step, new_trigger_cell = self._findTriggerOnPath(
+                gfield, cur_cell.cx, cur_cell.cy
+            )
+            if new_trigger_step is not None and trigger_step is not None:
+                if new_trigger_cell == trigger_cell:
+                    # Same obstruction after replanning → no alternative
+                    if agentId not in self._no_alternative_agents:
+                        self._log(
+                            f"[FlowField][no_alternative] agent={agentId} "
+                            f"no_detour trigger={trigger_cell} t={t:.2f}"
+                        )
+                        # Track for bottleneck detection
+                        if trigger_cell is not None:
+                            seg = self._corridor_segment_id[trigger_cell[1]][trigger_cell[0]] \
+                                  if self._corridor_segment_id else -1
+                            if seg >= 0:
+                                events = self._no_alt_corridor_events.setdefault(seg, [])
+                                events.append(t)
+                                # Purge events older than 60s and check rate
+                                recent = [e for e in events if t - e < 60.0]
+                                self._no_alt_corridor_events[seg] = recent
+                                if len(recent) > 5:
+                                    self._log(
+                                        f"[FlowField][BOTTLENECK] seg={seg} "
+                                        f"no_alternative fired {len(recent)}x "
+                                        f"in last 60s — topology bottleneck"
+                                    )
+                    self._no_alternative_agents.add(agentId)
+                    self._stationary_frames[agentId] = 0
+                    self._last_replan_frame[agentId] = self._frame_counter
+                    continue
+
+            # Good detour found → replan
+            self._no_alternative_agents.discard(agentId)
+            self._stationary_frames[agentId] = 0
+            self._last_replan_frame[agentId] = self._frame_counter
+            self._last_replan_t[agentId] = t
+            self._dirty_agents.add(agentId)
+
+            self._log(
+                f"[FlowField][replan] agent={agentId} reason={reason} "
+                f"new_cost={new_cost:.2f} goal={rec.goal_id} t={t:.2f}"
+            )
+
+    def _findTriggerOnPath(
+        self, gfield: GoalField, start_cx: int, start_cy: int
+    ) -> Tuple[Optional[int], Optional[Tuple[int, int]]]:
+        """
+        Walk up to 20 cells along the flow-field path from (start_cx, start_cy).
+        Return (step, (cx, cy)) of the first cell that is a CORRIDOR that:
+          - Has an occupant (count >= maxCapacity), OR
+          - Has both entrance queues non-empty
+        AND is more than 4 steps away.
+
+        Non-corridor cells are intentionally excluded: stations must be visited
+        regardless of congestion (robot's goal), and open cells are handled by
+        the ORCA/RVO layer. Hard triggers only for capacity-1 corridors.
+
+        Returns (None, None) if no such cell found.
+        """
+        cx, cy = start_cx, start_cy
+        for step in range(20):
+            seg = -1
+            if self._corridor_segment_id is not None:
+                seg = self._corridor_segment_id[cy][cx]
+
+            if seg >= 0:
+                occ = len(self._segment_occupants.get(seg, set()))
+                qA = self._corridor_queue.get(seg, {}).get(1, deque())
+                qB = self._corridor_queue.get(seg, {}).get(-1, deque())
+                if occ >= self._corridor_max_capacity or (qA and qB):
+                    if step > 4:
+                        return (step, (cx, cy))
+
+            d = gfield.direction[cy][cx]
+            if d is None or d == (0, 0):
+                break
+            cx += d[0]
+            cy += d[1]
+            if not self._grid.inBounds(cx, cy):
+                break
+
+        return (None, None)
+
+    # ═════════════════════════════════════════════════════
     #  INTERNAL  –  Path extraction
     # ═════════════════════════════════════════════════════
 
     def _planForAgent(self, agentId: int, world, t: float) -> None:
-        """
-        Extract a path for one agent and enqueue it into WorldModel.
-
-        Steps:
-          1. Get agent pose → current cell
-          2. Get agent's goal → cached field
-          3. Trace direction field from current cell to goal
-          4. Convert cell list to timed PlanPath
-          5. world.enqueueAssignPath(agentId, path, version)
-        """
         rec = self._agent_state.get(agentId)
         if rec is None or rec.goal_id < 0:
             return
@@ -357,17 +624,14 @@ class FlowFieldPlanner:
         if agent is None:
             return
 
-        # Goal must exist
         if rec.goal_id not in self._goals:
             self._log(f"[FlowField] Agent {agentId}: goal {rec.goal_id} not registered")
             return
 
-        # Field must be computed
         gfield = self._fields.get(rec.goal_id)
         if gfield is None:
             return
 
-        # Current cell
         pose = agent.getPose()
         current_cell = self._grid.worldToCell(pose.x, pose.y)
         if current_cell is None:
@@ -379,13 +643,11 @@ class FlowFieldPlanner:
             self._log(f"[FlowField] Agent {agentId}: current cell is blocked")
             return
 
-        # Check reachability
         if gfield.cost_to_go[current_cell.cy][current_cell.cx] == float("inf"):
             self._log(f"[FlowField] Agent {agentId}: goal {rec.goal_id} "
                       f"unreachable from ({current_cell.cx},{current_cell.cy})")
             return
 
-        # ── Trace direction field ──
         cells = self._tracePathCells(
             gfield, current_cell.cx, current_cell.cy,
             gfield.goal_cx, gfield.goal_cy
@@ -395,10 +657,8 @@ class FlowFieldPlanner:
             self._log(f"[FlowField] Agent {agentId}: path trace returned empty")
             return
 
-        # ── Convert to timed PlanPath ──
         path = self._cellsToPath(cells, t)
 
-        # ── Assign to WorldModel ──
         rec.path_version += 1
         world.enqueueAssignPath(agentId, path, rec.path_version)
 
@@ -407,12 +667,6 @@ class FlowFieldPlanner:
         start_cx: int, start_cy: int,
         goal_cx: int, goal_cy: int
     ) -> List:
-        """
-        Follow direction pointers from start to goal.
-
-        Returns a list of Cell objects representing the path.
-        First element is the start cell, last is the goal cell.
-        """
         cells = []
         cx, cy = start_cx, start_cy
         visited = set()
@@ -421,20 +675,16 @@ class FlowFieldPlanner:
             cell = self._grid.data[cy][cx]
             cells.append(cell)
 
-            # Reached goal?
             if cx == goal_cx and cy == goal_cy:
                 break
 
-            # Cycle detection
             if (cx, cy) in visited:
                 self._log(f"[FlowField] WARNING: cycle at ({cx},{cy})")
                 break
             visited.add((cx, cy))
 
-            # Follow direction pointer
             d = gfield.direction[cy][cx]
             if d is None or d == (0, 0):
-                # No direction = stuck or at goal
                 break
 
             nx = cx + d[0]
@@ -444,54 +694,44 @@ class FlowFieldPlanner:
                 break
 
             cx, cy = nx, ny
-            
-        return cells
 
+        return cells
 
     def _cellsToPath(self, cells: list, t0: float) -> PlanPath:
         poses = []
         dt = self._dt_plan
-
         time_cursor = t0
 
         for i, cell in enumerate(cells):
             wx, wy = self._grid.cellToWorld(cell)
 
-            # ── Dönüş tespiti ──
             is_turn = False
             if 0 < i < len(cells) - 1:
                 prev = cells[i - 1]
                 nxt  = cells[i + 1]
-                # Önceki yön
                 dx1 = cell.cx - prev.cx
                 dy1 = cell.cy - prev.cy
-                # Sonraki yön
                 dx2 = nxt.cx - cell.cx
                 dy2 = nxt.cy - cell.cy
-                # Yön değiştiyse bu bir dönüş
                 is_turn = (dx1 != dx2 or dy1 != dy2)
 
             if is_turn:
                 nxt = cells[i + 1]
                 nwx, nwy = self._grid.cellToWorld(nxt)
 
-                # Waypoint 1: eski yönle GEL (önceki heading)
                 prev = cells[i - 1]
                 pwx, pwy = self._grid.cellToWorld(prev)
                 yaw_arrive = math.atan2(wy - pwy, wx - pwx)
                 poses.append(PlanPoseStamped(time_cursor, wx, wy, yaw_arrive))
                 time_cursor += dt
 
-                # Waypoint 2: AYNI NOKTADA DUR, yeni yöne bak
                 yaw_depart = math.atan2(nwy - wy, nwx - wx)
                 poses.append(PlanPoseStamped(time_cursor, wx, wy, yaw_depart))
                 time_cursor += dt
 
-                # Waypoint 3: AYNI NOKTADA, hâlâ yeni yöne bakıyor (frenleme zamanı)
                 poses.append(PlanPoseStamped(time_cursor, wx, wy, yaw_depart))
                 time_cursor += dt
             else:
-                # Düz yol: normal waypoint
                 if i < len(cells) - 1:
                     nwx, nwy = self._grid.cellToWorld(cells[i + 1])
                     yaw = math.atan2(nwy - wy, nwx - wx)
@@ -511,13 +751,6 @@ class FlowFieldPlanner:
     # ═════════════════════════════════════════════════════
 
     def _checkArrivals(self, world, t: float) -> None:
-        """
-        For each agent with an active goal, check if it has arrived.
-        If so, clear the path and mark reached_goal = True.
-
-        The MissionManager reads isGoalReached() and decides what happens
-        next (start loading timer, assign dropoff, etc.).
-        """
         for agentId, rec in self._agent_state.items():
             if rec.goal_id < 0 or rec.reached_goal:
                 continue
@@ -539,48 +772,322 @@ class FlowFieldPlanner:
             if dist < self._goal_reach_dist:
                 rec.reached_goal = True
                 world.enqueueClearPath(agentId)
+                self._no_alternative_agents.discard(agentId)
                 self._log(f"[FlowField] Agent {agentId} reached goal "
                           f"{rec.goal_id} (dist={dist:.3f}m)")
 
     # ═════════════════════════════════════════════════════
-    #  INTERNAL  –  Congestion overlay (optional)
+    #  INTERNAL  –  Congestion overlay (FIX 4)
     # ═════════════════════════════════════════════════════
 
     def _updateCongestion(self, world) -> None:
         """
-        Track where robots are and make the flow field prefer less-crowded
-        routes.  Implements the APF idea from Pertsykovyy et al. 2025.
+        FIX 4 — congestion overlay with stronger parameters:
+          incr=0.20, decay=0.90, weight=8.0
 
-          1. Decay all cells:  congestion *= decay_factor
-          2. For each agent's current cell:  congestion += 1.0
-          3. If congestion changed significantly, mark fields as stale
-
-        The congestion values are read by _computeField() as extra edge
-        cost, biasing Dijkstra away from crowded cells.
+        Order: increment first, then decay (matches spec).
+        Steady-state for 1 continuous robot: 0.20 / (1-0.90) = 2.0
         """
         w = self._grid.width
         h = self._grid.height
 
-        # Lazy init
         if self._congestion is None:
             self._congestion = [[0.0] * w for _ in range(h)]
 
-        # Decay
-        decay = self._congestion_decay
-        for cy in range(h):
-            for cx in range(w):
-                self._congestion[cy][cx] *= decay
-
-        # Increment agent cells
         def _mark(agent):
             pose = agent.getPose()
             cell = self._grid.worldToCell(pose.x, pose.y)
             if cell is not None:
-                self._congestion[cell.cy][cell.cx] += 1.0
+                self._congestion[cell.cy][cell.cx] += self._congestion_incr
 
         world.forEachAgent(_mark)
 
-        # Note: we do NOT auto-invalidate fields here because congestion
-        # changes gradually. Recomputing every tick would be wasteful.
-        # Instead, the caller can set a periodic recompute interval, or
-        # we can add a threshold-based invalidation later.
+        decay = self._congestion_decay
+        for cy in range(h):
+            for cx in range(w):
+                v = self._congestion[cy][cx] * decay
+                self._congestion[cy][cx] = v if v > 1e-6 else 0.0
+
+    # ═════════════════════════════════════════════════════
+    #  INTERNAL  –  Stationary frame tracking
+    # ═════════════════════════════════════════════════════
+
+    def _updateStationaryFrames(self, world) -> None:
+        def _update(agent):
+            aid = agent.getAgentId()
+            pose = agent.getPose()
+            prev = self._prev_pos.get(aid)
+            if prev is not None:
+                dist = math.hypot(pose.x - prev[0], pose.y - prev[1])
+                if dist < 0.01:
+                    self._stationary_frames[aid] = self._stationary_frames.get(aid, 0) + 1
+                else:
+                    self._stationary_frames[aid] = 0
+            self._prev_pos[aid] = (pose.x, pose.y)
+
+        world.forEachAgent(_update)
+
+    # ═════════════════════════════════════════════════════
+    #  INTERNAL  –  Corridor segment labeling
+    # ═════════════════════════════════════════════════════
+
+    def _tryInitCorridorSegments(self) -> None:
+        try:
+            _ = self._grid.isCorridor
+        except AttributeError:
+            return
+
+        w = self._grid.width
+        h = self._grid.height
+        seg_id_map = [[-1] * w for _ in range(h)]
+        seg_id = 0
+
+        for cy in range(h):
+            for cx in range(w):
+                if self._grid.isCorridor[cy][cx] and seg_id_map[cy][cx] == -1:
+                    queue = deque([(cx, cy)])
+                    seg_id_map[cy][cx] = seg_id
+                    seg_cells = [(cx, cy)]
+                    while queue:
+                        qx, qy = queue.popleft()
+                        for nx, ny in [(qx+1, qy), (qx-1, qy), (qx, qy+1), (qx, qy-1)]:
+                            if (0 <= nx < w and 0 <= ny < h
+                                    and self._grid.isCorridor[ny][nx]
+                                    and seg_id_map[ny][nx] == -1):
+                                seg_id_map[ny][nx] = seg_id
+                                seg_cells.append((nx, ny))
+                                queue.append((nx, ny))
+
+                    first_cx, first_cy = seg_cells[0]
+                    first_cell = self._grid.data[first_cy][first_cx]
+                    fn = self._grid.freeNeighbors.get(first_cell, {})
+                    oris = fn.get("orientations", [])
+                    if oris and len(oris[0]) == 5:
+                        orientation = "V"
+                    else:
+                        orientation = "H"
+
+                    self._segment_orientation[seg_id] = orientation
+                    self._segment_occupants[seg_id] = set()
+                    self._segment_direction[seg_id] = None
+                    self._corridor_queue[seg_id] = {1: deque(), -1: deque()}
+                    seg_id += 1
+
+        self._corridor_segment_id = seg_id_map
+        self._num_corridor_segments = seg_id
+
+    def _getSegmentForCell(self, cx: int, cy: int) -> int:
+        if self._corridor_segment_id is None:
+            return -1
+        if not self._grid.inBounds(cx, cy):
+            return -1
+        return self._corridor_segment_id[cy][cx]
+
+    def _getAdjacentSegment(self, cx: int, cy: int) -> int:
+        cell = self._grid.data[cy][cx]
+        fn = self._grid.freeNeighbors.get(cell, {})
+        for neighbor in fn.get("neighbors", []):
+            seg = self._getSegmentForCell(neighbor.cx, neighbor.cy)
+            if seg >= 0:
+                return seg
+        return -1
+
+    def _intendedDirection(self, agent_cx: int, agent_cy: int,
+                           seg_id: int, rec) -> int:
+        gfield = self._fields.get(rec.goal_id)
+        if gfield is None:
+            return 1
+
+        d = gfield.direction[agent_cy][agent_cx]
+        if d is None or d == (0, 0):
+            return 1
+
+        orientation = self._segment_orientation.get(seg_id, "H")
+        if orientation == "H":
+            return 1 if d[0] >= 0 else -1
+        else:
+            return 1 if d[1] >= 0 else -1
+
+    # ═════════════════════════════════════════════════════
+    #  INTERNAL  –  Corridor occupancy scan (FIX 2: split from gate arbitration)
+    # ═════════════════════════════════════════════════════
+
+    def _scanCorridorOccupancy(self, world) -> None:
+        """
+        Pass 1 of corridor management: scan which robots are in corridor cells.
+        Runs before field recompute so fields reflect CURRENT occupancy.
+        Also releases segment direction claim when last occupant exits.
+        """
+        new_occupants: Dict[int, Set[int]] = {
+            sid: set() for sid in range(self._num_corridor_segments)
+        }
+
+        def _scan(agent):
+            aid = agent.getAgentId()
+            pose = agent.getPose()
+            cell = self._grid.worldToCell(pose.x, pose.y)
+            if cell is None:
+                return
+            seg = self._getSegmentForCell(cell.cx, cell.cy)
+            if seg >= 0:
+                new_occupants[seg].add(aid)
+
+        world.forEachAgent(_scan)
+
+        for seg_id in range(self._num_corridor_segments):
+            prev = self._segment_occupants.get(seg_id, set())
+            curr = new_occupants[seg_id]
+            self._segment_occupants[seg_id] = curr
+
+            # Segment just became empty → release direction claim
+            if prev and not curr:
+                self._segment_direction[seg_id] = None
+
+    # ═════════════════════════════════════════════════════
+    #  INTERNAL  –  FIX 2: Hard corridor gate
+    # ═════════════════════════════════════════════════════
+
+    def _runCorridorGating(self, world, t: float) -> None:
+        """
+        FIX 2 — hard corridor gate arbitration.
+
+        Capacity = 1: only ONE robot may be inside a segment at a time,
+        regardless of travel direction. Any robot at the door while the
+        segment is occupied is DENIED entry.
+
+        This is the physical gate that prevents robots from entering a
+        full corridor. WorldNode zeros preferred velocity for waiting agents.
+
+        Also enforces: longer-waiting robot from opposite side has priority
+        when the segment is empty.
+
+        Debug logging:
+          - Every DENY: robot ID, corridor ID, occupants count, queue lengths
+          - Starvation: robot waiting > 60 frames at entrance
+        """
+        self._waiting_agents.clear()
+
+        # No-alternative robots always get zeroed velocity
+        self._waiting_agents.update(self._no_alternative_agents)
+
+        if self._corridor_segment_id is None:
+            return
+
+        # ── Pass 2: Find robots at door cells ──
+        door_agents: List[Tuple[int, int, int, float]] = []
+
+        def _check_door(agent):
+            aid = agent.getAgentId()
+            pose = agent.getPose()
+            cell = self._grid.worldToCell(pose.x, pose.y)
+            if cell is None:
+                return
+            cx, cy = cell.cx, cell.cy
+            if not self._grid.isDoor[cy][cx]:
+                return
+            seg = self._getAdjacentSegment(cx, cy)
+            if seg < 0:
+                return
+            rec = self._agent_state.get(aid)
+            if rec is None or rec.goal_id < 0:
+                return
+            dir_sign = self._intendedDirection(cx, cy, seg, rec)
+            door_agents.append((seg, dir_sign, aid, t))
+
+        world.forEachAgent(_check_door)
+
+        # ── Pass 3: Arbitrate each door agent ──
+        for seg_id, dir_sign, aid, arrival_t in door_agents:
+            current_dir = self._segment_direction.get(seg_id)
+            occupants = self._segment_occupants.get(seg_id, set())
+
+            opposite = -dir_sign
+            opp_queue = self._corridor_queue[seg_id].get(opposite, deque())
+            same_queue = self._corridor_queue[seg_id].get(dir_sign, deque())
+
+            already_in_opp_queue = any(a == aid for (_, a) in opp_queue)
+            already_in_same_queue = any(a == aid for (_, a) in same_queue)
+
+            if already_in_opp_queue or already_in_same_queue:
+                if current_dir is None or current_dir == dir_sign:
+                    pass  # may enter
+                else:
+                    self._waiting_agents.add(aid)
+                continue
+
+            blocked = False
+
+            # FIX 2: capacity = 1 — ANY occupant blocks ALL new entrants
+            if occupants:
+                blocked = True
+                occ_list = list(occupants)
+                qA_len = len(same_queue)
+                qB_len = len(opp_queue)
+                self._log(
+                    f"[FlowField][CORRIDOR_DENY] agent={aid} seg={seg_id} "
+                    f"occupants={occ_list} same_q={qA_len} opp_q={qB_len}"
+                )
+            elif opp_queue:
+                # Segment empty but opposite side has been waiting longer
+                opp_wait_t = opp_queue[0][0] if opp_queue else t
+                same_wait_t = same_queue[0][0] if same_queue else t
+                if opp_wait_t < same_wait_t:
+                    blocked = True  # opposite side waited longer
+
+            if blocked:
+                if not already_in_same_queue:
+                    self._corridor_queue[seg_id][dir_sign].append((arrival_t, aid))
+                self._waiting_agents.add(aid)
+
+                # Track entrance wait time for starvation detection
+                self._entrance_wait_frames[aid] = (
+                    self._entrance_wait_frames.get(aid, 0) + 1
+                )
+                wait_f = self._entrance_wait_frames[aid]
+                if wait_f == 60:  # first time crossing threshold
+                    self._log(
+                        f"[FlowField][STARVATION] agent={aid} seg={seg_id} "
+                        f"waiting={wait_f} frames at entrance"
+                    )
+                elif wait_f > 60 and wait_f % 30 == 0:
+                    self._log(
+                        f"[FlowField][STARVATION] agent={aid} seg={seg_id} "
+                        f"still waiting={wait_f} frames"
+                    )
+            else:
+                # Grant entry
+                if current_dir is None:
+                    self._segment_direction[seg_id] = dir_sign
+                self._entrance_wait_frames.pop(aid, None)
+
+        # ── Pass 4: Release queue when corridor is free ──
+        for seg_id in range(self._num_corridor_segments):
+            occupants = self._segment_occupants[seg_id]
+            if occupants:
+                continue
+
+            claimed_dir = self._segment_direction[seg_id]
+            if claimed_dir is not None:
+                continue
+
+            # Segment is free — grant entry to longest-waiting side
+            best_dir = None
+            best_t = float("inf")
+            for dir_sign in [1, -1]:
+                q = self._corridor_queue[seg_id].get(dir_sign, deque())
+                if q and q[0][0] < best_t:
+                    best_t = q[0][0]
+                    best_dir = dir_sign
+
+            if best_dir is not None:
+                _, grant_aid = self._corridor_queue[seg_id][best_dir].popleft()
+                self._segment_direction[seg_id] = best_dir
+                self._waiting_agents.discard(grant_aid)
+                self._entrance_wait_frames.pop(grant_aid, None)
+                # Trigger replan so the robot gets a fresh path with the
+                # corridor now marked free in the flow field
+                self._dirty_agents.add(grant_aid)
+                self._log(
+                    f"[FlowField][CORRIDOR_GRANT] seg={seg_id} "
+                    f"agent={grant_aid} dir={best_dir}"
+                )

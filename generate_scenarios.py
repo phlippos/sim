@@ -205,10 +205,13 @@ def build_scenario(map_id, load_id, policy_id, seed):
         },
 
         "avoidance_config": {
-            "tau":           2.0,
-            "neighbor_dist": 5.0,
-            "max_neighbors": 10,
-            "safety_buffer": 0.05,
+            "tau":             0.8,
+            "neighbor_dist":   3.0,
+            "max_neighbors":   10,
+            "safety_buffer":   0.05,
+            "min_speed":       0.15,
+            "stall_threshold": 1.0,
+            "stall_perturb":   0.05,
         },
 
         "flowfield":  {"dt_plan": 0.2, "goal_reach_dist": 0.3},

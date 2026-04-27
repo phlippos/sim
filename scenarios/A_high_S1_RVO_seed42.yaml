@@ -158,15 +158,25 @@ policy:
   avoidance: RVO
   reservation: false
   assignment: fifo
-  congestion_weight: 0.0
+  congestion_weight: 8.0
 avoidance_config:
-  tau: 2.0
-  neighbor_dist: 5.0
+  tau: 0.8
+  neighbor_dist: 3.0
   max_neighbors: 10
   safety_buffer: 0.05
+  min_speed: 0.15
+  stall_threshold: 1.0
+  stall_perturb: 0.05
 flowfield:
   dt_plan: 0.2
   goal_reach_dist: 0.3
+  congestion_weight: 1.0
+  congestion_decay: 0.90
+  congestion_incr: 0.20
+  stationary_threshold: 45
+  corridor_arbitration: true
+  field_recompute_interval: 20
+  replan_cooldown_frames: 20
 mission:
   loading_time: 2.0
   unloading_time: 1.0

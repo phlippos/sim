@@ -4,8 +4,8 @@ Event record types for KPI tracking.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Tuple
+from dataclasses import dataclass, field
+from typing import List, Tuple
 
 
 @dataclass
@@ -21,8 +21,9 @@ class CollisionEvent:
 
 @dataclass
 class GridlockEvent:
-    """An agent was BLOCKED for longer than the gridlock threshold."""
-    t_start:  float
-    t_end:    float
-    agent_id: int
-    duration: float
+    """A group of 2+ agents mutually blocking each other for > threshold consecutive frames."""
+    t_start:   float
+    t_end:     float
+    agent_ids: List[int]
+    positions: List[Tuple[float, float]]
+    duration:  float
