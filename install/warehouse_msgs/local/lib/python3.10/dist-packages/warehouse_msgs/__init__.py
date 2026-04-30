@@ -1,0 +1,1 @@
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_generator_py/warehouse_msgs/__init__.py

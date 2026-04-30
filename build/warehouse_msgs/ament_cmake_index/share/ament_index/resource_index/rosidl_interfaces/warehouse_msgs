@@ -2,3 +2,15 @@ msg/AgentState.idl
 msg/AgentState.msg
 msg/AgentsStateArray.idl
 msg/AgentsStateArray.msg
+msg/KPISummary.idl
+msg/KPISummary.msg
+msg/OrcaDebug.idl
+msg/OrcaDebug.msg
+msg/OrcaNeighbor.idl
+msg/OrcaNeighbor.msg
+msg/Order.idl
+msg/Order.msg
+msg/PlannedPath.idl
+msg/PlannedPath.msg
+msg/StartGoal.idl
+msg/StartGoal.msg

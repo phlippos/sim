@@ -22,6 +22,7 @@ def main():
         world._odometryPublisher,   # /agents/<id>/odom
         world._agentStatePublisher, # /world/agents_state
         world._pathFollower,
+        world._cmdSubscriber,       # /agents/<id>/cmd_vel subscriptions
         world,
         *world._debugVisNodes,      # one per spawned agent
     ]

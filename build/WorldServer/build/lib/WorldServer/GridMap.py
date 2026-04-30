@@ -3,6 +3,7 @@ sys.path.append(os.path.dirname(__file__))
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
 from nav_msgs.msg import OccupancyGrid
 from map_msgs.msg import OccupancyGridUpdate
 
@@ -28,7 +29,12 @@ class GridMap(Node):
 
     def __init__(self ):
         super().__init__("GridMapNode")
-        self.map_publisher = self.create_publisher(OccupancyGrid,"/map",10)
+        _map_qos = QoSProfile(
+            depth=1,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            reliability=ReliabilityPolicy.RELIABLE,
+        )
+        self.map_publisher = self.create_publisher(OccupancyGrid, "/map", _map_qos)
         self.freeNeighbors = dict()
         self._mapVersion = 0
 

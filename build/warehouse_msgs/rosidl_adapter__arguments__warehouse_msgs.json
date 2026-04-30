@@ -1,7 +1,13 @@
 {
   "package_name": "warehouse_msgs",
   "non_idl_tuples": [
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/AgentState.msg",
     "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/AgentsStateArray.msg",
-    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/AgentState.msg"
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/Order.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/StartGoal.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/PlannedPath.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/OrcaNeighbor.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/OrcaDebug.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/KPISummary.msg"
   ]
 }

@@ -1,0 +1,6 @@
+warehouse_msgs/StartGoal[] start_goals
+uint16 horizon_k
+---
+warehouse_msgs/PlannedPath[] paths
+bool success
+string message

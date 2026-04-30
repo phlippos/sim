@@ -21,9 +21,11 @@ from AgentSpawner import AgentSpawner
 from OrderGenerator import OrderGenerator
 from WarehouseTools import KPIAccumulator
 from Avoidance.AvoidanceFactory import AvoidanceFactory
+from CommandSubscriber import CommandSubscriber
 
 import rclpy
 from rclpy.node import Node
+from warehouse_msgs.msg import KPISummary
 
 # Default scenario loaded when no ROS2 parameter is provided.
 _DEFAULT_SCENARIO = os.path.join(
@@ -139,6 +141,11 @@ class WorldNode(Node):
             DebugVisNode(self._world, aid) for aid in spawned_ids
         ]
 
+        # ── External cmd_vel subscriber ───────────────────────────────────────
+        self._cmdSubscriber = CommandSubscriber()
+        for aid in spawned_ids:
+            self._cmdSubscriber.register_agent(str(aid))
+
         # ── Order generator ───────────────────────────────────────────────────
         self._orderGenerator = OrderGenerator(self._cfg, self._registry)
 
@@ -147,6 +154,10 @@ class WorldNode(Node):
 
         self._max_sim_time = self._cfg.scenario.duration
         self._finished = False
+        # ── KPI telemetry publisher (1 Hz) ───────────────────────────────────
+        self._kpi_pub = self.create_publisher(KPISummary, "/telemetry/kpis", 10)
+        self._kpi_timer = self.create_timer(1.0, self._publish_kpi_summary)
+
         # ── Start tick timer ──────────────────────────────────────────────────
         self._timer = self.create_timer(self._dt, self._onTick)
 
@@ -186,6 +197,11 @@ class WorldNode(Node):
         for aid in blocked:
             if aid in preferred:
                 preferred[aid] = (0.0, 0.0, preferred[aid][2])
+        # External cmd_vel overrides: replace preferred for any agent that has
+        # sent an external command (fresh → use it; timed-out → zero it).
+        ext = self._cmdSubscriber.get_all_commands()
+        for aid, (wx, wy, omega) in ext.items():
+            preferred[aid] = (wx, wy, omega)
         # Steps 5-7: asymmetry injection + ORCA/RVO/VO solve + hard overlap
         self._avoidance.step(self._world, preferred, current_t, self._dt)
         self._integrator.step(current_t)
@@ -217,6 +233,28 @@ class WorldNode(Node):
                     f"leg={leg} goal={goal}"
                 )
             print("\n".join(lines), flush=True)
+
+    def _publish_kpi_summary(self) -> None:
+        s = self._kpi.computeSummary()
+        op = s["operations"]
+        sa = s["safety"]
+        ut = s["utilization"]
+        qu = s["quality"]
+
+        msg = KPISummary()
+        msg.run_id                    = self._cfg.scenario.name
+        msg.throughput_orders_per_h   = float(op["throughput_per_hour"])
+        msg.cycle_time_p50            = float(op["cycle_time_p50"])
+        msg.cycle_time_p95            = float(op["cycle_time_p95"])
+        msg.ttc_p5                    = float(sa["ttc_p5"])
+        msg.min_dist_p5               = float(sa["min_distance_p5"])
+        msg.gridlock_count            = int(sa["gridlock_count"])
+        msg.station_queue_p95         = float(op["queue_time_p95"])
+        msg.utilization_pct           = float(ut["average_pct"])
+        msg.density_p95               = float(qu["density_p95"])
+        msg.gini_workload             = float(qu["gini"])
+        msg.schedule_adherence_mean_s = float(op["schedule_adherence_mean_s"])
+        self._kpi_pub.publish(msg)
 
     def _finish(self, t=None):
         if self._finished:

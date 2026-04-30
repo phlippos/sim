@@ -1,0 +1,43 @@
+orca_node:
+  ros__parameters:
+    # Which agent this node controls (must match spawned agent ID).
+    agent_id: "agent_0"
+
+    # Physical footprint radius (metres). Increase if agents clip each other.
+    radius: 0.3
+
+    # Time-horizon τ (seconds). ORCA treats two agents as "about to collide"
+    # if they will intersect within τ seconds at current velocities.
+    # Symptom of τ too small: agents resolve collisions late, hard braking.
+    # Symptom of τ too large: agents slow down for distant agents needlessly.
+    # Fix: increase τ for densely packed scenarios, decrease for sparse ones.
+    tau: 2.0
+
+    # Maximum number of neighbors to include in the LP.
+    # Symptom of k too small: closest neighbors ignored → collisions.
+    # Fix: increase to cover the typical cluster size in your maps.
+    k_neighbors: 8
+
+    # Max linear speed (m/s). Must match WorldServer agent max_speed.
+    max_speed: 1.5
+
+    # Radius within which other agents are considered neighbors (metres).
+    # Should be ≥ tau * max_speed to ensure timely ORCA activation.
+    neighbor_dist: 4.0
+
+    # Extra padding added to combined radius when building ORCA planes.
+    # Increase if agents end up physically touching despite ORCA.
+    safety_buffer: 0.05
+
+    # Blend weight λ ∈ [0, 1].
+    # v_safe = (1 − λ) * v_orca + λ * v_pref
+    # λ = 0 → pure ORCA (most cautious)
+    # λ = 1 → pure preferred velocity (ignores avoidance)
+    # Symptom of λ too high: ORCA ignored, collisions reappear.
+    # Symptom of λ too low: throughput drops, agents over-brake.
+    # Fix: tune λ until TTC p5 improves without throughput regression.
+    bias_lambda: 0.3
+
+    # Operating mode: "shadow" (debug only) or "active" (publishes cmd_vel).
+    # Start with shadow mode to validate TTC improvement before going active.
+    control_mode: "shadow"

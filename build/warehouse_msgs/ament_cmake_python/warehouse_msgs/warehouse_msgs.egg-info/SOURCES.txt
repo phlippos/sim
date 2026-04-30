@@ -4,6 +4,3 @@ warehouse_msgs.egg-info/PKG-INFO
 warehouse_msgs.egg-info/SOURCES.txt
 warehouse_msgs.egg-info/dependency_links.txt
 warehouse_msgs.egg-info/top_level.txt
-warehouse_msgs/msg/__init__.py
-warehouse_msgs/msg/_agent_state.py
-warehouse_msgs/msg/_agents_state_array.py

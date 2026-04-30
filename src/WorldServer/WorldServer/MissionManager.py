@@ -116,6 +116,7 @@ class MissionManager:
         # Counters
         self._next_order_id: int = 0
         self._dt: float = 0.1  # sim dt, updated from tick
+        self._current_t: float = 0.0  # sim time, updated each tick
 
         self._log = print
 
@@ -184,6 +185,8 @@ class MissionManager:
         # Remove from queue if it was there
         self._order_queue = [o for o in self._order_queue if o.order_id != order.order_id]
 
+        if self._kpi:
+            self._kpi.recordOrderAssigned(order.order_id, self._current_t)
         self._log(f"[Mission] Agent {agentId} assigned order {order.order_id}")
         return True
 
@@ -227,6 +230,7 @@ class MissionManager:
         Also auto-assigns queued orders to idle agents (simple FIFO).
         """
         self._dt = dt
+        self._current_t = t
 
         # ── Auto-assign queued orders to idle agents (FIFO) ──
         self._autoAssignOrders()
@@ -348,6 +352,11 @@ class MissionManager:
             })
             mission.completed += 1
             if self._kpi:
+                t_planned = self._kpi._order_assigned_at.get(
+                    mission.order.order_id,
+                    self._kpi._order_created_at.get(mission.order.order_id, t),
+                )
+                self._kpi.record_arrival(mission.order.order_id, t, t_planned)
                 self._kpi.recordOrderCompleted(
                     mission.order.order_id,
                     agentId,
@@ -385,6 +394,8 @@ class MissionManager:
             mission.leg = MissionLeg.PICKUP
             mission.timer = 0.0
             assigned.append(order.order_id)
+            if self._kpi:
+                self._kpi.recordOrderAssigned(order.order_id, self._current_t)
             self._log(f"[Mission] Auto-assigned order {order.order_id} "
                       f"→ agent {agentId}")
 

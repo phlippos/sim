@@ -74,6 +74,9 @@ class KPIAccumulator:
         self._order_assigned_at: Dict[int, float] = {}
         self._cycle_times = PercentileTracker()
 
+        # ── Schedule adherence ──
+        self._schedule_adherence = StreamingStat()  # |t_arrived - t_planned| per order
+
         # ── Throughput ──
         self._completed_count: int = 0
         self._completed_per_agent: Dict[int, int] = {}
@@ -254,6 +257,14 @@ class KPIAccumulator:
     def recordQueueWait(self, agent_id: int, wait_seconds: float) -> None:
         self._queue_wait_times.push(wait_seconds)
 
+    def record_arrival(self, order_id: int, t_arrived: float, t_planned: float) -> None:
+        """Record |t_arrived − t_planned| for schedule adherence tracking."""
+        self._schedule_adherence.push(abs(t_arrived - t_planned))
+
+    def schedule_adherence_mean(self) -> float:
+        """Mean |t_arrived − t_planned| across all completed orders (seconds)."""
+        return self._schedule_adherence.mean
+
     # ═════════════════════════════════════════════════════
     #  INTERNAL — TTC
     # ═════════════════════════════════════════════════════
@@ -430,12 +441,13 @@ class KPIAccumulator:
             },
 
             "operations": {
-                "throughput_per_hour": round(self._completed_count / duration_h, 2),
-                "orders_created":      len(self._order_created_at),
-                "orders_completed":    self._completed_count,
-                "cycle_time_p50":      round(self._cycle_times.p50, 2),
-                "cycle_time_p95":      round(self._cycle_times.p95, 2),
-                "queue_time_p95":      round(self._queue_wait_times.p95, 2),
+                "throughput_per_hour":        round(self._completed_count / duration_h, 2),
+                "orders_created":             len(self._order_created_at),
+                "orders_completed":           self._completed_count,
+                "cycle_time_p50":             round(self._cycle_times.p50, 2),
+                "cycle_time_p95":             round(self._cycle_times.p95, 2),
+                "queue_time_p95":             round(self._queue_wait_times.p95, 2),
+                "schedule_adherence_mean_s":  round(self._schedule_adherence.mean, 3),
             },
 
             "utilization": self._computeUtilization(),
@@ -561,6 +573,7 @@ class KPIAccumulator:
         print(f"    Completed:  {op['orders_completed']}")
         print(f"    Cycle time  p50={op['cycle_time_p50']:.1f}s  "
               f"p95={op['cycle_time_p95']:.1f}s")
+        print(f"    Schedule adherence mean: {op['schedule_adherence_mean_s']:.2f}s")
 
         ut = s["utilization"]
         print(f"\n  Utilization: {ut['average_pct']:.1f}% average")

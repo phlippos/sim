@@ -1,0 +1,7 @@
+warehouse_msgs/AgentState[] agents
+warehouse_msgs/Order[] orders
+---
+string[] agent_ids
+string[] order_ids
+bool success
+string message

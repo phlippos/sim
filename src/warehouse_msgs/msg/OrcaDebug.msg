@@ -1,0 +1,9 @@
+string agent_id
+float32 v_pref_x
+float32 v_pref_y
+float32 v_orca_x
+float32 v_orca_y
+float32 v_safe_x
+float32 v_safe_y
+float32 min_ttc
+warehouse_msgs/OrcaNeighbor[] active_neighbors

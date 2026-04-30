@@ -16,8 +16,14 @@ find_package(std_msgs REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
-  "msg/AgentsStateArray.msg"
   "msg/AgentState.msg"
+  "msg/AgentsStateArray.msg"
+  "msg/Order.msg"
+  "msg/StartGoal.msg"
+  "msg/PlannedPath.msg"
+  "msg/OrcaNeighbor.msg"
+  "msg/OrcaDebug.msg"
+  "msg/KPISummary.msg"
   DEPENDENCIES builtin_interfaces geometry_msgs std_msgs
 )
 

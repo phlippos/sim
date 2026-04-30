@@ -66,8 +66,14 @@ include CMakeFiles/warehouse_msgs.dir/compiler_depend.make
 # Include the progress variables for this target.
 include CMakeFiles/warehouse_msgs.dir/progress.make
 
-CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/AgentsStateArray.msg
 CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/AgentState.msg
+CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/AgentsStateArray.msg
+CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/Order.msg
+CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/StartGoal.msg
+CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/PlannedPath.msg
+CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/OrcaNeighbor.msg
+CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/OrcaDebug.msg
+CMakeFiles/warehouse_msgs: /home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs/msg/KPISummary.msg
 CMakeFiles/warehouse_msgs: /opt/ros/humble/share/builtin_interfaces/msg/Duration.idl
 CMakeFiles/warehouse_msgs: /opt/ros/humble/share/builtin_interfaces/msg/Time.idl
 CMakeFiles/warehouse_msgs: /opt/ros/humble/share/geometry_msgs/msg/Accel.idl

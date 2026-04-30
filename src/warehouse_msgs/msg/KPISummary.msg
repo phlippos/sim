@@ -1,0 +1,12 @@
+string run_id
+float32 throughput_orders_per_h
+float32 cycle_time_p50
+float32 cycle_time_p95
+float32 ttc_p5
+float32 min_dist_p5
+uint32 gridlock_count
+float32 station_queue_p95
+float32 utilization_pct
+float32 density_p95
+float32 gini_workload
+float32 schedule_adherence_mean_s

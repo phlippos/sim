@@ -1,0 +1,6 @@
+WorldNode:
+  ros__parameters:
+    # Path to the scenario YAML to run.
+    # Can be overridden at launch time:
+    #   ros2 launch warehouse_bringup bringup.launch.py scenario_file:=/path/to/scenario.yaml
+    scenario_file: ""  # empty → WorldNode falls back to its built-in default
