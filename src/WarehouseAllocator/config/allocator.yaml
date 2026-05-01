@@ -1,0 +1,8 @@
+allocator_node:
+  ros__parameters:
+    strategy: "greedy"
+    repair_interval_s: 5.0
+    w_distance: 1.0
+    w_queue_delay: 0.5
+    w_lateness: 0.8
+    w_battery: 0.3

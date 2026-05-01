@@ -1,0 +1,6 @@
+string agent_id
+warehouse_msgs/CellSequence cells
+uint16 t_start
+---
+bool can_reserve
+warehouse_msgs/ReservationConflict[] conflicts

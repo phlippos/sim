@@ -18,6 +18,8 @@ setup(
             glob('config/*.yaml')),
         (os.path.join('share', package_name, 'rviz'),
             glob('rviz/*.rviz')),
+        (os.path.join('share', package_name, 'scripts'),
+            glob('scripts/*.sh')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -29,6 +31,10 @@ setup(
         'test': ['pytest'],
     },
     entry_points={
-        'console_scripts': [],
+        'console_scripts': [
+            'scenario_runner = warehouse_bringup.scenario_runner:main',
+            'kpi_accumulator = warehouse_bringup.kpi_accumulator_node:main',
+            'deadlock_detector = warehouse_bringup.deadlock_detector:main',
+        ],
     },
 )

@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-package_name = 'ReservationServer'
+package_name = 'reservation_server'
 
 setup(
     name=package_name,
@@ -15,15 +15,14 @@ setup(
     zip_safe=True,
     maintainer='cihangir',
     maintainer_email='cihangir@todo.todo',
-    description='TODO: Package description',
+    description='Reservation server for multi-agent warehouse simulation',
     license='Apache-2.0',
     extras_require={
-        'test': [
-            'pytest',
-        ],
+        'test': ['pytest'],
     },
     entry_points={
         'console_scripts': [
+            'reservation_node = reservation_server.reservation_node:main',
         ],
     },
 )

@@ -1,0 +1,6 @@
+router_node:
+  ros__parameters:
+    horizon_k: 30
+    dt: 0.5
+    max_retries: 3
+    planner_strategy: whca

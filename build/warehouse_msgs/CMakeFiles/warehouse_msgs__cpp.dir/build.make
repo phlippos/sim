@@ -106,6 +106,46 @@ CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/k
 CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__struct.hpp
 CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__traits.hpp
 CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__type_support.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/grid_cell.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__builder.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__struct.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__traits.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__type_support.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/cell_sequence.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__builder.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__struct.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__traits.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__type_support.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/reservation_conflict.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__builder.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__struct.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__traits.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__type_support.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/reservation_debug.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__builder.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__struct.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__traits.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__type_support.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/router_diagnostic.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__builder.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__struct.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__traits.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__type_support.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/map_change.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__builder.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__struct.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__traits.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__type_support.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/scenario_event.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__builder.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__struct.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__traits.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__type_support.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/run_metadata.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__builder.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__struct.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__traits.hpp
+CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__type_support.hpp
 CMakeFiles/warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/rosidl_generator_cpp__visibility_control.hpp
 
 rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: /opt/ros/humble/lib/rosidl_generator_cpp/rosidl_generator_cpp
@@ -131,6 +171,14 @@ rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehous
 rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/OrcaNeighbor.idl
 rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/OrcaDebug.idl
 rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/KPISummary.idl
+rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/GridCell.idl
+rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/CellSequence.idl
+rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/ReservationConflict.idl
+rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/ReservationDebug.idl
+rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/RouterDiagnostic.idl
+rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/MapChange.idl
+rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/ScenarioEvent.idl
+rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: rosidl_adapter/warehouse_msgs/msg/RunMetadata.idl
 rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: /opt/ros/humble/share/builtin_interfaces/msg/Duration.idl
 rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: /opt/ros/humble/share/builtin_interfaces/msg/Time.idl
 rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp: /opt/ros/humble/share/geometry_msgs/msg/Accel.idl
@@ -315,9 +363,130 @@ rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__traits.hpp: rosidl_g
 rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__type_support.hpp
 
+rosidl_generator_cpp/warehouse_msgs/msg/grid_cell.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/grid_cell.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__builder.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__builder.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__struct.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__struct.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__traits.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__traits.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__type_support.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/cell_sequence.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/cell_sequence.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__builder.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__builder.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__struct.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__struct.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__traits.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__traits.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__type_support.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/reservation_conflict.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/reservation_conflict.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__builder.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__builder.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__struct.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__struct.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__traits.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__traits.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__type_support.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/reservation_debug.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/reservation_debug.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__builder.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__builder.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__struct.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__struct.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__traits.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__traits.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__type_support.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/router_diagnostic.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/router_diagnostic.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__builder.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__builder.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__struct.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__struct.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__traits.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__traits.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__type_support.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/map_change.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/map_change.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__builder.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__builder.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__struct.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__struct.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__traits.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__traits.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__type_support.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/scenario_event.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/scenario_event.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__builder.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__builder.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__struct.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__struct.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__traits.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__traits.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__type_support.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/run_metadata.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/run_metadata.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__builder.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__builder.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__struct.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__struct.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__traits.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__traits.hpp
+
+rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__type_support.hpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__type_support.hpp
+
 warehouse_msgs__cpp: CMakeFiles/warehouse_msgs__cpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/agent_state.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/agents_state_array.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/cell_sequence.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/agent_state__builder.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/agent_state__struct.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/agent_state__traits.hpp
@@ -326,10 +495,22 @@ warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/agents_state
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/agents_state_array__struct.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/agents_state_array__traits.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/agents_state_array__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__builder.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__struct.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__traits.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/cell_sequence__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__builder.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__struct.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__traits.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/grid_cell__type_support.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__builder.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__struct.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__traits.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/kpi_summary__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__builder.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__struct.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__traits.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/map_change__type_support.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/orca_debug__builder.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/orca_debug__struct.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/orca_debug__traits.hpp
@@ -346,15 +527,42 @@ warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/planned_path
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/planned_path__struct.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/planned_path__traits.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/planned_path__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__builder.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__struct.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__traits.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_conflict__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__builder.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__struct.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__traits.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/reservation_debug__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__builder.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__struct.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__traits.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/router_diagnostic__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__builder.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__struct.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__traits.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/run_metadata__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__builder.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__struct.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__traits.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/scenario_event__type_support.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/start_goal__builder.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/start_goal__struct.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/start_goal__traits.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/detail/start_goal__type_support.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/grid_cell.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/kpi_summary.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/map_change.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/orca_debug.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/orca_neighbor.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/order.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/planned_path.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/reservation_conflict.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/reservation_debug.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/router_diagnostic.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/run_metadata.hpp
+warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/scenario_event.hpp
 warehouse_msgs__cpp: rosidl_generator_cpp/warehouse_msgs/msg/start_goal.hpp
 warehouse_msgs__cpp: CMakeFiles/warehouse_msgs__cpp.dir/build.make
 .PHONY : warehouse_msgs__cpp

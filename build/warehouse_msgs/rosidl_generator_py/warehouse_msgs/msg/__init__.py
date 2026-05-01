@@ -1,8 +1,16 @@
 from warehouse_msgs.msg._agent_state import AgentState  # noqa: F401
 from warehouse_msgs.msg._agents_state_array import AgentsStateArray  # noqa: F401
+from warehouse_msgs.msg._cell_sequence import CellSequence  # noqa: F401
+from warehouse_msgs.msg._grid_cell import GridCell  # noqa: F401
 from warehouse_msgs.msg._kpi_summary import KPISummary  # noqa: F401
+from warehouse_msgs.msg._map_change import MapChange  # noqa: F401
 from warehouse_msgs.msg._orca_debug import OrcaDebug  # noqa: F401
 from warehouse_msgs.msg._orca_neighbor import OrcaNeighbor  # noqa: F401
 from warehouse_msgs.msg._order import Order  # noqa: F401
 from warehouse_msgs.msg._planned_path import PlannedPath  # noqa: F401
+from warehouse_msgs.msg._reservation_conflict import ReservationConflict  # noqa: F401
+from warehouse_msgs.msg._reservation_debug import ReservationDebug  # noqa: F401
+from warehouse_msgs.msg._router_diagnostic import RouterDiagnostic  # noqa: F401
+from warehouse_msgs.msg._run_metadata import RunMetadata  # noqa: F401
+from warehouse_msgs.msg._scenario_event import ScenarioEvent  # noqa: F401
 from warehouse_msgs.msg._start_goal import StartGoal  # noqa: F401

@@ -12,6 +12,10 @@ find_package(warehouse_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/AllocateTasks.srv"
   "srv/PlanPaths.srv"
+  "srv/ReservationCanReserve.srv"
+  "srv/ReservationCommit.srv"
+  "srv/ReservationRelease.srv"
+  "srv/QueryReservationSlot.srv"
   DEPENDENCIES warehouse_msgs
 )
 

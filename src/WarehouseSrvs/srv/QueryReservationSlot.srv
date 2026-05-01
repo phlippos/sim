@@ -1,0 +1,5 @@
+warehouse_msgs/GridCell cell
+uint16 time_slot
+---
+bool occupied
+string owner_agent_id

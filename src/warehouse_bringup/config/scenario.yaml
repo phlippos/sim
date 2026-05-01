@@ -1,0 +1,19 @@
+scenario_runner:
+  ros__parameters:
+    seed: 42
+    num_agents: 5
+    num_orders: 20
+    order_spawn_interval_s: 3.0
+    load_factor: 1.0
+    map_name: warehouse_a
+    policy_tag: full
+    dynamic_blocks: true
+    block_interval_s: 15.0
+    block_duration_s: 8.0
+    run_duration_s: 120.0
+    output_dir: /tmp/warehouse_runs
+
+kpi_accumulator:
+  ros__parameters:
+    num_agents: 5
+    output_dir: /tmp/warehouse_runs

@@ -6,3 +6,11 @@
 /home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/OrcaNeighbor.idl
 /home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/OrcaDebug.idl
 /home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/KPISummary.idl
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/GridCell.idl
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/CellSequence.idl
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/ReservationConflict.idl
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/ReservationDebug.idl
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/RouterDiagnostic.idl
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/MapChange.idl
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/ScenarioEvent.idl
+/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs:msg/RunMetadata.idl

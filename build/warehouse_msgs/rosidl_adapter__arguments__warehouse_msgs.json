@@ -8,6 +8,14 @@
     "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/PlannedPath.msg",
     "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/OrcaNeighbor.msg",
     "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/OrcaDebug.msg",
-    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/KPISummary.msg"
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/KPISummary.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/GridCell.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/CellSequence.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/ReservationConflict.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/ReservationDebug.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/RouterDiagnostic.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/MapChange.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/ScenarioEvent.msg",
+    "/home/cihangir/WareHouseSim/ros2_ws/src/warehouse_msgs:msg/RunMetadata.msg"
   ]
 }

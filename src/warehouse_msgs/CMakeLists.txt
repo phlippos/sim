@@ -24,6 +24,14 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/OrcaNeighbor.msg"
   "msg/OrcaDebug.msg"
   "msg/KPISummary.msg"
+  "msg/GridCell.msg"
+  "msg/CellSequence.msg"
+  "msg/ReservationConflict.msg"
+  "msg/ReservationDebug.msg"
+  "msg/RouterDiagnostic.msg"
+  "msg/MapChange.msg"
+  "msg/ScenarioEvent.msg"
+  "msg/RunMetadata.msg"
   DEPENDENCIES builtin_interfaces geometry_msgs std_msgs
 )
 

@@ -1,7 +1,7 @@
 Metadata-Version: 2.1
 Name: WarehouseRouter
 Version: 0.0.0
-Summary: TODO: Package description
+Summary: Windowed cooperative A* path planner for the warehouse simulation.
 Home-page: UNKNOWN
 Maintainer: cihangir
 Maintainer-email: cihangir@todo.todo

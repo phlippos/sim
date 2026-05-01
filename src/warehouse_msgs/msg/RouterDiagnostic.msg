@@ -1,0 +1,4 @@
+float32 p50_latency_ms
+float32 p95_latency_ms
+uint32 call_count
+uint32 failed_agents_last_call

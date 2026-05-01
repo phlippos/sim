@@ -1,3 +1,5 @@
+import os
+
 from setuptools import find_packages, setup
 
 package_name = 'WarehouseRouter'
@@ -10,20 +12,20 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        (os.path.join('share', package_name, 'config'), ['config/router.yaml']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='cihangir',
     maintainer_email='cihangir@todo.todo',
-    description='TODO: Package description',
+    description='Windowed cooperative A* path planner for the warehouse simulation.',
     license='Apache-2.0',
     extras_require={
-        'test': [
-            'pytest',
-        ],
+        'test': ['pytest'],
     },
     entry_points={
         'console_scripts': [
+            'router_node = WarehouseRouter.router_node:main',
         ],
     },
 )

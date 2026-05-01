@@ -10,7 +10,14 @@ setup.py
 ../../build/WarehouseRouter/WarehouseRouter.egg-info/top_level.txt
 ../../build/WarehouseRouter/WarehouseRouter.egg-info/zip-safe
 WarehouseRouter/__init__.py
+WarehouseRouter/conflict_detector.py
+WarehouseRouter/heuristic.py
+WarehouseRouter/path_time_stamper.py
+WarehouseRouter/router_node.py
+WarehouseRouter/whca_star_planner.py
+config/router.yaml
 resource/WarehouseRouter
 test/test_copyright.py
 test/test_flake8.py
 test/test_pep257.py
+test/test_planner.py

@@ -3,9 +3,15 @@
 <package format="3">
   <name>WarehouseRouter</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Windowed cooperative A* path planner for the warehouse simulation.</description>
   <maintainer email="cihangir@todo.todo">cihangir</maintainer>
   <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>warehouse_msgs</exec_depend>
+  <exec_depend>warehouse_srvs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
