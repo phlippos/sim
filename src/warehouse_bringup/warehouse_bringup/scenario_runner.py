@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import signal
 import threading
 import time
 from collections import deque
@@ -17,12 +18,13 @@ import numpy as np
 
 import rclpy
 from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.duration import Duration
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 
 from geometry_msgs.msg import PoseStamped
-from nav_msgs.msg import OccupancyGrid
+from nav_msgs.msg import OccupancyGrid, Path
 from std_msgs.msg import String
 
 from warehouse_msgs.msg import (
@@ -63,6 +65,8 @@ class ScenarioRunner(Node):
         self.declare_parameter('block_duration_s', 8.0)
         self.declare_parameter('run_duration_s', 120.0)
         self.declare_parameter('output_dir', '/tmp/warehouse_runs')
+        self.declare_parameter('use_router', True)
+        self.declare_parameter('use_orca', True)
 
         self._seed = self.get_parameter('seed').value
         self._num_agents = self.get_parameter('num_agents').value
@@ -76,6 +80,8 @@ class ScenarioRunner(Node):
         self._block_duration = self.get_parameter('block_duration_s').value
         self._run_duration = self.get_parameter('run_duration_s').value
         self._output_dir = self.get_parameter('output_dir').value
+        self._use_router = self.get_parameter('use_router').value
+        self._use_orca   = self.get_parameter('use_orca').value
 
         self._run_id = (
             f'{self._policy_tag}_{self._map_name}_s{self._seed}'
@@ -114,6 +120,10 @@ class ScenarioRunner(Node):
 
         self._spawning_active = True
         self._run_finished = False
+        self._t_start: float = 0.0  # set when run actually starts
+
+        # Publishers cache for per-agent path topics (baseline mode)
+        self._path_pubs: dict = {}
 
         # ── Callback group (allows blocking service calls from timers) ─────────
         self._cbg = ReentrantCallbackGroup()
@@ -152,7 +162,8 @@ class ScenarioRunner(Node):
             0.5, self._init_check, callback_group=self._cbg)
 
         self.get_logger().info(
-            f'[runner] run={self._run_id} waiting for /map …')
+            f'[runner] run={self._run_id} waiting for /map … '
+            f'(use_router={self._use_router} use_orca={self._use_orca})')
 
     # ══════════════════════════════════════════════════════════════════════════
     #  Initialisation
@@ -183,9 +194,12 @@ class ScenarioRunner(Node):
         self._end_timer = self.create_timer(
             self._run_duration, self._end_run, callback_group=self._cbg)
 
+        self._t_start = self.get_clock().now().nanoseconds * 1e-9
         self.get_logger().info(f'[runner] run={self._run_id} started')
 
     def _wait_for_services(self):
+        if not self._use_router:
+            return
         for cli, name in [
             (self._alloc_cli, '/allocate_tasks'),
             (self._plan_cli, '/plan_paths'),
@@ -312,7 +326,6 @@ class ScenarioRunner(Node):
 
         with self._lock:
             map_obj = self._map
-            agents = self._snapshot_agents()
 
         if map_obj is None:
             self._requeue(order)
@@ -323,79 +336,99 @@ class ScenarioRunner(Node):
         ox = info.origin.position.x
         oy = info.origin.position.y
 
-        # Build Order message
-        o = Order()
-        o.order_id = num_id
-        o.priority = 1
-        for attr, (cx, cy) in [('pick', order['pick']), ('drop', order['drop'])]:
-            ps = PoseStamped()
-            ps.header.frame_id = 'map'
-            ps.pose.position.x = ox + (cx + 0.5) * res
-            ps.pose.position.y = oy + (cy + 0.5) * res
-            setattr(o, attr, ps)
+        if self._use_router:
+            with self._lock:
+                agents = self._snapshot_agents()
 
-        # /allocate_tasks
-        alloc_req = AllocateTasks.Request()
-        alloc_req.agents = agents
-        alloc_req.orders = [o]
-        alloc_resp = self._call_svc(self._alloc_cli, alloc_req)
+            # Build Order message
+            o = Order()
+            o.order_id = num_id
+            o.priority = 1
+            for attr, (cx, cy) in [('pick', order['pick']), ('drop', order['drop'])]:
+                ps = PoseStamped()
+                ps.header.frame_id = 'map'
+                ps.pose.position.x = ox + (cx + 0.5) * res
+                ps.pose.position.y = oy + (cy + 0.5) * res
+                setattr(o, attr, ps)
 
-        if alloc_resp is None or not alloc_resp.success:
-            reason = alloc_resp.message if alloc_resp else 'timeout'
-            self.get_logger().warn(
-                f'[runner] allocate failed order={str_id}: {reason}')
-            self._requeue(order)
-            return
+            # /allocate_tasks
+            alloc_req = AllocateTasks.Request()
+            alloc_req.agents = agents
+            alloc_req.orders = [o]
+            alloc_resp = self._call_svc(self._alloc_cli, alloc_req)
 
-        # Match response back to our order
-        agent_id: Optional[str] = None
-        for i, oid_str in enumerate(alloc_resp.order_ids):
-            if oid_str == str(num_id):
-                agent_id = alloc_resp.agent_ids[i]
-                break
-        if agent_id is None and alloc_resp.agent_ids:
-            agent_id = alloc_resp.agent_ids[0]
+            if alloc_resp is None or not alloc_resp.success:
+                reason = alloc_resp.message if alloc_resp else 'timeout'
+                self.get_logger().warn(
+                    f'[runner] allocate failed order={str_id}: {reason}')
+                self._requeue(order)
+                return
 
-        if agent_id is None:
-            self.get_logger().warn(
-                f'[runner] no agent for order={str_id}')
-            self._requeue(order)
-            return
+            agent_id: Optional[str] = None
+            for i, oid_str in enumerate(alloc_resp.order_ids):
+                if oid_str == str(num_id):
+                    agent_id = alloc_resp.agent_ids[i]
+                    break
+            if agent_id is None and alloc_resp.agent_ids:
+                agent_id = alloc_resp.agent_ids[0]
 
-        if not agent_id.startswith('agent_'):
-            agent_id = f'agent_{agent_id}'
+            if agent_id is None:
+                self.get_logger().warn(
+                    f'[runner] no agent for order={str_id}')
+                self._requeue(order)
+                return
 
-        # Compute start cell from pose
-        with self._lock:
-            pose = self._agent_poses.get(agent_id)
-        if pose:
-            start = (
-                max(0, int((pose[0] - ox) / res)),
-                max(0, int((pose[1] - oy) / res)),
-            )
+            if not agent_id.startswith('agent_'):
+                agent_id = f'agent_{agent_id}'
+
+            with self._lock:
+                already_busy = agent_id in self._agent_order
+            if already_busy:
+                self.get_logger().debug(
+                    f'[runner] order={str_id} agent={agent_id} busy, requeueing')
+                self._requeue(order)
+                return
+
+            with self._lock:
+                pose = self._agent_poses.get(agent_id)
+            if pose:
+                start = (
+                    max(0, int((pose[0] - ox) / res)),
+                    max(0, int((pose[1] - oy) / res)),
+                )
+            else:
+                start = order['pick']
+
+            # /plan_paths
+            sg = StartGoal()
+            sg.agent_id = agent_id
+            sg.start_cx, sg.start_cy = start
+            sg.goal_cx, sg.goal_cy = order['drop']
+            plan_req = PlanPaths.Request()
+            plan_req.start_goals = [sg]
+            plan_req.horizon_k = 30
+            plan_resp = self._call_svc(self._plan_cli, plan_req)
+
+            if plan_resp is None or not plan_resp.success:
+                reason = plan_resp.message if plan_resp else 'timeout'
+                self.get_logger().warn(
+                    f'[runner] plan failed order={str_id}: {reason}, requeueing')
+                self._requeue(order)
+                return
+
+            path_len = len(plan_resp.paths[0].cell_x) if plan_resp.paths else 0
+
         else:
-            start = order['pick']
+            # Baseline: publish a straight-line path directly so ORCA node
+            # (if active) and world_server have a path to follow.
+            agent_id = self._allocate_greedy(order)
+            if agent_id is None:
+                self._requeue(order)
+                return
+            self._publish_straight_path(agent_id, order)
+            path_len = 2
 
-        # /plan_paths
-        sg = StartGoal()
-        sg.agent_id = agent_id
-        sg.start_cx, sg.start_cy = start
-        sg.goal_cx, sg.goal_cy = order['drop']
-        plan_req = PlanPaths.Request()
-        plan_req.start_goals = [sg]
-        plan_req.horizon_k = 30
-        plan_resp = self._call_svc(self._plan_cli, plan_req)
-
-        if plan_resp is None or not plan_resp.success:
-            reason = plan_resp.message if plan_resp else 'timeout'
-            self.get_logger().warn(
-                f'[runner] plan failed order={str_id}: {reason}, requeueing')
-            self._requeue(order)
-            return
-
-        path_len = len(plan_resp.paths[0].cell_x) if plan_resp.paths else 0
         t_planned = self.get_clock().now().nanoseconds * 1e-9
-        # Compute goal world position for proximity-based completion detection
         goal_cx, goal_cy = order['drop']
         goal_wp = (ox + (goal_cx + 0.5) * res, oy + (goal_cy + 0.5) * res)
 
@@ -413,6 +446,89 @@ class ScenarioRunner(Node):
             f'path_len={path_len} planned')
         self._emit_event('planned', str_id, agent_id, t_planned)
 
+    def _allocate_greedy(self, order: dict) -> Optional[str]:
+        """Pick the idle agent closest to order.pickup. Returns None if all busy."""
+        pick_cx, pick_cy = order['pick']
+        with self._lock:
+            map_obj = self._map
+            if map_obj is None:
+                return None
+            info = map_obj.info
+            res = info.resolution
+            ox = info.origin.position.x
+            oy = info.origin.position.y
+            candidates: Dict[str, Tuple[float, float]] = {}
+            for i in range(self._num_agents):
+                aid = f'agent_{i}'
+                if aid in self._agent_order:
+                    continue
+                if self._agent_last_state.get(aid, 0) == 1:  # EXECUTING
+                    continue
+                candidates[aid] = self._agent_poses.get(aid, (0.0, 0.0))
+
+        if not candidates:
+            return None
+
+        pick_wx = ox + (pick_cx + 0.5) * res
+        pick_wy = oy + (pick_cy + 0.5) * res
+
+        best_agent, best_dist = None, float('inf')
+        for aid, (px, py) in candidates.items():
+            d = ((px - pick_wx) ** 2 + (py - pick_wy) ** 2) ** 0.5
+            if d < best_dist:
+                best_dist, best_agent = d, aid
+        return best_agent
+
+    def _publish_straight_path(self, agent_id: str, order: dict):
+        """Publish a two-pose nav_msgs/Path directly to the agent's path topic."""
+        with self._lock:
+            map_obj = self._map
+            ax, ay = self._agent_poses.get(agent_id, (0.0, 0.0))
+        if map_obj is None:
+            return
+        info = map_obj.info
+        res = info.resolution
+        ox = info.origin.position.x
+        oy = info.origin.position.y
+        drop_cx, drop_cy = order['drop']
+        drop_wx = ox + (drop_cx + 0.5) * res
+        drop_wy = oy + (drop_cy + 0.5) * res
+        dx, dy = drop_wx - ax, drop_wy - ay
+        dist = (dx * dx + dy * dy) ** 0.5
+        travel_time = dist / 1.0  # max_speed = 1.0 m/s
+
+        now_time = self.get_clock().now()
+        now_stamp = now_time.to_msg()
+        arrival_stamp = (
+            now_time + Duration(nanoseconds=int(travel_time * 1e9))
+        ).to_msg()
+
+        p0 = PoseStamped()
+        p0.header.frame_id = 'map'
+        p0.header.stamp = now_stamp
+        p0.pose.position.x = ax
+        p0.pose.position.y = ay
+        p0.pose.orientation.w = 1.0
+
+        p1 = PoseStamped()
+        p1.header.frame_id = 'map'
+        p1.header.stamp = arrival_stamp
+        p1.pose.position.x = drop_wx
+        p1.pose.position.y = drop_wy
+        p1.pose.orientation.w = 1.0
+
+        path_msg = Path()
+        path_msg.header.frame_id = 'map'
+        path_msg.header.stamp = now_stamp
+        path_msg.poses = [p0, p1]
+
+        topic = f'/agents/{agent_id}/path'
+        if topic not in self._path_pubs:
+            self._path_pubs[topic] = self.create_publisher(Path, topic, 10)
+        self._path_pubs[topic].publish(path_msg)
+        self.get_logger().info(
+            f'[runner] baseline path agent={agent_id} direct dist={dist:.1f}m')
+
     def _snapshot_agents(self) -> list:
         """Return current AgentState list. Caller must hold self._lock."""
         agents = []
@@ -420,7 +536,13 @@ class ScenarioRunner(Node):
             aid = f'agent_{i}'
             a = AgentStateMsg()
             a.agent_id = i
-            a.state = self._agent_last_state.get(aid, 0)
+            # Report EXECUTING if runner already assigned an active order to
+            # this agent, regardless of what WorldServer's state field says.
+            # This prevents the allocator from double-assigning an agent.
+            if aid in self._agent_order:
+                a.state = 1  # EXECUTING
+            else:
+                a.state = self._agent_last_state.get(aid, 0)
             px, py = self._agent_poses.get(aid, (0.0, 0.0))
             a.pose.x = px
             a.pose.y = py
@@ -495,7 +617,7 @@ class ScenarioRunner(Node):
             devs = list(self._schedule_deviations)
 
         t_now = self.get_clock().now().nanoseconds * 1e-9
-        elapsed_h = max(t_now / 3600.0, 1e-9)
+        elapsed_h = max((t_now - self._t_start) / 3600.0, 1e-9)
 
         msg = KPISummary()
         msg.run_id = self._run_id
@@ -528,41 +650,47 @@ class ScenarioRunner(Node):
     def _end_run(self):
         if self._run_finished:
             return
-        self._end_timer.cancel()
+        self._run_finished = True
         self._spawning_active = False
-        if hasattr(self, '_spawn_timer') and self._spawn_timer:
-            self._spawn_timer.cancel()
+        self._end_timer.cancel()
         if self._block_timer:
             self._block_timer.cancel()
+        self.get_logger().info(f'[runner] run={self._run_id} ending...')
 
-        self.get_logger().info(
-            f'[runner] run={self._run_id} '
-            f'waiting up to 30 s for in-flight orders …')
+        # Stop spawning
+        if hasattr(self, '_spawn_timer') and self._spawn_timer:
+            self._spawn_timer.cancel()
 
-        deadline = time.monotonic() + 30.0
-        while time.monotonic() < deadline:
-            with self._lock:
-                n = len(self._in_flight)
-            if n == 0:
-                break
-            time.sleep(0.5)
+        # Drain in-flight orders — but hard cap at 20s regardless
+        drain_deadline = time.monotonic() + 20.0
+        while self._in_flight and time.monotonic() < drain_deadline:
+            time.sleep(1.0)
 
-        self._flush_kpis()
-        self._run_finished = True
+        if self._in_flight:
+            self.get_logger().warn(
+                f'[runner] drain timeout — {len(self._in_flight)} orders incomplete')
 
+        # Flush CSV regardless
+        self._flush_csv()
+
+        # Publish run_end
         msg = String()
         msg.data = self._run_id
         self._run_end_pub.publish(msg)
         self.get_logger().info(f'[runner] run={self._run_id} complete')
 
-    def _flush_kpis(self):
+        time.sleep(2.0)
+        rclpy.shutdown()
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    def _flush_csv(self):
         with self._lock:
             completed = self._completed
             cycles = list(self._cycle_times)
             devs = list(self._schedule_deviations)
 
         t_now = self.get_clock().now().nanoseconds * 1e-9
-        elapsed_h = max(t_now / 3600.0, 1e-9)
+        elapsed_h = max((t_now - self._t_start) / 3600.0, 1e-9)
 
         row = {
             'run_id': self._run_id,

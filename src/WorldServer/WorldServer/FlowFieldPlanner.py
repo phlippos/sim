@@ -102,6 +102,8 @@ class FlowFieldPlanner:
         self._max_path_steps:        int   = cfg.get("max_path_steps", 5000)
         self._stationary_threshold:  int   = cfg.get("stationary_threshold", 45)
         self._corridor_arbitration:  bool  = cfg.get("corridor_arbitration", True)
+        # Reservation: proactively block wrong-direction agents in approach zone
+        self._reservation_enabled:   bool  = cfg.get("reservation", False)
         # FIX 3: periodic replan parameters
         self._field_recompute_interval: int = cfg.get("field_recompute_interval", 10)
         self._replan_cooldown_frames:   int = cfg.get("replan_cooldown_frames", 10)
@@ -152,6 +154,8 @@ class FlowFieldPlanner:
         self._waiting_agents: Set[int] = set()
         # FIX 2: starvation detection – frames each agent has been at entrance
         self._entrance_wait_frames: Dict[int, int] = {}
+        # Reservation: (cx,cy) → seg_id for cells in the approach zone (1 hop outside door)
+        self._approach_cells_seg: Dict[Tuple[int, int], int] = {}
 
         # ── Logging ──
         self._log = print
@@ -876,6 +880,26 @@ class FlowFieldPlanner:
         self._corridor_segment_id = seg_id_map
         self._num_corridor_segments = seg_id
 
+        # Precompute approach-zone cells for reservation mode:
+        # cells that are adjacent to a door cell but are not corridor/door themselves.
+        self._approach_cells_seg.clear()
+        if self._reservation_enabled:
+            for acy in range(h):
+                for acx in range(w):
+                    if not self._grid.isDoor[acy][acx]:
+                        continue
+                    seg = self._getAdjacentSegment(acx, acy)
+                    if seg < 0:
+                        continue
+                    door_cell = self._grid.data[acy][acx]
+                    fn = self._grid.freeNeighbors.get(door_cell, {})
+                    for neighbor in fn.get("neighbors", []):
+                        ncx, ncy = neighbor.cx, neighbor.cy
+                        if (not self._grid.isCorridor[ncy][ncx]
+                                and not self._grid.isDoor[ncy][ncx]
+                                and (ncx, ncy) not in self._approach_cells_seg):
+                            self._approach_cells_seg[(ncx, ncy)] = seg
+
     def _getSegmentForCell(self, cx: int, cy: int) -> int:
         if self._corridor_segment_id is None:
             return -1
@@ -939,8 +963,11 @@ class FlowFieldPlanner:
             curr = new_occupants[seg_id]
             self._segment_occupants[seg_id] = curr
 
-            # Segment just became empty → release direction claim
-            if prev and not curr:
+            # Segment now empty → release direction claim
+            # Use `not curr` (not `prev and not curr`) so a stale direction
+            # from a granted-but-replanned robot is always cleared when the
+            # corridor is empty, preventing permanent deadlock.
+            if not curr:
                 self._segment_direction[seg_id] = None
 
     # ═════════════════════════════════════════════════════
@@ -972,6 +999,33 @@ class FlowFieldPlanner:
 
         if self._corridor_segment_id is None:
             return
+
+        # ── Pass 1.5 (reservation): proactively block wrong-direction agents ──
+        # Agents in the approach zone (1 hop outside the door) get zeroed early
+        # when the corridor is occupied in the opposite direction.
+        # This prevents wasted travel to the doorstep before being turned away.
+        if self._reservation_enabled and self._approach_cells_seg:
+            def _check_approach(agent):
+                aid = agent.getAgentId()
+                pose = agent.getPose()
+                cell = self._grid.worldToCell(pose.x, pose.y)
+                if cell is None:
+                    return
+                seg = self._approach_cells_seg.get((cell.cx, cell.cy), -1)
+                if seg < 0:
+                    return
+                current_dir = self._segment_direction.get(seg)
+                if current_dir is None:
+                    return  # corridor direction not established, no early block needed
+                if not self._segment_occupants.get(seg, set()):
+                    return  # corridor is empty, let the gate decide
+                rec = self._agent_state.get(aid)
+                if rec is None or rec.goal_id < 0:
+                    return
+                dir_sign = self._intendedDirection(cell.cx, cell.cy, seg, rec)
+                if dir_sign != current_dir:
+                    self._waiting_agents.add(aid)
+            world.forEachAgent(_check_approach)
 
         # ── Pass 2: Find robots at door cells ──
         door_agents: List[Tuple[int, int, int, float]] = []

@@ -1,0 +1,47 @@
+experiment_matrix:
+  policies:
+    - tag: "baseline"
+      control_mode: "path_only"
+      use_router: false
+      use_tokens: false
+      use_orca: false
+
+    - tag: "whca_only"
+      control_mode: "path_only"
+      use_router: true
+      use_tokens: false
+      use_orca: false
+
+    - tag: "whca_tokens"
+      control_mode: "path_only"
+      use_router: true
+      use_tokens: true
+      use_orca: false
+
+    - tag: "full"
+      control_mode: "active"
+      use_router: true
+      use_tokens: true
+      use_orca: true
+
+  maps:
+    - warehouse_a
+    - warehouse_b
+    - warehouse_c
+
+  loads:
+    - tag: "low"
+      num_orders: 10
+      order_spawn_interval_s: 6.0
+    - tag: "medium"
+      num_orders: 20
+      order_spawn_interval_s: 3.0
+    - tag: "high"
+      num_orders: 40
+      order_spawn_interval_s: 1.5
+
+  seeds: [42, 7, 13, 99, 256]
+
+  run_duration_s: 120.0
+  num_agents: 5
+  output_dir: "/tmp/warehouse_runs"

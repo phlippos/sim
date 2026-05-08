@@ -17,7 +17,9 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
+    LogInfo,
     OpaqueFunction,
+    Shutdown,
     TimerAction,
 )
 from launch.conditions import IfCondition
@@ -41,6 +43,9 @@ def launch_setup(context, *args, **kwargs):
     run_duration_s = LaunchConfiguration('run_duration_s').perform(context)
     scenario_file = LaunchConfiguration('scenario_file').perform(context)
     map_name = LaunchConfiguration('map_name').perform(context)
+    num_orders = int(LaunchConfiguration('num_orders').perform(context))
+    order_spawn_interval_s = float(
+        LaunchConfiguration('order_spawn_interval_s').perform(context))
 
     # Locate scenarios directory relative to this launch file's install location.
     # The scenarios/ folder lives at <ws_root>/scenarios/ which is two levels up
@@ -77,6 +82,7 @@ def launch_setup(context, *args, **kwargs):
         executable='reservation_node',
         name='reservation_node',
         output='screen',
+        condition=IfCondition(LaunchConfiguration('use_router')),
     )
 
     group1 = [world_server, reservation_node]
@@ -96,6 +102,7 @@ def launch_setup(context, *args, **kwargs):
         name='router_node',
         output='screen',
         parameters=[router_cfg],
+        condition=IfCondition(LaunchConfiguration('use_router')),
     )
 
     group2 = TimerAction(period=2.0, actions=[allocator_node, router_node])
@@ -115,6 +122,7 @@ def launch_setup(context, *args, **kwargs):
             remappings=[
                 (f'/agents/agent_{i}/cmd_vel', f'/agents/agent{i}/cmd_vel'),
             ],
+            condition=IfCondition(LaunchConfiguration('use_orca')),
         )
         for i in range(num_agents)
     ]
@@ -143,6 +151,10 @@ def launch_setup(context, *args, **kwargs):
                 'map_name': map_name,
                 'run_duration_s': float(run_duration_s),
                 'output_dir': output_dir,
+                'num_orders': num_orders,
+                'order_spawn_interval_s': order_spawn_interval_s,
+                'use_router': LaunchConfiguration('use_router'),
+                'use_orca':   LaunchConfiguration('use_orca'),
             },
         ],
     )
@@ -172,7 +184,16 @@ def launch_setup(context, *args, **kwargs):
     )
 
     # ── Optional: rosbag recording ────────────────────────────────────────────
-    actions = group1 + [group2, group3, group4, rviz_node]
+    # Hard process-level timeout: shut down if scenario_runner SIGTERM never arrives
+    shutdown_timer = TimerAction(
+        period=float(run_duration_s) + 40.0,
+        actions=[
+            LogInfo(msg='[bringup] run_duration_s + 40s elapsed — shutting down'),
+            Shutdown(reason='run_duration_s + 40s elapsed'),
+        ],
+    )
+
+    actions = group1 + [group2, group3, group4, rviz_node, shutdown_timer]
 
     if record_bag.lower() in ('true', '1', 'yes'):
         record_script = os.path.join(pkg_bringup, 'scripts', 'record_run.sh')
@@ -229,5 +250,15 @@ def generate_launch_description():
                               description='Path to scenario YAML (empty=default)'),
         DeclareLaunchArgument('map_name', default_value='warehouse_a',
                               description='Map identifier used in run_id'),
+        DeclareLaunchArgument('num_orders', default_value='20',
+                              description='Number of orders to spawn per run'),
+        DeclareLaunchArgument('order_spawn_interval_s', default_value='3.0',
+                              description='Interval between order spawns in seconds'),
+        DeclareLaunchArgument('use_router', default_value='true',
+                              description='Enable WHCA* router and reservation server'),
+        DeclareLaunchArgument('use_tokens', default_value='true',
+                              description='Enable token-based corridor access'),
+        DeclareLaunchArgument('use_orca', default_value='true',
+                              description='Enable ORCA local avoidance nodes'),
         OpaqueFunction(function=launch_setup),
     ])

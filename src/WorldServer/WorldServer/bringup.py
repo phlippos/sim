@@ -39,13 +39,23 @@ def main():
         world._finish()
 
     signal.signal(signal.SIGINT, shutdown_handler)
+    signal.signal(signal.SIGTERM, shutdown_handler)
     try:
-        executor.spin()
+        while rclpy.ok() and not world._finished:
+            executor.spin_once(timeout_sec=0.1)
     finally:
-        world._finish()
+        if not world._finished:
+            world._finish()
+        executor.shutdown()
         for n in nodes:
-            n.destroy_node()
-        rclpy.shutdown()
+            try:
+                n.destroy_node()
+            except Exception:
+                pass
+        try:
+            rclpy.shutdown()
+        except Exception:
+            pass
 
 if __name__ == "__main__":
     main()

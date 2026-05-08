@@ -241,18 +241,22 @@ class FlowFieldConfigDef:
 
 @dataclass
 class MetricsDef:
-    output_dir:   str  = "results/"
-    tick_csv:     bool = True
-    event_csv:    bool = True
-    summary_json: bool = True
+    output_dir:                  str   = "results/"
+    tick_csv:                    bool  = True
+    event_csv:                   bool  = True
+    summary_json:                bool  = True
+    collision_radius_multiplier: float = 2.0
+    gridlock_threshold_sec:      float = 10.0
 
     @classmethod
     def fromDict(cls, d: dict) -> "MetricsDef":
         return cls(
-            output_dir   = str(d.get("output_dir", "results/")),
-            tick_csv     = bool(d.get("tick_csv", True)),
-            event_csv    = bool(d.get("event_csv", True)),
-            summary_json = bool(d.get("summary_json", True)),
+            output_dir                  = str(d.get("output_dir", "results/")),
+            tick_csv                    = bool(d.get("tick_csv", True)),
+            event_csv                   = bool(d.get("event_csv", True)),
+            summary_json                = bool(d.get("summary_json", True)),
+            collision_radius_multiplier = float(d.get("collision_radius_multiplier", 2.0)),
+            gridlock_threshold_sec      = float(d.get("gridlock_threshold_sec", 10.0)),
         )
 
 

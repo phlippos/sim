@@ -1,1 +1,1 @@
-/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/ament_cmake_python/warehouse_msgs/warehouse_msgs.egg-info/top_level.txt
+warehouse_msgs

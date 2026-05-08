@@ -4,3 +4,7 @@ router_node:
     dt: 0.5
     max_retries: 3
     planner_strategy: whca
+    path_republish_hz: 1.0
+    replan_burst_limit: 3
+    replan_window_s: 5.0
+    replan_cooldown_s: 10.0

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import os
 import threading
 from collections import defaultdict
@@ -85,6 +86,8 @@ class KPIAccumulatorNode(Node):
         # Gridlock counter (incremented by deadlock_detector)
         self._gridlock_count = 0
 
+        self._t_start: float = 0.0  # set when RunMetadata received
+
         # ── Subscriptions ─────────────────────────────────────────────────────
         self._meta_sub = self.create_subscription(
             RunMetadata, '/telemetry/run_metadata',
@@ -129,10 +132,19 @@ class KPIAccumulatorNode(Node):
                 'run_id': msg.run_id,
                 'seed': msg.seed,
                 'map_name': msg.map_name,
-                'num_agents': msg.num_agents,
+                # Use own parameter — avoids stale DDS-cached metadata from prior runs
+                'num_agents': self._num_agents,
                 'load_factor': msg.load_factor,
                 'policy_tag': msg.policy_tag,
             }
+            t_sec = msg.start_time.sec + msg.start_time.nanosec * 1e-9
+            # Use the maximum (most recent) start_time — DDS may deliver stale
+            # cached metadata from prior runs; the current run always has a
+            # larger wall-clock timestamp.
+            if t_sec > 1e6:
+                self._t_start = max(self._t_start, t_sec)
+            elif self._t_start == 0.0:
+                self._t_start = self.get_clock().now().nanoseconds * 1e-9
         self.get_logger().info(
             f'[kpi] run metadata received: run_id={msg.run_id}')
 
@@ -152,9 +164,12 @@ class KPIAccumulatorNode(Node):
                 self._agent_state[aid] = s.state
 
     def _on_orca_debug(self, msg: OrcaDebug):
-        if msg.min_ttc < 9998.0:  # filter out sentinel infinity value
-            with self._lock:
+        with self._lock:
+            if msg.min_ttc < 9998.0:  # filter out sentinel infinity value
                 self._ttc_samples.append(msg.min_ttc)
+            for n in msg.active_neighbors:
+                dist = math.sqrt(n.rel_px ** 2 + n.rel_py ** 2)
+                self._min_dist_samples.append(dist)
 
     def _on_order_event(self, msg: String):
         try:
@@ -201,7 +216,7 @@ class KPIAccumulatorNode(Node):
             total_t = dict(self._total_time)
 
         t_now = self.get_clock().now().nanoseconds * 1e-9
-        elapsed_h = max(t_now / 3600.0, 1e-9)
+        elapsed_h = max((t_now - self._t_start) / 3600.0, 1e-9)
 
         msg = KPISummary()
         msg.run_id = run_id
@@ -210,8 +225,10 @@ class KPIAccumulatorNode(Node):
             float(np.percentile(cycles, 50)) if cycles else 0.0)
         msg.cycle_time_p95 = (
             float(np.percentile(cycles, 95)) if cycles else 0.0)
-        msg.ttc_p5 = float(np.percentile(ttc, 5)) if ttc else 0.0
-        msg.min_dist_p5 = float(np.percentile(dists, 5)) if dists else 0.0
+        msg.ttc_p5 = (
+            float(np.percentile(ttc, 5)) if len(ttc) >= 20 else 0.0)
+        msg.min_dist_p5 = (
+            float(np.percentile(dists, 5)) if len(dists) >= 20 else 0.0)
         msg.gridlock_count = gridlocks
         msg.schedule_adherence_mean_s = (
             float(np.mean(devs)) if devs else 0.0)
@@ -234,6 +251,7 @@ class KPIAccumulatorNode(Node):
         with self._lock:
             meta = dict(self._run_meta) if self._run_meta else {}
             ttc = list(self._ttc_samples)
+            dists = list(self._min_dist_samples)
             cycles = list(self._cycle_times)
             devs = list(self._schedule_deviations)
             completed = self._completed_count
@@ -242,7 +260,7 @@ class KPIAccumulatorNode(Node):
             total_t = dict(self._total_time)
 
         t_now = self.get_clock().now().nanoseconds * 1e-9
-        elapsed_h = max(t_now / 3600.0, 1e-9)
+        elapsed_h = max((t_now - self._t_start) / 3600.0, 1e-9)
 
         row = {
             'run_id': meta.get('run_id', run_id),
@@ -256,8 +274,12 @@ class KPIAccumulatorNode(Node):
                 round(float(np.percentile(cycles, 50)), 4) if cycles else 0.0),
             'cycle_p95': (
                 round(float(np.percentile(cycles, 95)), 4) if cycles else 0.0),
-            'ttc_p5': round(float(np.percentile(ttc, 5)), 4) if ttc else 0.0,
-            'min_dist_p5': 0.0,
+            'ttc_p5': (
+                round(float(np.percentile(ttc, 5)), 4)
+                if len(ttc) >= 20 else 0.0),
+            'min_dist_p5': (
+                round(float(np.percentile(dists, 5)), 4)
+                if len(dists) >= 20 else 0.0),
             'gridlock_count': gridlocks,
             'schedule_adherence_mean': (
                 round(float(np.mean(devs)), 4) if devs else 0.0),

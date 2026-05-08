@@ -1,0 +1,157 @@
+# Scenario template: warehouse_c
+# Map-C DENSE SHELVING — 3x2 shelf clusters every 4 cols / 3 rows.
+# 1-cell aisles between shelf clusters form a grid of narrow passages.
+# Cluster col bands: cols 1-3, 5-7, 9-11, 13-15, 17-18.
+# Cluster row bands: rows 1-2, 4-5, 7-8, 10-11, 13-14, 16-17.
+# Aisle cols: 4, 8, 12, 16.  Aisle rows: 3, 6, 9, 12, 15, 18.
+# Stresses ORCA (many near-misses in 1-cell aisles) and reservations.
+# Load params and policy params are merged in by the orchestrator.
+
+scenario:
+  name: warehouse_c
+  map_id: C
+  load_id: medium
+  policy_id: full
+  seed: 42
+  duration: 120
+  dt: 0.1
+
+map:
+  file: maps/map_warehouse_c.yaml
+
+stations:
+  # Pickups at aisle intersections (aisle_row × aisle_col)
+  - id: 0
+    cx: 4
+    cy: 3
+    capacity: 2
+    service_time: 2.0
+    type: pickup
+  - id: 1
+    cx: 12
+    cy: 3
+    capacity: 2
+    service_time: 2.0
+    type: pickup
+  - id: 2
+    cx: 4
+    cy: 9
+    capacity: 2
+    service_time: 2.0
+    type: pickup
+  - id: 3
+    cx: 8
+    cy: 15
+    capacity: 2
+    service_time: 2.0
+    type: pickup
+  - id: 4
+    cx: 16
+    cy: 9
+    capacity: 2
+    service_time: 2.0
+    type: pickup
+  # Dropoffs at other aisle intersections
+  - id: 10
+    cx: 8
+    cy: 6
+    capacity: 2
+    service_time: 1.0
+    type: dropoff
+  - id: 11
+    cx: 16
+    cy: 6
+    capacity: 2
+    service_time: 1.0
+    type: dropoff
+  - id: 12
+    cx: 4
+    cy: 12
+    capacity: 2
+    service_time: 1.0
+    type: dropoff
+  - id: 13
+    cx: 12
+    cy: 12
+    capacity: 2
+    service_time: 1.0
+    type: dropoff
+  - id: 14
+    cx: 16
+    cy: 15
+    capacity: 2
+    service_time: 1.0
+    type: dropoff
+  - id: 15
+    cx: 8
+    cy: 18
+    capacity: 2
+    service_time: 1.0
+    type: dropoff
+  # Chargers at aisle row ends (row 18, aisle cols)
+  - id: 100
+    cx: 4
+    cy: 18
+    capacity: 2
+    type: charger
+  - id: 101
+    cx: 16
+    cy: 18
+    capacity: 2
+    type: charger
+  - id: 102
+    cx: 8
+    cy: 3
+    capacity: 2
+    type: charger
+  - id: 103
+    cx: 16
+    cy: 3
+    capacity: 2
+    type: charger
+
+agents:
+  count: 5
+  spawn_mode: at_chargers
+  spawn_position: []
+  max_speed: 1.5
+  max_accel: 2.0
+  max_turn: 3.14
+  alpha_max: 6.28
+  radius: 0.15
+
+orders:
+  rate: 20
+  mode: poisson
+  pickup_stations: [0, 1, 2, 3, 4]
+  dropoff_stations: [10, 11, 12, 13, 14, 15]
+
+policy:
+  avoidance: orca
+  reservation: true
+  use_tokens: true
+  use_router: true
+  assignment: fifo
+  congestion_weight: 0.3
+
+avoidance_config:
+  tau: 0.8
+  neighbor_dist: 3.0
+  max_neighbors: 10
+  safety_buffer: 0.05
+  min_speed: 0.15
+  stall_threshold: 1.0
+  stall_perturb: 0.05
+
+flowfield:
+  dt_plan: 0.2
+  goal_reach_dist: 0.3
+
+mission:
+  loading_time: 2.0
+  unloading_time: 1.0
+
+metrics:
+  output_dir: /tmp/warehouse_runs
+  collision_radius_multiplier: 2.0
+  gridlock_threshold_sec: 10.0

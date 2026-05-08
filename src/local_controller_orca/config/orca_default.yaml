@@ -41,3 +41,7 @@ orca_node:
     # Operating mode: "shadow" (debug only) or "active" (publishes cmd_vel).
     # Start with shadow mode to validate TTC improvement before going active.
     control_mode: "shadow"
+
+    # Seconds without a fresh path message before treating the path as stale.
+    # Router publishes a heartbeat at 1 Hz, so 3 s gives 3 missed heartbeats.
+    path_stale_sec: 3.0

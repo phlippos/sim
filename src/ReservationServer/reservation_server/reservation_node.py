@@ -41,6 +41,7 @@ class ReservationNode(Node):
         self._token_mgr = TokenManager(fairness_cap=fairness_cap)
         self._corridors: dict = {}
         self._map_info = None
+        self._map_received = False
 
         map_qos = QoSProfile(
             depth=1,
@@ -88,9 +89,11 @@ class ReservationNode(Node):
         self._map_info = msg.info
         detector = CorridorDetector(msg)
         self._corridors = detector.detect()
-        self.get_logger().info(
-            f'Map received ({msg.info.width}x{msg.info.height}); '
-            f'detected {len(self._corridors)} corridors')
+        if not self._map_received:
+            self._map_received = True
+            self.get_logger().info(
+                f'Map received ({msg.info.width}x{msg.info.height}); '
+                f'detected {len(self._corridors)} corridors')
 
     # ------------------------------------------------------------------
     # Service handlers
@@ -207,4 +210,7 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        try:
+            rclpy.shutdown()
+        except Exception:
+            pass

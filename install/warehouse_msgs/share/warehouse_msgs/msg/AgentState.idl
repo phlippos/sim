@@ -1,1 +1,26 @@
-/home/cihangir/WareHouseSim/ros2_ws/build/warehouse_msgs/rosidl_adapter/warehouse_msgs/msg/AgentState.idl
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from warehouse_msgs/msg/AgentState.msg
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Pose2D.idl"
+#include "geometry_msgs/msg/Vector3.idl"
+
+module warehouse_msgs {
+  module msg {
+    struct AgentState {
+      uint8 agent_id;
+
+      geometry_msgs::msg::Pose2D pose;
+
+      geometry_msgs::msg::Vector3 v_xy;
+
+      float omega;
+
+      boolean has_active_path;
+
+      uint32 path_version;
+
+      uint8 state;
+    };
+  };
+};

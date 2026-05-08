@@ -1,5 +1,4 @@
 import os
-import sys
 from typing import Any, List
 
 from ClockPublisher import ClockPublisher
@@ -40,6 +39,7 @@ class WorldNode(Node):
         self._kpi = KPIAccumulator(config={
             "output_dir": "results/A_mid_S1_ORCA_seed1024/"
         })
+        # NOTE: full KPI config is applied below after ScenarioConfig is loaded
         # ── Load scenario config ──────────────────────────────────────────────
         self.declare_parameter("scenario_file", _DEFAULT_SCENARIO)
         scenario_path = self.get_parameter("scenario_file").get_parameter_value().string_value
@@ -90,6 +90,7 @@ class WorldNode(Node):
             "corridor_arbitration":     ff.corridor_arbitration,
             "field_recompute_interval": ff.field_recompute_interval,
             "replan_cooldown_frames":   ff.replan_cooldown_frames,
+            "reservation":              self._cfg.policy.reservation,
         })
         self._tfPublisher      = TfPublisher()
         self._odometryPublisher = OdometryPublisher()
@@ -117,16 +118,16 @@ class WorldNode(Node):
 
         self._missionManager = MissionManager(self._kpi, self._registry, self._grid, {
             "battery_enabled": self._cfg.battery.enabled,
+            "assignment":      self._cfg.policy.assignment,
         })
 
         # Give avoidance access to the grid (needed for corridor diagnostics).
         self._avoidance.setGrid(self._grid)
 
-        if self._cfg.policy.reservation:
-            self.get_logger().warn(
-                "[WorldNode] policy.reservation=True but CorridorReservation is not "
-                "yet implemented — corridor conflicts will only be logged, not blocked."
-            )
+        self.get_logger().info(
+            f"[WorldNode] reservation={'ON' if self._cfg.policy.reservation else 'OFF'}, "
+            f"assignment={self._cfg.policy.assignment}"
+        )
 
         # ── Spawn agents ──────────────────────────────────────────────────────
         self._spawner = AgentSpawner(self._cfg, self._registry)
@@ -149,8 +150,12 @@ class WorldNode(Node):
         # ── Order generator ───────────────────────────────────────────────────
         self._orderGenerator = OrderGenerator(self._cfg, self._registry)
 
-        # ── KPI output dir from scenario name ─────────────────────────────────
+        # ── KPI config from scenario (output dir + safety/gridlock thresholds) ──
+        m = self._cfg.metrics
         self._kpi._output_dir = f"results/{self._cfg.scenario.name}/"
+        self._kpi._collision_mult = m.collision_radius_multiplier
+        # Convert seconds → frames using the simulation dt
+        self._kpi._gridlock_threshold = int(m.gridlock_threshold_sec / self._cfg.scenario.dt)
 
         self._max_sim_time = self._cfg.scenario.duration
         self._finished = False
@@ -270,7 +275,7 @@ class WorldNode(Node):
         self._kpi.exportAll()
 
         self._timer.cancel()
-        sys.exit(0)
+        self._kpi_timer.cancel()
 def main():
     rclpy.init(args = None)
     world_node = WorldNode()

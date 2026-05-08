@@ -10,6 +10,7 @@ warehouse_msgs/msg/_agents_state_array.py
 warehouse_msgs/msg/_cell_sequence.py
 warehouse_msgs/msg/_grid_cell.py
 warehouse_msgs/msg/_kpi_summary.py
+warehouse_msgs/msg/_map_change.py
 warehouse_msgs/msg/_orca_debug.py
 warehouse_msgs/msg/_orca_neighbor.py
 warehouse_msgs/msg/_order.py
@@ -17,4 +18,6 @@ warehouse_msgs/msg/_planned_path.py
 warehouse_msgs/msg/_reservation_conflict.py
 warehouse_msgs/msg/_reservation_debug.py
 warehouse_msgs/msg/_router_diagnostic.py
+warehouse_msgs/msg/_run_metadata.py
+warehouse_msgs/msg/_scenario_event.py
 warehouse_msgs/msg/_start_goal.py

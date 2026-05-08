@@ -1,0 +1,16 @@
+
+────────────────────────────────────────────────────────────
+FAILED: scenario_10x8_mid_s0  status=no_summary
+57.475152427] [WorldNode]: [WorldNode] reservation=OFF, assignment=fifo
+[INFO] [1778231857.477042017] [debug_vis_node]: DebugVisNode initialized
+[WARN] [1778231857.478847104] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1778231857.480260188] [debug_vis_node]: DebugVisNode initialized
+[WARN] [1778231857.480527357] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1778231857.481783775] [debug_vis_node]: DebugVisNode initialized
+[WARN] [1778231857.482041057] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1778231857.483328848] [debug_vis_node]: DebugVisNode initialized
+[INFO] [1778231857.485433687] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent0/cmd_vel
+[INFO] [1778231857.485729634] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent1/cmd_vel
+[INFO] [1778231857.485983006] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent2/cmd_vel
+[INFO] [1778231857.486277469] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent3/cmd_vel
+

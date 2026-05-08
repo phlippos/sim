@@ -70,13 +70,10 @@ class WorldModel:
     def upsertAgent(self, newAgentState):
         agent_id = newAgentState.getAgentId()
 
-        # First-time insert: register the agent
-        if agent_id not in self._agents:
-            self._agents[agent_id] = newAgentState
-
-        # Pose-on-free invariant
+        # Pose-on-free invariant — validate BEFORE registering so a new agent
+        # is never left in self._agents with an invalid (blocked) pose.
         pose = newAgentState.getPose()
-        cell = self._grid.worldToCell(pose.x,   pose.y)
+        cell = self._grid.worldToCell(pose.x, pose.y)
         if cell is None:
             raise ValueError(f"[WORLDMODEL] cell cannot empty. ")
 
@@ -101,12 +98,14 @@ class WorldModel:
             })
             return False
 
-        # Commit update
+        # Validation passed — register on first insert, then commit update
+        if agent_id not in self._agents:
+            self._agents[agent_id] = newAgentState
         agent = self._agents[agent_id]
-        agent.setPose(newAgentState.getPose(),self._current_t)
-        agent.setTwist(newAgentState.getTwist(),self._current_t)
+        agent.setPose(newAgentState.getPose(), self._current_t)
+        agent.setTwist(newAgentState.getTwist(), self._current_t)
         agent.setControl(newAgentState.getControl(), self._current_t)
-        agent.setState(newAgentState.getState(),self._current_t)
+        agent.setState(newAgentState.getState(), self._current_t)
         return True
 
     def assignPath(self, agentId, timedPath, v):

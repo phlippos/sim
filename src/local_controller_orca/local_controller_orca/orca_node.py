@@ -30,8 +30,8 @@ from .orca_solver import (
     solve_lp,
 )
 
-_PATH_STALE_SEC = 2.0  # treat path as missing after this many wall-clock seconds
-_ARRIVE_DIST = 0.1     # metres — close enough to a waypoint to advance
+_PATH_STALE_SEC_DEFAULT = 3.0  # fallback; overridden by ROS param path_stale_sec
+_ARRIVE_DIST = 0.1             # metres — close enough to a waypoint to advance
 
 
 class OrcaNode(Node):
@@ -49,6 +49,7 @@ class OrcaNode(Node):
         self.declare_parameter("safety_buffer", 0.05)
         self.declare_parameter("bias_lambda", 0.3)
         self.declare_parameter("control_mode", "shadow")
+        self.declare_parameter("path_stale_sec", _PATH_STALE_SEC_DEFAULT)
 
         self._agent_id: str = self.get_parameter("agent_id").value
         self._radius: float = self.get_parameter("radius").value
@@ -59,6 +60,7 @@ class OrcaNode(Node):
         self._safety_buffer: float = self.get_parameter("safety_buffer").value
         self._bias_lambda: float = self.get_parameter("bias_lambda").value
         self._control_mode: str = self.get_parameter("control_mode").value
+        self._path_stale_sec: float = self.get_parameter("path_stale_sec").value
 
         if self._control_mode not in ("shadow", "active"):
             self.get_logger().warn(
@@ -260,7 +262,7 @@ class OrcaNode(Node):
     def _compute_v_pref(self, own: AgentState2D) -> tuple[float, float]:
         """Return (vx, vy) toward the next path waypoint at max_speed, or zero."""
         # Check for stale or missing path
-        path_stale = (time.monotonic() - self._path_wall_t) > _PATH_STALE_SEC
+        path_stale = (time.monotonic() - self._path_wall_t) > self._path_stale_sec
         if self._path is None or path_stale or not self._path.poses:
             return (0.0, 0.0)
 
@@ -334,4 +336,7 @@ def main(args=None) -> None:
         rclpy.spin(node)
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        try:
+            rclpy.shutdown()
+        except Exception:
+            pass

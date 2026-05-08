@@ -35,6 +35,9 @@ from typing import Dict, List, Optional, Tuple
 
 import math
 
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+
 from EAgentStates import EAgentState
 from Agent import Agent, Pose, Twist
 from FlowFieldPlanner import FlowFieldPlanner
@@ -100,9 +103,10 @@ class MissionManager:
         self._grid = grid
         cfg = config or {}
 
-        self._loading_time:    float = float(cfg.get("loading_time",    2.0))
-        self._unloading_time:  float = float(cfg.get("unloading_time",  1.0))
-        self._battery_enabled: bool  = bool(cfg.get("battery_enabled",  False))
+        self._loading_time:      float = float(cfg.get("loading_time",    2.0))
+        self._unloading_time:    float = float(cfg.get("unloading_time",  1.0))
+        self._battery_enabled:   bool  = bool(cfg.get("battery_enabled",  False))
+        self._assignment_policy: str   = str(cfg.get("assignment",        "fifo"))
 
         # Per-agent mission state:  agentId → AgentMission
         self._missions: Dict[int, AgentMission] = {}
@@ -232,8 +236,8 @@ class MissionManager:
         self._dt = dt
         self._current_t = t
 
-        # ── Auto-assign queued orders to idle agents (FIFO) ──
-        self._autoAssignOrders()
+        # ── Auto-assign queued orders to idle agents ──
+        self._autoAssignOrders(world)
 
         # ── Advance each agent's state machine ──
         for agentId in sorted(self._missions.keys()):
@@ -376,33 +380,78 @@ class MissionManager:
     #  AUTO-ASSIGN (simple FIFO until Task Assignment exists)
     # ═════════════════════════════════════════════════════
 
-    def _autoAssignOrders(self) -> None:
-        """
-        Assign queued orders to idle agents, first-come-first-served.
-        This is a placeholder. The Hungarian Task Assignment module will
-        replace this with optimal matching.
-        """
+    def _autoAssignOrders(self, world) -> None:
         idle = self.getIdleAgents()
-        assigned = []
+        if not idle or not self._order_queue:
+            return
 
-        for order in self._order_queue:
-            if not idle:
-                break
-            agentId = idle.pop(0)
+        if self._assignment_policy == "hungarian":
+            pairs = self._hungarianAssign(idle, self._order_queue, world)
+        else:
+            # FIFO: first idle agent gets first queued order
+            pairs = list(zip(idle, self._order_queue))
+
+        assigned_order_ids = set()
+        for agentId, order in pairs:
             mission = self._missions[agentId]
             mission.order = order
             mission.leg = MissionLeg.PICKUP
             mission.timer = 0.0
-            assigned.append(order.order_id)
+            assigned_order_ids.add(order.order_id)
             if self._kpi:
                 self._kpi.recordOrderAssigned(order.order_id, self._current_t)
             self._log(f"[Mission] Auto-assigned order {order.order_id} "
                       f"→ agent {agentId}")
 
-        # Remove assigned orders from queue
         self._order_queue = [
-            o for o in self._order_queue if o.order_id not in assigned
+            o for o in self._order_queue if o.order_id not in assigned_order_ids
         ]
+
+    def _hungarianAssign(self, idle: list, orders: list, world) -> list:
+        """
+        Optimal agent-order matching via linear_sum_assignment.
+
+        Cost = Euclidean distance (grid cells) from agent's current cell to
+        the pickup station cell.  When there are more orders than idle agents
+        we solve a square |idle| × |idle| sub-problem on the |idle| cheapest
+        orders (one per agent).
+        """
+        n_agents = len(idle)
+        n_orders = len(orders)
+        res = self._grid.resolution
+
+        def _agent_cell(aid):
+            agent = world.getAgent(aid)
+            if agent is None:
+                return (0, 0)
+            pose = agent.getPose()
+            cell = self._grid.worldToCell(pose.x, pose.y)
+            return (cell.cx, cell.cy) if cell else (0, 0)
+
+        def _pickup_cell(order):
+            st = self._stationReg.getStation(order.pickup_goal)
+            return (st.cx, st.cy) if st else (0, 0)
+
+        agent_cells  = [_agent_cell(a) for a in idle]
+        order_cells  = [_pickup_cell(o) for o in orders]
+
+        # Full cost matrix: n_agents × n_orders
+        cost = np.array([
+            [math.hypot(ac[0] - oc[0], ac[1] - oc[1]) for oc in order_cells]
+            for ac in agent_cells
+        ], dtype=float)
+
+        # If more orders than agents, solve on the |n_agents| cheapest orders
+        if n_orders > n_agents:
+            col_mins = cost.min(axis=0)
+            sel_cols = np.argsort(col_mins)[:n_agents]
+            work_orders = [orders[c] for c in sel_cols]
+            cost = cost[:, sel_cols]
+        else:
+            work_orders = orders
+
+        row_ind, col_ind = linear_sum_assignment(cost)
+        return [(idle[r], work_orders[c]) for r, c in zip(row_ind, col_ind)]
 
     # ═════════════════════════════════════════════════════
     #  AGENT STATE TRANSITIONS
