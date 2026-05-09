@@ -100,6 +100,8 @@ class KPIAccumulator:
 
         # ── Per-tick CSV rows ──
         self._tick_rows: List[dict] = []
+        # ── Per-tick × per-agent position rows (long format) ──
+        self._agent_position_rows: List[dict] = []
 
         self._log = print
 
@@ -234,6 +236,18 @@ class KPIAccumulator:
             "num_blocked":   num_blocked,
             "completed":     self._completed_count,
         })
+
+        for a in agents:
+            self._agent_position_rows.append({
+                "tick":     self._tick_count,
+                "sim_time": round(t, 4),
+                "agent_id": a["id"],
+                "x":        round(a["px"], 4),
+                "y":        round(a["py"], 4),
+                "vx":       round(a["vx"], 4),
+                "vy":       round(a["vy"], 4),
+                "state":    a["state"],
+            })
 
     # ═════════════════════════════════════════════════════
     #  EVENT RECORDING (called by other modules)
@@ -531,13 +545,28 @@ class KPIAccumulator:
         self._log(f"[KPI] Summary JSON: {path}")
         return path
 
+    def exportAgentPositionsCSV(self, path: str = None) -> str:
+        path = path or os.path.join(self._output_dir, "agent_positions.csv")
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        if not self._agent_position_rows:
+            return path
+        with open(path, "w", newline="") as f:
+            w = csv.DictWriter(
+                f, fieldnames=list(self._agent_position_rows[0].keys()))
+            w.writeheader()
+            w.writerows(self._agent_position_rows)
+        self._log(f"[KPI] Positions CSV: {path} "
+                  f"({len(self._agent_position_rows)} rows)")
+        return path
+
     def exportAll(self, output_dir: str = None) -> dict:
         if output_dir:
             self._output_dir = output_dir
         return {
-            "tick_csv":     self.exportTickCSV(),
-            "event_csv":    self.exportEventCSV(),
-            "summary_json": self.exportSummaryJSON(),
+            "tick_csv":      self.exportTickCSV(),
+            "event_csv":     self.exportEventCSV(),
+            "summary_json":  self.exportSummaryJSON(),
+            "positions_csv": self.exportAgentPositionsCSV(),
         }
 
     # ═════════════════════════════════════════════════════

@@ -1,4 +1,3 @@
-LICENSE
 package.xml
 setup.cfg
 setup.py
@@ -13,7 +12,11 @@ WarehouseTools/__init__.py
 WarehouseTools/accumulator.py
 WarehouseTools/events.py
 WarehouseTools/stats.py
+WarehouseTools.egg-info/PKG-INFO
+WarehouseTools.egg-info/SOURCES.txt
+WarehouseTools.egg-info/dependency_links.txt
+WarehouseTools.egg-info/entry_points.txt
+WarehouseTools.egg-info/requires.txt
+WarehouseTools.egg-info/top_level.txt
+WarehouseTools.egg-info/zip-safe
 resource/WarehouseTools
-test/test_copyright.py
-test/test_flake8.py
-test/test_pep257.py
