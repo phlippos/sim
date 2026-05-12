@@ -91,6 +91,12 @@ class KPIAccumulator:
         # ── Station queue ──
         self._queue_wait_times = PercentileTracker()
 
+        # ── Routing / replan ──
+        self._replan_stationary:   int = 0   # triggered by stationary fallback
+        self._replan_congestion:   int = 0   # triggered by proactive congestion lookahead
+        self._no_alternative:      int = 0   # no detour found after replan attempt
+        self._replan_per_agent:    Dict[int, int] = {}
+
         # ── Tick bookkeeping ──
         self._tick_count:     int   = 0
         self._sim_start_t:    Optional[float] = None
@@ -270,6 +276,17 @@ class KPIAccumulator:
 
     def recordQueueWait(self, agent_id: int, wait_seconds: float) -> None:
         self._queue_wait_times.push(wait_seconds)
+
+    def recordReplan(self, agent_id: int, reason: str) -> None:
+        """reason: 'stationary' or 'congestion'"""
+        if reason == "stationary":
+            self._replan_stationary += 1
+        else:
+            self._replan_congestion += 1
+        self._replan_per_agent[agent_id] = self._replan_per_agent.get(agent_id, 0) + 1
+
+    def recordNoAlternative(self, agent_id: int) -> None:
+        self._no_alternative += 1
 
     def record_arrival(self, order_id: int, t_arrived: float, t_planned: float) -> None:
         """Record |t_arrived − t_planned| for schedule adherence tracking."""
@@ -470,6 +487,15 @@ class KPIAccumulator:
                 "density_p95": round(self._density_max_per_tick.p95, 2),
                 "gini":        round(self._computeGini(), 4),
             },
+
+            "routing": {
+                "replan_total":      self._replan_stationary + self._replan_congestion,
+                "replan_stationary": self._replan_stationary,
+                "replan_congestion": self._replan_congestion,
+                "no_alternative":    self._no_alternative,
+                "replan_per_agent_p50": round(self._computeReplanP50(), 1),
+                "replan_per_agent_max": max(self._replan_per_agent.values(), default=0),
+            },
         }
 
     def _computeUtilization(self) -> dict:
@@ -487,6 +513,13 @@ class KPIAccumulator:
             "average_pct": round(total_util / count, 1) if count > 0 else 0.0,
             "per_agent":   per_agent,
         }
+
+    def _computeReplanP50(self) -> float:
+        vals = sorted(self._replan_per_agent.values())
+        if not vals:
+            return 0.0
+        mid = len(vals) // 2
+        return float(vals[mid]) if len(vals) % 2 else (vals[mid - 1] + vals[mid]) / 2.0
 
     def _computeGini(self) -> float:
         """Gini coefficient: 0 = equal, 1 = one agent did everything."""

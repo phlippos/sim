@@ -1,0 +1,67 @@
+\documentclass[12pt, a4paper, oneside]{report}
+\input{preamble}
+
+\begin{document}
+
+% ---- Frontmatter ----
+\pagenumbering{roman}
+\input{titlepage}
+\cleardoublepage
+\input{declaration}
+\cleardoublepage
+
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\cleardoublepage
+\listoftables
+\cleardoublepage
+
+% Abkürzungsverzeichnis
+\chapter*{Abkürzungsverzeichnis}
+\addcontentsline{toc}{chapter}{Abkürzungsverzeichnis}
+\begin{acronym}[ORCAAA]
+\acro{AMR}{Autonomous Mobile Robot}
+\acro{ORCA}{Optimal Reciprocal Collision Avoidance}
+\acro{RVO}{Reciprocal Velocity Obstacle}
+\acro{VO}{Velocity Obstacle}
+\acro{MAPF}{Multi-Agent Path Finding}
+\acro{CBS}{Conflict-Based Search}
+\acro{WHCA}{Windowed Hierarchical Cooperative A*}
+\acro{FIFO}{First In, First Out}
+\acro{ROS}{Robot Operating System}
+\acro{TTC}{Time-to-Collision}
+\acro{AGV}{Automated Guided Vehicle}
+\acro{MRTA}{Multi-Robot Task Allocation}
+\acro{CI}{Confidence Interval}
+\acro{BFS}{Breadth-First Search}
+\acro{APF}{Artificial Potential Field}
+\end{acronym}
+\cleardoublepage
+
+\input{abstract}
+\cleardoublepage
+
+% ---- Hauptteil ----
+\pagenumbering{arabic}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\input{chapters/01_einleitung}
+\input{chapters/02_literatur}
+\input{chapters/03_methode}
+\input{chapters/04_ergebnisse}
+\input{chapters/05_zusammenfassung}
+
+% ---- Anhang ----
+\appendix
+\input{appendices/appendix_a}
+
+% ---- Literaturverzeichnis ----
+\bibliographystyle{IEEEtranN}
+\bibliography{bibliography}
+
+\end{document}

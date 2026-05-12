@@ -8,7 +8,7 @@ INSTALL_SETUP := $(WS)/install/setup.bash
 MATRIX := scenarios/experiment_matrix.yaml
 OUTPUT_DIR := /tmp/warehouse_runs
 
-.PHONY: build test smoke experiments aggregate figures repro all
+.PHONY: build test smoke experiments aggregate figures repro verify-repro all
 
 build:
 	source $(ROS2_SETUP) && \
@@ -49,5 +49,8 @@ repro:
 	python3 scripts/repro_check.py \
 	  --run_id whca_tokens_high_warehouse_b_s99 \
 	  --output_dir $(OUTPUT_DIR)
+
+verify-repro:
+	python3 analysis/verify_repro.py
 
 all: build test smoke aggregate figures repro

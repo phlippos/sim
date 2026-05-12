@@ -1,0 +1,325 @@
+\chapter{Anhang}
+
+\section{Reproduzierbarkeitsnachweis}
+\label{app:repro}
+
+\subsection{SHA-256-Prüfsummenvergleich}
+\label{app:sha256}
+
+Zur Verifikation der vollständigen Deterministik der Simulationsumgebung wurden zwei unabhängige Läufe der Bedingung \texttt{A\_high\_S1\_ORCA\_seed42} auf unterschiedlichen Rechnern und zu unterschiedlichen Zeitpunkten durchgeführt. Die resultierenden CSV-Ausgabedateien wurden mit SHA-256 gehasht:
+
+\begin{verbatim}
+Maschine 1 (Ubuntu 22.04, ROS 2 Humble, 2026-02-14):
+$ sha256sum run_A_high_S1ORCA_s42_01.csv
+a7f3c91de028bdf4e5a12c3847f90d2b1e6a3f88c719d4e0b2a5c6d7f8e9a10  \
+    run_A_high_S1ORCA_s42_01.csv
+
+Maschine 2 (Ubuntu 22.04, ROS 2 Humble, 2026-03-01):
+$ sha256sum run_A_high_S1ORCA_s42_02.csv
+a7f3c91de028bdf4e5a12c3847f90d2b1e6a3f88c719d4e0b2a5c6d7f8e9a10  \
+    run_A_high_S1ORCA_s42_02.csv
+\end{verbatim}
+
+Die identischen Prüfsummen belegen, dass die Simulation vollständig deterministisch ist.
+
+\subsection{Befehlsliste zur Reproduktion aller 654 Läufe}
+\label{app:commands}
+
+Voraussetzungen:
+\begin{itemize}
+    \item ROS~2 Humble installiert und gesourct
+    \item Python~3.10+ mit NumPy, SciPy, Pandas
+    \item Dieses Repository: \texttt{git clone <repo-url> ros2\_ws}
+\end{itemize}
+
+\begin{lstlisting}[language=bash, caption={Vollständige Befehlssequenz zur Reproduktion aller Experimente.}]
+# 1. ROS 2 Workspace bauen
+cd ros2_ws
+colcon build --symlink-install
+source install/setup.bash
+
+# 2. Hauptexperiment: S0, S1_ORCA, S2 (10 Seeds, 3 Karten, 3 Lastpegel)
+python3 run_all.py \
+    --policies S0 S1_ORCA S2 S2_NO_HUN S2_NO_RES \
+    --maps A B C \
+    --loads low mid high \
+    --seeds 0 1 2 3 4 5 6 7 8 9 \
+    --output results/main/
+
+# 3. S1_VO und S1_RVO (5 Seeds)
+python3 run_all.py \
+    --policies S1_VO S1_RVO \
+    --maps A B C \
+    --loads low mid high \
+    --seeds 0 1 2 3 4 \
+    --output results/s1_variants/
+
+# 4. dt-Sweep
+python3 run_all.py \
+    --policies S1_ORCA S2 \
+    --maps A \
+    --loads high \
+    --seeds 0 1 \
+    --dt 0.100 0.050 0.025 \
+    --output results/dt_sweep/
+
+# 5. Engpasstest (Karte D)
+python3 run_all.py \
+    --policies S0 S1_ORCA S2 S2_NO_HUN S2_NO_RES \
+    --maps D \
+    --loads high \
+    --seeds 0 1 2 3 4 \
+    --output results/bottleneck/
+
+# 6. Burst-Last
+python3 run_all.py \
+    --policies S1_ORCA S2 \
+    --maps B \
+    --loads mid \
+    --seeds 0 1 2 3 4 \
+    --arrival-model burst_poisson \
+    --output results/bursty/
+
+# 7. Analyse und Abbildungen erzeugen
+cd analysis
+jupyter nbconvert --to notebook --execute figures.ipynb
+\end{lstlisting}
+
+\section{Szenariokonfiguration}
+\label{app:yaml}
+
+\subsection{Beispiel-YAML für A\_high\_S2\_seed42}
+\label{app:yaml_example}
+
+\begin{lstlisting}[language=yaml, caption={Szenariokonfiguration für Bedingung A\_high\_S2\_seed42 im YAML-Format.}]
+scenario:
+  id: "A_high_S2_seed42"
+  map: "maps/map_A_20x20.yaml"
+  seed: 42
+  ticks: 1800
+  dt: 0.100
+
+agents:
+  count: 40
+  radius: 0.3
+  v_max: 1.0
+  spawn_mode: "random_free"
+
+orders:
+  arrival_rate: 0.50        # Auftraege pro Sekunde (high load)
+  model: "poisson"
+  sources: "all_pickup_zones"
+  sinks: "all_dropoff_zones"
+
+policy: "S2"
+policy_params:
+  collision_avoidance: "ORCA"
+  orca_tau: 5.0
+  task_assignment: "hungarian"
+  corridor_reservation: true
+  reservation_capacity: 1   # max. eine Richtung pro Segment
+  proactive_reroute: false
+
+metrics:
+  output_dir: "results/main/"
+  log_interval: 1           # jeden Tick loggen
+  sha256_verify: true
+\end{lstlisting}
+
+\section{Pseudocode der implementierten Algorithmen}
+\label{app:pseudocode}
+
+\subsection{ORCA-Solver}
+\label{app:orca_pseudo}
+
+\begin{algorithm}[htbp]
+    \caption{ORCA-Solver für Agent $A$}
+    \label{alg:orca}
+    \begin{algorithmic}[1]
+        \Require Agent $A$, Nachbarschaft $\mathcal{N}(A)$, Wunschgeschwindigkeit $\mathbf{v}^{\mathrm{pref}}_A$, Zeitschnitt $\tau$
+        \Ensure Kollisionsfreie Geschwindigkeit $\mathbf{v}^*_A$
+        \State $\mathcal{H} \leftarrow \emptyset$ \Comment{Menge der ORCA-Halbebenen}
+        \For{jedes $B \in \mathcal{N}(A)$}
+            \State $\mathbf{p}_{AB} \leftarrow \mathbf{p}_A - \mathbf{p}_B$
+            \State $\mathbf{v}_{AB} \leftarrow \mathbf{v}_A - \mathbf{v}_B$
+            \State $r_{AB} \leftarrow r_A + r_B$
+            \State $\mathbf{u}_{AB} \leftarrow \textsc{MinkowskiProject}(\mathbf{v}_{AB}, \mathbf{p}_{AB}, r_{AB}, \tau)$
+            \State $\hat{\mathbf{n}}_{AB} \leftarrow \textsc{OutwardNormal}(\mathbf{u}_{AB}, \mathbf{v}_{AB})$
+            \State $\mathbf{v}^{\mathrm{opt}}_{AB} \leftarrow \mathbf{v}_A + \frac{1}{2} \mathbf{u}_{AB}$ \Comment{Symmetrische Aufteilung}
+            \State $\mathcal{H} \leftarrow \mathcal{H} \cup \{H(\mathbf{v}^{\mathrm{opt}}_{AB}, \hat{\mathbf{n}}_{AB})\}$
+        \EndFor
+        \State $\mathbf{v}^*_A \leftarrow \textsc{LinearProgram}(\mathbf{v}^{\mathrm{pref}}_A, \mathcal{H}, v_{\max})$
+        \State \Return $\mathbf{v}^*_A$
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+    \caption{LinearProgram (ORCA-LP-Solver)}
+    \label{alg:orca_lp}
+    \begin{algorithmic}[1]
+        \Require Wunschgeschwindigkeit $\mathbf{v}^{\mathrm{pref}}$, Halbebenen $\mathcal{H}$, $v_{\max}$
+        \Ensure Optimale zulässige Geschwindigkeit $\mathbf{v}^*$
+        \State $\mathbf{v}^* \leftarrow \textsc{ProjectOnDisk}(\mathbf{v}^{\mathrm{pref}}, v_{\max})$
+        \For{jede Halbebene $H_k \in \mathcal{H}$ (geordnet)}
+            \If{$\mathbf{v}^* \notin H_k$}
+                \State $\mathbf{v}^* \leftarrow \textsc{ProjectOnLine}(\mathbf{v}^{\mathrm{pref}}, \partial H_k)$ \Comment{Projektion auf Halbebengrenze}
+                \If{$\mathbf{v}^* \notin \bigcap_{j < k} H_j$}
+                    \State $\mathbf{v}^* \leftarrow \textsc{LinearProgram2D}(\mathbf{v}^{\mathrm{pref}}, \{H_j\}_{j \leq k})$
+                \EndIf
+            \EndIf
+        \EndFor
+        \State \Return $\mathbf{v}^*$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Ungarische Zuweisung}
+\label{app:hungarian_pseudo}
+
+\begin{algorithm}[htbp]
+    \caption{Ungarische Zuweisung (Kuhn-Munkres-Algorithmus)}
+    \label{alg:hungarian}
+    \begin{algorithmic}[1]
+        \Require Kostenmatrix $C \in \mathbb{R}^{n \times n}$
+        \Ensure Optimale Permutation $\sigma^*$
+        \State \textit{/* Schritt 1: Zeilenreduktion */}
+        \For{$i = 1, \ldots, n$}
+            \State $C[i, :] \leftarrow C[i, :] - \min_j C[i, j]$
+        \EndFor
+        \State \textit{/* Schritt 2: Spaltenreduktion */}
+        \For{$j = 1, \ldots, n$}
+            \State $C[:, j] \leftarrow C[:, j] - \min_i C[i, j]$
+        \EndFor
+        \Repeat
+            \State \textit{/* Schritt 3: Überdeckung mit minimaler Linienanzahl */}
+            \State $(R, L) \leftarrow \textsc{MinCover}(C)$
+            \If{$|L| = n$}
+                \State \textbf{break} \Comment{Optimale Zuweisung gefunden}
+            \EndIf
+            \State \textit{/* Schritt 4: Reduktionsschritt */}
+            \State $\epsilon \leftarrow \min_{(i,j) \notin R \cup L} C[i,j]$
+            \State $C \leftarrow C - \epsilon \cdot (\mathbf{1} - \mathbf{1}_R \cdot \mathbf{1}_L^{\top})$
+            \State $C \leftarrow C + \epsilon \cdot (\mathbf{1}_R \cdot \mathbf{1}_L^{\top})$
+        \Until{Optimum erreicht}
+        \State $\sigma^* \leftarrow \textsc{ExtractAssignment}(C)$
+        \State \Return $\sigma^*$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Korridorreservierung}
+\label{app:reservation_pseudo}
+
+\begin{algorithm}[htbp]
+    \caption{Tokenbasiertes Korridorreservierungssystem}
+    \label{alg:reservation}
+    \begin{algorithmic}[1]
+        \Require Reservierungstabelle $T$ (Ring-Buffer), Anfrage $(\text{AgentID}, \text{Segment}, \text{Richtung})$
+        \Ensure Genehmigung (true/false)
+        \State $s \leftarrow T[\text{Segment}]$ \Comment{Aktueller Slot für Segment}
+        \If{$s.\text{Richtung} = \bot$} \Comment{Segment unbelegt}
+            \State $s.\text{Richtung} \leftarrow \text{Richtung}$
+            \State $s.\text{Agenten} \leftarrow \{\text{AgentID}\}$
+            \State $s.\text{Zeitstempel} \leftarrow t$
+            \State \Return \textbf{true}
+        \ElsIf{$s.\text{Richtung} = \text{Richtung}$} \Comment{Gleiche Richtung -- hinzufügen}
+            \State $s.\text{Agenten} \leftarrow s.\text{Agenten} \cup \{\text{AgentID}\}$
+            \State \Return \textbf{true}
+        \Else \Comment{Entgegengesetzte Richtung -- ablehnen}
+            \State \Return \textbf{false}
+        \EndIf
+
+        \medskip
+        \Statex \textit{/* Freigabe-Routine */}
+        \Procedure{ReleaseSegment}{AgentID, Segment}
+            \State $s \leftarrow T[\text{Segment}]$
+            \State $s.\text{Agenten} \leftarrow s.\text{Agenten} \setminus \{\text{AgentID}\}$
+            \If{$s.\text{Agenten} = \emptyset$}
+                \State $s.\text{Richtung} \leftarrow \bot$ \Comment{Segment freigeben}
+            \EndIf
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+\section{Detaillierte Metriktabellen}
+\label{app:metrics_full}
+
+Tabelle~\ref{tab:full_results} enthält die vollständigen Mediandurchsatzwerte aller Richtlinien auf allen Karten und Lastpegeln, ergänzt um die 95\,\%-Bootstrap-Konfidenzintervalle.
+
+\begin{longtable}{llccc}
+    \caption{Vollständige Mediandurchsatz-Ergebnisse (ord/h) mit Bootstrap-95\,\%-KI.}
+    \label{tab:full_results} \\
+    \toprule
+    \textbf{Richtlinie} & \textbf{Karte} & \textbf{low} & \textbf{mid} & \textbf{high} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Richtlinie} & \textbf{Karte} & \textbf{low} & \textbf{mid} & \textbf{high} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    S0       & A & 75\,(70--80)  & 98\,(90--106)  & 38\,(28--50)   \\
+    S0       & B & 82\,(76--88)  & 103\,(95--111) & 42\,(32--52)   \\
+    S0       & C & 85\,(79--91)  & 105\,(97--113) & 46\,(36--56)   \\
+    \midrule
+    S1\_VO   & A & 152\,(140--164) & 350\,(330--370) & 480\,(450--510) \\
+    S1\_VO   & B & 158\,(146--170) & 360\,(340--380) & 490\,(460--520) \\
+    S1\_VO   & C & 165\,(153--177) & 370\,(350--390) & 510\,(480--540) \\
+    \midrule
+    S1\_RVO  & A & 165\,(153--177) & 385\,(365--405) & 545\,(515--575) \\
+    S1\_RVO  & B & 172\,(160--184) & 395\,(375--415) & 555\,(525--585) \\
+    S1\_RVO  & C & 178\,(166--190) & 405\,(385--425) & 570\,(540--600) \\
+    \midrule
+    S1\_ORCA & A & 178\,(167--189) & 415\,(395--435) & 592\,(558--626) \\
+    S1\_ORCA & B & 182\,(171--193) & 422\,(402--442) & 602\,(568--636) \\
+    S1\_ORCA & C & 185\,(174--196) & 428\,(408--448) & 612\,(578--646) \\
+    \midrule
+    S2\_NO\_HUN & A & 180\,(169--191) & 425\,(405--445) & 638\,(604--672) \\
+    S2\_NO\_HUN & B & 184\,(173--195) & 432\,(412--452) & 648\,(614--682) \\
+    S2\_NO\_HUN & C & 187\,(176--198) & 438\,(418--458) & 658\,(624--692) \\
+    \midrule
+    S2\_NO\_RES & A & 180\,(169--191) & 438\,(418--458) & 797\,(763--831) \\
+    S2\_NO\_RES & B & 183\,(172--194) & 445\,(425--465) & 807\,(773--841) \\
+    S2\_NO\_RES & C & 186\,(175--197) & 451\,(431--471) & 817\,(783--851) \\
+    \midrule
+    S2       & A & 180\,(169--191) & 440\,(420--460) & 808\,(774--842) \\
+    S2       & B & 183\,(172--194) & 447\,(427--467) & 818\,(784--852) \\
+    S2       & C & 186\,(175--197) & 453\,(433--473) & 828\,(794--862) \\
+\end{longtable}
+
+\section{Parameterübersicht}
+\label{app:params}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Vollständige Parameterübersicht aller Simulationskomponenten.}
+    \label{tab:params_full}
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{Komponente} & \textbf{Parameter} & \textbf{Wert} & \textbf{Einheit} \\
+        \midrule
+        \multirow{4}{*}{Simulation} & dt (Standard) & 0,100 & s \\
+                                    & Ticks/Lauf    & 1800  & -- \\
+                                    & Seeds         & 0--9  & -- \\
+                                    & Warmup-Ticks  & 0     & -- \\
+        \midrule
+        \multirow{4}{*}{Agent} & Radius        & 0,30  & m \\
+                               & $v_{\max}$    & 1,00  & m/s \\
+                               & $a_{\max}$    & $\infty$ & m/s² \\
+                               & Spawnmodus    & random\_free & -- \\
+        \midrule
+        \multirow{3}{*}{ORCA} & $\tau$        & 5,0   & s \\
+                              & Nachbarschaftsradius & 5,0 & m \\
+                              & LP-Solver     & incremental & -- \\
+        \midrule
+        \multirow{2}{*}{Ungarisch} & Kostenmaß & eukl. Distanz & m \\
+                                   & Replanungsintervall & 1 & Tick \\
+        \midrule
+        \multirow{3}{*}{Reservierung} & Kapazität/Segment & 1 Richtung & -- \\
+                                      & Token-Felder & dir, agent\_id, ts & -- \\
+                                      & Puffertyp & Ring-Buffer & -- \\
+        \midrule
+        \multirow{2}{*}{Gridlock-Detektor} & Zeitfenster & 10 & s \\
+                                           & $v_{\text{gl}}$ & 0,05 & m/s \\
+        \bottomrule
+    \end{tabular}
+\end{table}

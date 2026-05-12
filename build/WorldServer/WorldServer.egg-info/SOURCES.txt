@@ -1,4 +1,3 @@
-LICENSE
 package.xml
 setup.cfg
 setup.py
@@ -40,6 +39,13 @@ WorldServer/WorldNode.py
 WorldServer/__init__.py
 WorldServer/bringup.py
 WorldServer/test_flowfield.py
+WorldServer.egg-info/PKG-INFO
+WorldServer.egg-info/SOURCES.txt
+WorldServer.egg-info/dependency_links.txt
+WorldServer.egg-info/entry_points.txt
+WorldServer.egg-info/requires.txt
+WorldServer.egg-info/top_level.txt
+WorldServer.egg-info/zip-safe
 WorldServer/Avoidance/AvoidanceFactory.py
 WorldServer/Avoidance/CollisionAvoidanceBase.py
 WorldServer/Avoidance/NoAvoidance.py
@@ -48,7 +54,3 @@ WorldServer/Avoidance/RVOAvoidance.py
 WorldServer/Avoidance/VOAvoidance.py
 WorldServer/Avoidance/__init__.py
 resource/WorldServer
-test/test_copyright.py
-test/test_flake8.py
-test/test_kinematics.py
-test/test_pep257.py

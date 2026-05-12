@@ -14,3 +14,27 @@ FAILED: scenario_10x8_mid_s0  status=no_summary
 [INFO] [1778353336.545490473] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent2/cmd_vel
 [INFO] [1778353336.545792288] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent3/cmd_vel
 
+
+────────────────────────────────────────────────────────────
+FAILED: A_high_S2_NO_RES_seed42  status=timeout
+[TIMEOUT after 120s]
+
+────────────────────────────────────────────────────────────
+FAILED: D_high_S1_RVO_seed456  status=timeout
+[TIMEOUT after 400s]
+
+────────────────────────────────────────────────────────────
+FAILED: scenario_10x8_mid_s0  status=no_summary
+63.736437694] [WorldNode]: [WorldNode] reservation=OFF, assignment=fifo
+[INFO] [1778553963.738424414] [debug_vis_node]: DebugVisNode initialized
+[WARN] [1778553963.740264394] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1778553963.741958752] [debug_vis_node]: DebugVisNode initialized
+[WARN] [1778553963.742283816] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1778553963.743847366] [debug_vis_node]: DebugVisNode initialized
+[WARN] [1778553963.744145598] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1778553963.745688743] [debug_vis_node]: DebugVisNode initialized
+[INFO] [1778553963.748176057] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent0/cmd_vel
+[INFO] [1778553963.748463946] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent1/cmd_vel
+[INFO] [1778553963.748744849] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent2/cmd_vel
+[INFO] [1778553963.749024074] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent3/cmd_vel
+

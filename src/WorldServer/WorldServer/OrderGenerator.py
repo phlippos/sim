@@ -17,6 +17,13 @@ Generation modes (set in ScenarioConfig → orders.mode)
                      sim time crosses orders.burst_time.
                      Useful for stress-testing / saturation experiments.
 
+  "bursty_poisson" – Background Poisson at λ_bg plus a burst of
+                     burst_n orders every burst_interval_s seconds.
+                     Total mean rate equals the regular "poisson" rate.
+                     Tests whether S2 handles demand spikes better than S1.
+                     Config fields: burst_interval_s (default 20s),
+                                    burst_n (default 4 orders/burst).
+
 For every order generated, a pickup station and a dropoff station are
 chosen uniformly at random from the lists in the config (with replacement,
 each pick is independent).
@@ -56,13 +63,20 @@ class OrderGenerator:
         self._fixed_interval: float = orders_cfg.fixed_interval
         self._burst_count:    int   = orders_cfg.burst_count
         self._burst_time:     float = orders_cfg.burst_time
+        # bursty_poisson params
+        self._burst_interval_s: float = orders_cfg.burst_interval_s
+        self._burst_n:          int   = orders_cfg.burst_n
+        # Background λ = total λ minus burst contribution (guaranteed ≥ 0)
+        burst_rate_per_s = self._burst_n / max(self._burst_interval_s, 1e-9)
+        self._lam_bg: float = max(0.0, self._lam - burst_rate_per_s)
 
         # Seeded RNG — same seed → same order sequence every run
         self._rng = random.Random(scenario.seed ^ 0xDEAD)
 
         # State
-        self._last_order_t: float = 0.0   # used by fixed_interval
-        self._burst_fired:  bool  = False  # used by burst
+        self._last_order_t:  float = 0.0   # used by fixed_interval
+        self._burst_fired:   bool  = False  # used by burst
+        self._next_burst_t:  float = self._burst_interval_s  # used by bursty_poisson
 
         self._total_generated: int = 0
 
@@ -87,6 +101,8 @@ class OrderGenerator:
             return self._updateFixedInterval(t, dt, missionManager)
         elif self._mode == "burst":
             return self._updateBurst(t, missionManager)
+        elif self._mode == "bursty_poisson":
+            return self._updateBurstyPoisson(t, dt, missionManager)
         else:
             raise ValueError(f"[OrderGen] Unknown mode '{self._mode}'")
 
@@ -138,6 +154,29 @@ class OrderGenerator:
             self._log(f"[OrderGen] Burst: emitted {self._burst_count} orders at t={t:.1f}s")
             return self._burst_count
         return 0
+
+    def _updateBurstyPoisson(self, t: float, dt: float, missionManager) -> int:
+        """Background Poisson at λ_bg plus periodic bursts of burst_n orders."""
+        count = 0
+        # Background Poisson component
+        expected_bg = self._lam_bg * dt
+        if expected_bg > 0.0:
+            if expected_bg < 0.1:
+                if self._rng.random() < expected_bg:
+                    self._emitOrder(t, missionManager)
+                    count += 1
+            else:
+                n = self._poissonDraw(expected_bg)
+                for _ in range(n):
+                    self._emitOrder(t, missionManager)
+                count += n
+        # Periodic burst component
+        if t >= self._next_burst_t:
+            for _ in range(self._burst_n):
+                self._emitOrder(t, missionManager)
+            count += self._burst_n
+            self._next_burst_t += self._burst_interval_s
+        return count
 
     # ═════════════════════════════════════════════════════
     #  Order emission

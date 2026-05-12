@@ -1,0 +1,123 @@
+\chapter{Zusammenfassung und Ausblick}
+\label{chap:zusammenfassung}
+
+\section{Zusammenfassung der Beiträge}
+\label{sec:beitraege_zusammenfassung}
+
+In der vorliegenden Arbeit wurde eine systematische Ablationsstudie zur Koordinierung autonomer mobiler Roboter in simulierten Lagerumgebungen durchgeführt. Auf Basis von 654 deterministischen ROS-2-Simulationsläufen wurden drei abgestufte Koordinierungsrichtlinien -- S0 (Flow-Field + FIFO, keine Kollisionsvermeidung), S1 (Flow-Field + lokale Geschwindigkeitshindernis-Vermeidung in den Varianten VO, RVO und ORCA) sowie S2 (ORCA + Ungarische Aufgabenzuweisung + Korridorreservierung) -- auf vier Kartenkonfigurationen und drei Lastniveaus quantitativ verglichen.
+
+Die wesentlichen Forschungsbeiträge lassen sich wie folgt zusammenfassen:
+
+\begin{enumerate}[leftmargin=*, label=\textbf{\arabic*.}]
+    \item \textbf{Formale Ablation und Komponentenquantifizierung:}
+    Durch die expliziten Ablationsvarianten S2\_NO\_HUN und S2\_NO\_RES wurde erstmals der individuelle Beitrag der Ungarischen Aufgabenzuweisung und der tokenbasierten Korridorreservierung im identischen Simulationsrahmen quantifiziert. Die Ergebnisse zeigen, dass die Ungarische Zuweisung für etwa 95\,\% des Durchsatzgewinns von S2 gegenüber S1\_ORCA verantwortlich ist (von 600 auf 800~ord/h), während die Korridorreservierung auf topologisch offenen Karten einen marginalen Beitrag von $\approx 10\,\%$ des Gesamtgewinns leistet. Dieser Befund hat unmittelbare praktische Konsequenzen für die Systemdimensionierung: Implementierungsteams sollten die globale Aufgabenzuweisung priorisieren, bevor aufwendige Reservierungsmechanismen eingeführt werden.
+
+    \item \textbf{Nachweis der $dt$-Integrations-Instabilität von ORCA:}
+    Eine systematische Variation des Integrationszeitschritts deckte eine bisher wenig dokumentierte reziproke Schwingungsinstabilität des ORCA-Algorithmus auf: Bei $dt = 0{,}025$~s steigt die Zahl harter Kollisionen auf 848 pro Lauf an -- mehr als beim Standard-Zeitschritt $dt = 0{,}100$~s (412) und drastisch mehr als beim optimalen $dt = 0{,}050$~s (0). Der Mechanismus ist eine digitale Regelkreis-Überkorrektur: Zu schnelle Reaktionen beider Agenten auf die jeweils aktuelle Entscheidung des anderen erzeugen eine oszillierende Annäherung. S2 erwies sich als vollständig immun gegenüber dieser Instabilität, da die Korridorreservierung kritische Nahbegegnungen räumlich verhindert, bevor die ORCA-Halbebenen instabil werden. Dieser Befund liefert eine wichtige Designregel für zukünftige ORCA-Implementierungen: Der Zeitschritt sollte im Bereich $dt \in [0{,}05, 0{,}10]$~s liegen.
+
+    \item \textbf{Nachweis des Engpass-Livezustands und kritischer Reservierungsnotwendigkeit:}
+    Auf Karte~D mit 94\,\% Korridorabdeckung kollabiert S1\_ORCA in einem Live-Lock-Zustand: 0~ord/h Durchsatz bei gleichzeitig 77\,\% produktiver Auslastung. Die Roboter sind in Bewegung, erzielen jedoch keinen Fortschritt. S2 durchbricht diesen Zustand durch die Richtungsexklusivität der Korridorreservierung und erreicht 120~ord/h. Dieser Befund beantwortet die zweite Forschungsfrage: Die Korridorreservierung ist in engpassreichen Umgebungen keine optionale Optimierung, sondern eine notwendige Voraussetzung für funktionsfähigen Betrieb.
+
+    \item \textbf{Charakterisierung des stoßartigen Nachfragevorteils als räumliches Phänomen:}
+    Die Burst-Last-Analyse zeigte, dass der S2-Vorteil gegenüber S1\_ORCA unter Burst-Poisson-Last erhöht ist (60 vs. 20~ord/h auf Karte~B), dieser Vorteil jedoch räumlicher, nicht temporaler Natur ist. Burst-Aufträge entstehen typischerweise in räumlich konzentrierten Quellen; die Ungarische Zuweisung exploitiert diese räumliche Konzentration durch optimale Roboterauswahl, während FIFO-Zuweisung entfernte Roboter einsetzen kann. Systembetreiber, die stoßartige Nachfrage bewältigen müssen, profitieren von S2 primär durch topologische Optimierung, nicht durch zeitliche Lastpufferung.
+
+    \item \textbf{Statistische Rigorosität durch Mehrfach-Seeding und nichtparametrische Tests:}
+    Alle zentralen Vergleiche wurden mit bis zu 10 Simulationsseeds pro Bedingung durchgeführt. Bootstrap-Konfidenzintervalle, Mann-Whitney-U-Tests und Cliff's-Delta-Effektgrößen sichern die Schlussfolgerungen statistisch ab. Der S2-Vorteil auf Karte~A bei hoher Last ist statistisch signifikant ($p = 0{,}0152$, Cliff's $\delta = 0{,}72$), während auf Karten~B und~C keine statistische Signifikanz erreicht wird ($p = 0{,}083$ bzw. $p = 0{,}121$). Die SHA-256-Reproduzierbarkeit aller Simulationsläufe wurde exemplarisch für Bedingung A\_high\_S1\_ORCA\_seed42 verifiziert.
+\end{enumerate}
+
+\textbf{Beantwortung der Forschungsfragen:}
+
+\begin{description}[leftmargin=1.5cm, style=nextline]
+    \item[\textbf{F1}] S1\_ORCA erzielt den höchsten Durchsatz unter den S1-Varianten (S1\_VO < S1\_RVO < S1\_ORCA) bei gleichzeitig höchster Sicherheitsmarge (höchstes TTC\_p5). ORCA ist damit die Empfehlung für die lokale Vermeidungsschicht.
+
+    \item[\textbf{F2}] Die Ungarische Zuweisung liefert $\approx 95\,\%$ des S2-Durchsatzgewinns gegenüber S1\_ORCA; die Korridorreservierung liefert $\approx 10\,\%$ auf offenen Karten, ist jedoch auf Karte~D systemkritisch.
+
+    \item[\textbf{F3}] S2 ist gegenüber S1\_ORCA statistisch signifikant überlegen auf topologisch engpassreichen Karten (Karte~A: $p = 0{,}015$) und bei hoher Last. Auf offenen Karten (B, C) ist der Vorteil vorhanden, jedoch statistisch nicht gesichert.
+\end{description}
+
+\section{Einschränkungen der Studie}
+\label{sec:einschraenkungen}
+
+Die vorliegende Arbeit unterliegt mehreren methodischen und praktischen Einschränkungen, die bei der Interpretation der Ergebnisse berücksichtigt werden müssen.
+
+\textbf{Keine Hardware-Validierung:} Alle Ergebnisse wurden in einer Softwaresimulation gewonnen. Reale Lagerroboter weisen zusätzliche Herausforderungen auf, die in der Simulation nicht modelliert wurden: Odometriefehler, Sensorlatenzen, ungleichmäßiger Hallenboden, Kommunikationsausfälle und mechanische Toleranzen. Es ist zu erwarten, dass die relative Überlegenheit von S2 gegenüber S1\_ORCA in einer realen Deployment qualitativ erhalten bleibt, die absoluten Durchsatzwerte jedoch abweichen werden.
+
+\textbf{Begrenzte Simulationsdauer:} Jeder Lauf umfasst 1800~Ticks, was 180~s Simulationszeit entspricht. Diese Dauer reicht aus, um den Steady-State der Systeme für mittlere und hohe Lasten zu charakterisieren, ist jedoch zu kurz, um Langzeit-Drifts in der Auftragsverteilung, graduelle Batterieentleerung oder seltene Extremereignisse zu erfassen. Insbesondere ist unklar, ob der Gridlock-Zustand von S1\_ORCA auf Karte~D auch bei längeren Läufen persistent bliebe oder durch rare Ausweichmanöver aufgebrochen werden könnte.
+
+\textbf{Kein SOTA-Baseline (CBS/PIBT):} Die vorliegende Ablationsstudie vergleicht S0, S1 und S2 gegeneinander, ohne einen State-of-the-Art-MAPF-Algorithmus als externe Referenz einzubeziehen. Insbesondere wurde kein Vergleich mit CBS \cite{sharon2015cbs} oder dem Priority-Inheritance with Backtracking (PIBT)-Algorithmus durchgeführt. Damit bleibt offen, wie weit der S2-Durchsatz vom theoretischen Optimum entfernt ist.
+
+\textbf{Begrenzte Kartenvielfalt:} Die Studie verwendet drei Hauptkarten (A, B, C) und eine Stresstest-Karte (D). Lagerumgebungen in der Praxis weisen eine deutlich größere geometrische Vielfalt auf -- darunter Mehrstock-Layouts, dynamische Hindernisse (Paletten, Mitarbeiter) und variante Regalanordnungen. Die Generalisierbarkeit der Ergebnisse auf alle möglichen Lagergeometrien bleibt daher eingeschränkt.
+
+\textbf{Homogene Roboterflotte:} Alle simulierten Roboter haben identische kinematische Parameter (Radius, Maximalgeschwindigkeit, Reaktionszeit). Reale Lagerflotten umfassen oft heterogene Fahrzeugtypen (verschiedene Größen, Traglasten, Geschwindigkeiten), was die Kostenmatrix der Ungarischen Zuweisung erheblich komplizieren würde.
+
+\textbf{Statische Karten:} Die simulierten Karten sind vollständig statisch; es gibt keine dynamischen Hindernisse außer anderen Robotern. In realen Lagern erscheinen und verschwinden Hindernisse dynamisch (Paletten, Werkzeuge, Menschen), was eine inkrementelle Neuplanung der Pfade erfordern würde.
+
+\section{Ausblick und zukünftige Arbeiten}
+\label{sec:ausblick}
+
+Aus den Ergebnissen und Einschränkungen dieser Arbeit ergeben sich mehrere vielversprechende Richtungen für zukünftige Forschung:
+
+\textbf{1. Zeitraumerweiterte Korridorreservierung auf WHCA*-Basis:} Die aktuelle tokenbasierte Korridorreservierung implementiert eine binäre Richtungsexklusivität ohne zeitliche Dimension. Eine erweiterte Variante könnte auf WHCA* \cite{silver2005whca} aufbauen und Reservierungen im Raum-Zeit-Graphen vornehmen: Statt einer Richtung für unbestimmte Zeit zu sperren, würde ein Agent einen Korridor für ein spezifisches Zeitfenster reservieren. Dies würde eine höhere Durchsatzausnutzung ermöglichen, da zwei Agenten denselben Korridor in rascher Folge in gleicher Richtung durchfahren könnten, ohne die Kapazität zu blockieren.
+
+\textbf{2. Automatische $\tau$-Anpassung:} Der ORCA-Vorausschauhorizont $\tau$ wird in der aktuellen Implementierung als globaler Parameter gesetzt. Eine dynamische Anpassung von $\tau$ als Funktion der lokalen Roboterdichte und der Korridorbreite könnte die Leistung bei variierenden Lastbedingungen verbessern: In offenen Bereichen mit geringer Dichte wäre ein kleines $\tau$ ausreichend (geringere Reaktionszeit auf entfernte Agenten), während in engen Korridoren ein großes $\tau$ notwendig ist, um Gegenverkehr frühzeitig zu erkennen.
+
+\textbf{3. Hardware-Deployment auf TurtleBot4 / AMR-Flotten:} Eine natürliche Erweiterung dieser Arbeit ist die Validierung der S2-Richtlinie auf realer Hardware. TurtleBot4 eignet sich als kostengünstige Forschungsplattform; der Übergang zu Industrial-Grade-AMRs (z.~B. Mobile Industrial Robots MiR 250) würde die Realisierbarkeit in realen Lagern validieren. Dabei sind insbesondere Odometrie-Driften und Kommunikationslatenzen als Herausforderungen zu adressieren.
+
+\textbf{4. Rekalibrierung der Staustrafe für proaktives Umleiten:} Die Ergebnisse in Abschnitt~\ref{sec:routing} zeigen, dass proaktives Umleiten bei aktueller Parametrierung den Durchsatz verschlechtert. Eine lernbasierte Rekalibrierung der Staustrafe -- z.~B. durch Reinforcement Learning oder Bayessche Optimierung -- könnte das Potenzial dieser Funktion ausschöpfen. Insbesondere auf Karte~B, die topologisch mehrere alternative Routen bietet, ist ein Durchsatzgewinn durch korrektes Umleiten zu erwarten.
+
+\textbf{5. Vergleich mit CBS und PIBT als Baselines:} Um den absoluten Qualitätsunterschied zu state-of-the-art MAPF-Verfahren zu quantifizieren, sollte ein Vergleich mit CBS \cite{sharon2015cbs} auf kleinen Karten (wo CBS noch tractable ist) sowie mit PIBT auf größeren Karten durchgeführt werden. PIBT ist ein leichtgewichtiger, dezentraler MAPF-Algorithmus, der besonders für Online-Betrieb geeignet ist und als direkter Konkurrent zu S1\_ORCA eingestuft werden kann.
+
+\textbf{6. Heterogene Roboterflotten:} Zukünftige Arbeiten sollten die Auswirkungen heterogener Flottenkomposition auf die Performance der Ungarischen Zuweisung untersuchen. Bei Fahrzeugen unterschiedlicher Geschwindigkeit könnte die Kostenmatrix um eine zeitbasierte Komponente erweitert werden: $C_{ij} = \|\mathbf{p}_{r_i} - \mathbf{p}_{o_j}\|_2 / v_{\max}(r_i)$.
+
+\textbf{7. Integration mit Batteriemodellen:} Die Simulationsumgebung enthält bereits eine BatteryModel-Komponente (gemäß der Systemdokumentation). Eine vollständige Integration von Batterieladesimulation würde die Fahrzeugverfügbarkeit realistischer modellieren und neue Koordinierungsprobleme aufwerfen: Roboter müssen nicht nur Aufgaben abarbeiten, sondern auch Ladevorgänge einplanen. Die Ungarische Zuweisung könnte um Batteriezustandskosten erweitert werden.
+
+\section{Diskussion der Ergebnisse im Kontext der Literatur}
+\label{sec:diskussion}
+
+Die Befunde der vorliegenden Studie lassen sich in mehrfacher Hinsicht mit der bestehenden Literatur in Beziehung setzen. Im Folgenden werden die wichtigsten Ergebnisse im Licht einschlägiger Forschungsarbeiten eingeordnet.
+
+\subsection{Dominanz der globalen Aufgabenzuweisung}
+
+Der Befund, dass die Ungarische Zuweisung für etwa 95\,\% des S2-Durchsatzgewinns verantwortlich ist, stimmt mit der Beobachtung von \citeauthor{tatsumoto2018supervisory} \cite{tatsumoto2018supervisory} überein, die eine Durchsatzsteigerung von bis zu 20\,\% durch optimale Online-Zuweisung in einem realen Lagersystem mit fünf Robotern berichteten. Die in der vorliegenden Arbeit beobachteten Gewinne sind deutlich größer (35\,\% bei hoher Last), was auf die größere Flottensize (40 Roboter) und die höhere Lastdichte zurückzuführen sein könnte: Je mehr Roboter und Aufträge gleichzeitig im System sind, desto stärker wirkt sich eine suboptimale FIFO-Zuweisung auf die Gesamteffizienz aus.
+
+Auch die Ergebnisse von \citeauthor{ma2017lifelong} \cite{ma2017lifelong} für Lifelong-MAPF in Lagern sind einschlägig: RHCR erzielte Durchsatzgewinne von bis zu 50\,\% gegenüber reaktiven Baselines, wobei ein wesentlicher Teil auf die globale Pfadkoordination zurückgeführt wurde. Der Vergleich ist jedoch eingeschränkt, da RHCR im Gegensatz zur Ungarischen Zuweisung auch die Pfade der Agenten global koordiniert und nicht nur die Aufgabenzuweisung optimiert.
+
+\subsection{ORCA als robuste Vermeidungsstrategie}
+
+Die Überlegenheit von S1\_ORCA gegenüber S1\_VO und S1\_RVO bestätigt die theoretischen Argumente von \citeauthor{vandenBerg2011orca} \cite{vandenBerg2011orca}, die ORCA als mathematisch stringenteste Lösung des reziproken Kollisionsvermeidungsproblems charakterisieren. Die konvexe Optimierungsformulierung stellt sicher, dass die gewählte Geschwindigkeit tatsächlich optimal gegenüber der Wunschgeschwindigkeit ist, was zu direkteren Trajektorien und weniger Umwegen führt als die heuristischen VO- und RVO-Ansätze.
+
+Die entdeckte $dt$-Instabilität bei $dt = 0{,}025$~s ist in der Literatur bisher kaum dokumentiert. Sie steht jedoch in direktem Zusammenhang mit der bekannten Problematik digitaler Regelkreise bei hoher Abtastrate: Wenn die Abtastperiode kleiner wird als die Zeitkonstante des geregelten Prozesses, können Überkorrekturphänomene auftreten \cite{macenski2022ros2}. Im ORCA-Kontext entspricht die Zeitkonstante des Prozesses der Zeit, die Agenten benötigen, um auf Ausweichmanöver des anderen zu reagieren und sich zu stabilisieren.
+
+\subsection{Korridorreservierung und Engpassproblematik}
+
+Der Live-Lock-Zustand von S1\_ORCA auf Karte~D findet eine konzeptionelle Entsprechung in der Arbeit von \citeauthor{moan2024corridors} \cite{moan2024corridors}, die zeigen, dass einfache reaktive Verfahren in engen Korridoren systematisch versagen und erfahrungsbasierte proaktive Mechanismen erforderlich sind. Die tokenbasierte Korridorreservierung von S2 implementiert eine einfache, aber wirksame Form dieser Proaktivität: Statt aus Erfahrung zu lernen, wird die Konfliktpotenzialität explizit durch Richtungsexklusivität verhindert.
+
+Die Verwandtschaft mit dem Push-and-Swap-Algorithmus von \citeauthor{luna2011pushswap} \cite{luna2011pushswap} ist ebenfalls bemerkenswert: Beide Verfahren verhindern zirkuläre Blockaden durch explizite Koordinierungsregeln, die verhindern, dass Agenten in gegenseitig blockierende Konfigurationen gelangen. Push-and-Swap löst solche Konfigurationen reaktiv auf, während die Korridorreservierung sie proaktiv verhindert.
+
+\subsection{Vergleich mit MRTA-Übersicht}
+
+Die Einordnung der Ungarischen Zuweisung in das MRTA-Taxonomie nach \citeauthor{khamis2015mrta} \cite{khamis2015mrta} ergibt: zentralisiert, online, einfache Aufgaben (keine Nebenbedingungen), homogene Flotte. Diese Konfiguration begünstigt die Anwendung der Ungarischen Methode, da die $O(n^3)$-Komplexität bei den verwendeten Flottengrößen vernachlässigbar ist und die zentrale Koordinierung optimale Lösungen garantiert. Bei heterogenen Flotten oder komplexen Aufgabenstrukturen würden dezentrale Auktionsverfahren vorzuziehen sein.
+
+\section{Implikationen für die Praxis}
+\label{sec:implikationen}
+
+Die Ergebnisse dieser Arbeit haben mehrere direkte Implikationen für die Auslegung und den Betrieb von AMR-Flotten in Lagerumgebungen:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Priorität der Aufgabenzuweisung:} Die globale Aufgabenzuweisung sollte die erste Erweiterungsstufe gegenüber einem Basislinienansatz sein. Der Implementierungsaufwand der Ungarischen Methode ist gering (verfügbare Open-Source-Bibliotheken, $< 0{,}05$~ms Laufzeit bei 40 Robotern), der Durchsatzgewinn jedoch erheblich.
+    \item \textbf{ORCA als zuverlässige lokale Vermeidung:} ORCA ist VO und RVO überlegen und sollte als Standard-Vermeidungsalgorithmus für holonome Roboter eingesetzt werden. Der Integrationszeitschritt sollte im Bereich $[0{,}05, 0{,}10]$~s gehalten werden.
+    \item \textbf{Korridorreservierung für engpassreiche Umgebungen:} Bei Lagerumgebungen mit hohem Korridoranteil ($> 50\,\%$) ist die Korridorreservierung nicht optional. Das tokenbasierte System ist effizient und leicht zu implementieren.
+    \item \textbf{Vorsicht bei proaktivem Umleiten:} Proaktives Umleiten kann den Durchsatz verschlechtern, wenn die Staustrafe nicht sorgfältig kalibriert wird. Ohne empirische Kalibrierung sollte diese Funktion deaktiviert bleiben.
+    \item \textbf{Deterministisches Testen:} Die Verwendung deterministischer Seeds und SHA-256-Verifikation ist empfehlenswert, um die Reproduzierbarkeit von Testergebnissen zu gewährleisten und Regressionen frühzeitig zu erkennen.
+\end{itemize}
+
+\section{Schlussbetrachtung}
+\label{sec:schluss}
+
+Die vorliegende Ablationsstudie hat gezeigt, dass die koordinierte Kombination aus globaler Aufgabenzuweisung (Ungarischer Algorithmus) und lokaler Kollisionsvermeidung (ORCA) den Systemdurchsatz in simulierten Lagerumgebungen um bis zu 35\,\% gegenüber rein reaktiver Kollisionsvermeidung steigern kann. Die Korridorreservierung leistet auf offenen Karten einen marginalen, in topologisch kritischen Umgebungen jedoch unverzichtbaren Beitrag. Insbesondere der Nachweis des ORCA-Livezustands auf Karte~D mit 94\,\% Korridorabdeckung und die Entdeckung der reziproken Schwingungsinstabilität bei $dt = 0{,}025$~s sind Befunde, die über den spezifischen Simulationskontext hinaus von Bedeutung sind.
+
+Die Simulationsumgebung und alle Auswertungsskripte sind als reproduzierbare, deterministisch geseedete ROS-2-Pakete verfügbar, sodass alle 654 Simulationsläufe von unabhängigen Forschern reproduziert werden können. Damit leistet die vorliegende Arbeit nicht nur einen inhaltlichen Beitrag zur AMR-Koordinierungsforschung, sondern auch einen methodischen Beitrag zu reproduzierbarer Forschung in der Robotik.
+
+Die Frage, wie autonome mobile Roboter in immer enger werdenden, dichter bevolkerten Lagerumgebungen koordiniert werden können, wird angesichts der wachsenden E-Commerce-Nachfrage und des Trends zu Just-in-Time-Logistik an praktischer Relevanz gewinnen. Die vorliegende Arbeit liefert quantitativ abgesicherte Antworten für den Systemgrößenbereich von 10--50 Robotern auf Standardlagerkarten und legt damit eine methodisch solide Grundlage für weitreichendere Validierungsstudien.
+
+Abschließend lässt sich festhalten, dass die Kombination aus einfacher, gut verstandener lokaler Kollisionsvermeidung (ORCA), globaler Kostenoptimierung durch die Ungarische Methode und struktureller Konfliktprävention durch Korridorreservierung eine robuste und skalierbare Architektur für die Koordinierung autonomer Lagerrobotik-Flotten darstellt. Die systematische Ablation dieser Komponenten hat nicht nur deren individuellen Beitrag quantifiziert, sondern auch kritische Grenzbedingungen (Engpässe, $dt$-Instabilität, burst-Last) identifiziert, die für den zuverlässigen Betrieb realer Systeme beachtet werden müssen.

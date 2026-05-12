@@ -1,0 +1,313 @@
+\chapter{Methode}
+\label{chap:methode}
+
+Dieses Kapitel beschreibt den methodischen Rahmen der durchgeführten Ablationsstudie. Es werden die Simulationsumgebung, die Kartengestaltung, die formale Definition der Koordinierungsrichtlinien, das Ablationsdesign, der Versuchsplan sowie die verwendeten Metriken und statistischen Auswertungsverfahren erläutert.
+
+\section{Simulationsumgebung}
+\label{sec:simenv}
+
+\subsection{ROS~2 Humble als Simulationsrahmen}
+\label{subsec:ros2env}
+
+Die gesamte Simulationsumgebung basiert auf ROS~2 Humble \cite{macenski2022ros2}, der Long-Term-Support-Version von ROS~2. Die Architektur der Simulation folgt einem Publisher/Subscriber-Modell mit einer zentralen WorldServer-Node, die den Simulationszustand verwaltet, sowie individuellen Agent-Nodes, die die Koordinierungsrichtlinien implementieren.
+
+Die Kommunikationsarchitektur umfasst folgende Topics und Services:
+\begin{itemize}
+    \item \texttt{/world/tick} (Publisher, WorldServer): Sendet zu jedem Simulationsschritt einen Tick-Timestamp sowie den vollständigen Weltzustand (Roboterpositionen, Aufträge, Reservierungstabelle).
+    \item \texttt{/agent/\{id\}/cmd\_vel} (Subscriber, WorldServer; Publisher, Agent): Empfängt Geschwindigkeitsbefehle von jedem Agenten und integriert diese in den Weltzustand.
+    \item \texttt{/reservation/request} (Service, WorldServer): Reservierungsanfragen von Agenten für Korridorsegmente.
+    \item \texttt{/order/assign} (Service, WorldServer): Auftragsanfragen von Agenten; bei S2 antwortet der Server mit dem Ergebnis der Ungarischen Zuweisung.
+    \item \texttt{/metrics/step} (Publisher, WorldServer): Metriken nach jedem Simulationsschritt für die nachgelagerte Auswertung.
+\end{itemize}
+
+\subsection{Unity-Visualisierung und RViz2-Debugging}
+\label{subsec:visualization}
+
+Zur visuellen Inspektion der Simulationsläufe werden zwei Visualisierungsebenen verwendet: Unity als 3D-Rendering-Engine für qualitative Fahrtrajektorien und RViz2 als ROS-natives Debugging-Werkzeug für Vektorfelddarstellungen, Kollisionskegel und Reservierungsstatus. Die Unity-Brücke überträgt den Weltzustand per ROS-TCP-Verbindung; die RViz2-Darstellung wird über das \texttt{/visualization\_marker}-Topic gespeist.
+
+\subsection{Physikparameter und Deterministik}
+\label{subsec:physics}
+
+Alle Simulationen werden mit den folgenden globalen Physikparametern durchgeführt:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Physikparameter der Simulationsumgebung.}
+    \label{tab:physics}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Parameter} & \textbf{Wert} & \textbf{Beschreibung} \\
+        \midrule
+        $dt$ (Standard)      & 0,100 s        & Integrationszeitschritt \\
+        Ticks/Lauf           & 1800           & $\hat{=}$ 180 s Simulationszeit \\
+        $v_{\max}$           & 1,0 m/s        & Maximale Agentengeschwindigkeit \\
+        $r_{\text{agent}}$   & 0,3 m          & Kollisionsradius \\
+        $\tau$               & 5,0 s          & ORCA-Vorausschauhorizont (Standard) \\
+        Seed-Bereich         & 0--9           & Reproduzierbarkeitsseeds \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Die Deterministik aller Simulationsläufe wird durch Initialisierung aller Zufallsgeneratoren (Auftragsankunft, initiale Roboterpositionen) mit dem jeweiligen Seed sichergestellt. Zwei Läufe mit identischen Parametern und identischem Seed produzieren bitidentische Ausgaben, was durch SHA-256-Prüfsummen verifiziert wird (vgl. Anhang~A und Abschnitt~\ref{sec:reproduzierbarkeit}).
+
+\section{Kartengestaltung}
+\label{sec:maps}
+
+Es werden vier Gitterkarten unterschiedlicher topologischer Komplexität verwendet. Jede Karte besteht aus einem zweidimensionalen Gitter von $N \times M$ Zellen, wobei jede Zelle entweder begehbar oder als Wand markiert ist. Die Korridordefinition folgt dem geometrischen Kriterium:
+
+\begin{equation}
+    \text{isCorridor}(c) = \mathbf{1}\left[\exists \text{ Achse } a: \text{Wall}(c, a^+) \wedge \text{Wall}(c, a^-)\right]
+    \label{eq:corridor_def}
+\end{equation}
+
+Das heißt, eine Zelle wird als Korridor klassifiziert, wenn auf genau einer Gitterachse (horizontal oder vertikal) beide benachbarte Positionen Wände sind. Die vier Karten sind in Tabelle~\ref{tab:maps} zusammengefasst.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Konfiguration der vier verwendeten Simulationskarten.}
+    \label{tab:maps}
+    \begin{tabular}{llccc}
+        \toprule
+        \textbf{Karte} & \textbf{Bezeichnung} & \textbf{Größe} & \textbf{Korridoranteil} & \textbf{Topologie} \\
+        \midrule
+        A & Eng          & $20 \times 20$ & $\approx 45\,\%$ & Enge parallele Gänge \\
+        B & Gemischt     & $24 \times 24$ & $\approx 30\,\%$ & Kombination offen/eng \\
+        C & Weit         & $28 \times 28$ & $\approx 15\,\%$ & Weitläufig, wenige Engen \\
+        D & Einzelengpass& $20 \times 20$ & $\approx 94\,\%$ & Nahezu vollständig korridorisiert \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Karte~A repräsentiert ein typisches Regallager mit engen parallelen Gängen, in dem Gegenverkehr häufig Koordinierungsprobleme verursacht. Karte~B kombiniert offene Kreuzungsbereiche mit engen Verbindungskorridoren und modelliert ein hybrides Lagerlayout. Karte~C stellt eine weitläufige Lagerumgebung mit großen Freiflächen und seltenen Engpässen dar. Karte~D ist als extremes Stresstest-Szenario konzipiert: Der Korridoranteil von~94\,\% bedeutet, dass nahezu jede Fahrtroute über einen oder mehrere Korridore führt, in denen Gegenverkehr zu einem Live-Lock führen kann.
+
+\section{Koordinierungsrichtlinien}
+\label{sec:policies}
+
+\subsection{S0 -- Basisrichtlinie}
+\label{subsec:s0}
+
+Die Basisrichtlinie S0 dient als untere Leistungsschranke und implementiert die minimal notwendige Funktionalität für den Lagerroboterbetrieb:
+
+\begin{itemize}
+    \item \textbf{Globale Navigation:} Ein stationäres Flow-Field wird einmalig mittels Reverse-Dijkstra für jeden Zielpunkt vorberechnet. Roboter folgen dem Gradienten des jeweils geltenden Felds als Wunschgeschwindigkeit.
+    \item \textbf{Aufgabenzuweisung:} Aufträge werden nach dem \ac{FIFO}-Prinzip vergeben: Der älteste offene Auftrag wird dem nächsten verfügbaren Roboter zugewiesen.
+    \item \textbf{Kollisionsvermeidung:} Keine aktive Kollisionsvermeidung. Roboter ignorieren andere Agenten und fahren mit ihrer Wunschgeschwindigkeit, bis ein Tick ohne physische Überlappung ausgeführt wird.
+\end{itemize}
+
+S0 entspricht einem naiven Basislinienansatz und dient dazu, den Gesamtbeitrag der Koordinierungskomponenten durch Vergleich mit S1 und S2 zu quantifizieren.
+
+\subsection{S1 -- Lokale Vermeidungsschicht}
+\label{subsec:s1}
+
+S1 ergänzt S0 um eine reaktive, lokale Kollisionsvermeidungsschicht. Es werden drei Varianten untersucht, die sich ausschließlich in der verwendeten Vermeidungsmethode unterscheiden:
+
+\subsubsection{S1\_VO: Klassisches Geschwindigkeitshindernis}
+\label{subsubsec:s1_vo}
+
+S1\_VO implementiert das Velocity-Obstacle-Verfahren nach \citeauthor{fiorini1998} \cite{fiorini1998}. Für jeden Agenten~$A$ wird die Menge der kollisionsbehafteten Geschwindigkeiten entsprechend Gleichung~\eqref{eq:vo} berechnet. Die gewählte Ausweichgeschwindigkeit ist die Projektion der Wunschgeschwindigkeit auf den Rand des VO-Kegels:
+
+\begin{equation}
+    \mathbf{v}_A^* = \begin{cases}
+        \mathbf{v}^{\mathrm{pref}}_A & \text{wenn } \mathbf{v}^{\mathrm{pref}}_A \notin \mathrm{VO}^{\tau}_{A|B} \text{ für alle } B \\
+        \arg\min_{\mathbf{v} \notin \mathrm{VO}} \|\mathbf{v} - \mathbf{v}^{\mathrm{pref}}_A\| & \text{sonst}
+    \end{cases}
+    \label{eq:vo_choice}
+\end{equation}
+
+\subsubsection{S1\_RVO: Reziproke Geschwindigkeitshindernisse}
+\label{subsubsec:s1_rvo}
+
+S1\_RVO implementiert das RVO-Verfahren nach \citeauthor{vandenBerg2008rvo} \cite{vandenBerg2008rvo} gemäß Gleichung~\eqref{eq:rvo}. Durch die symmetrische Aufteilung der Ausweichverantwortung werden im Vergleich zu S1\_VO weichere Trajektorien erwartet.
+
+\subsubsection{S1\_ORCA: Optimale Reziproke Kollisionsvermeidung}
+\label{subsubsec:s1_orca}
+
+S1\_ORCA implementiert den ORCA-Algorithmus nach \citeauthor{vandenBerg2011orca} \cite{vandenBerg2011orca} gemäß den Gleichungen~\eqref{eq:orca_half} und~\eqref{eq:orca_opt}. Für jeden Agenten wird ein linears Programm gelöst, das die Wunschgeschwindigkeit unter den ORCA-Halbebenen aller sichtbaren Nachbarn projiziert. S1\_ORCA stellt den stärksten S1-Vertreter dar und bildet die Grundlage für S2.
+
+\subsection{S2 -- Globale Koordinierung}
+\label{subsec:s2}
+
+S2 ergänzt S1\_ORCA um zwei globale Koordinierungskomponenten:
+
+\subsubsection{Ungarische Aufgabenzuweisung}
+\label{subsubsec:hungarian_assign}
+
+Bei S2 werden Aufträge nicht nach FIFO, sondern durch Lösung des Zuweisungsproblems aus Gleichung~\eqref{eq:hungarian} vergeben. Die Kostenmatrix $C \in \mathbb{R}^{n \times m}$ wird in jedem Tick aus den aktuellen euklidischen Distanzen aller verfügbaren Roboter zu allen offenen Aufträgen berechnet:
+
+\begin{equation}
+    C_{ij} = \left\| \mathbf{p}_{r_i} - \mathbf{p}_{o_j} \right\|_2
+    \label{eq:cost_matrix}
+\end{equation}
+
+Das Ergebnis des Ungarischen Algorithmus liefert eine optimale Zuweisung $\sigma^*$, die die Gesamtsumme der Fahrtdistanzen minimiert. Bei asymmetrischen Matrizen ($n \neq m$) wird die Matrix durch Dummy-Einträge mit Kosten von 0 auf quadratische Form erweitert.
+
+\subsubsection{Tokenbasierte Korridorreservierung}
+\label{subsubsec:corridor_reservation}
+
+Das Korridorreservierungssystem implementiert eine einseitige Exklusivität für Korridorsegmente: Zu jedem Zeitpunkt darf ein Korridorsegment nur in einer einzigen Richtung von Agenten befahren werden. Ein Reservierungs-Token enthält folgende Felder:
+
+\begin{equation}
+    \text{Token} = (\text{Richtung}, \text{Agenten-ID}, \text{Zeitstempel})
+    \label{eq:token}
+\end{equation}
+
+Die Kapazitätsregel lautet: Pro Korridorsegment ist maximal eine Fahrtrichtung gleichzeitig aktiv. Agenten, die in die entgegengesetzte Richtung fahren möchten, erhalten ihre Reservierungsanfrage abgelehnt und warten, bis das Segment freigegeben wird. Die Freigabe erfolgt, wenn der letzte Agent, der das Token hält, das Segment verlassen hat.
+
+Das Reservierungssystem ist als Ring-Buffer-Tabelle implementiert: Jedes Korridorsegment hat einen festen Slot in der Tabelle, der den aktuellen Token sowie einen Zähler der aktiven Agenten enthält. Anfragen werden durch einen ROS-2-Service synchronisiert, der pro Tick ausgeführt wird.
+
+\section{Ablationsvarianten}
+\label{sec:ablation_variants}
+
+Zur quantitativen Isolation der Beiträge der Ungarischen Zuweisung und der Korridorreservierung werden zwei explizite Ablationsvarianten definiert:
+
+\begin{description}[leftmargin=3cm, style=nextline]
+    \item[S2\_NO\_HUN] ORCA + Korridorreservierung, FIFO-Zuweisung. Diese Variante ermöglicht die Isolation des Korridorreservierungs-Beitrags: Der Unterschied S2\_NO\_HUN vs. S1\_ORCA misst den reinen Reservierungseffekt; der Unterschied S2 vs. S2\_NO\_HUN misst den reinen Zuweisung-Effekt.
+    \item[S2\_NO\_RES] ORCA + Ungarische Zuweisung, keine Korridorreservierung. Diese Variante isoliert den Zuweisung-Beitrag ohne Reservierung: Der Unterschied S2\_NO\_RES vs. S1\_ORCA misst den reinen Zuweisungseffekt; der Unterschied S2 vs. S2\_NO\_RES misst den reinen Reservierungseffekt.
+\end{description}
+
+\section{Versuchsplanung}
+\label{sec:versuchsplanung}
+
+Das Versuchsdesign umfasst einen vollständigen faktoriellen Plan mit den Faktoren Karte, Lastpegel und Koordinierungsrichtlinie, ergänzt um spezifische Parametersweeups und Stresstest-Szenarien.
+
+\subsection{Hauptexperiment}
+\label{subsec:main_exp}
+
+Das Hauptexperiment folgt dem in Tabelle~\ref{tab:experiment_matrix} beschriebenen Design.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Versuchsmatrix des Hauptexperiments. Seeds pro Bedingung sind angegeben. S0, S1\_ORCA, S2, S2\_NO\_RES, S2\_NO\_HUN verwenden 10 Seeds; S1\_RVO und S1\_VO verwenden 5 Seeds.}
+    \label{tab:experiment_matrix}
+    \begin{tabularx}{\textwidth}{lXXX}
+        \toprule
+        \textbf{Richtlinie} & \textbf{Lastpegel low} & \textbf{Lastpegel mid} & \textbf{Lastpegel high} \\
+        \midrule
+        S0          & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds \\
+        S1\_VO      & 3 Karten × 5 Seeds  & 3 Karten × 5 Seeds  & 3 Karten × 5 Seeds  \\
+        S1\_RVO     & 3 Karten × 5 Seeds  & 3 Karten × 5 Seeds  & 3 Karten × 5 Seeds  \\
+        S1\_ORCA    & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds \\
+        S2          & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds \\
+        S2\_NO\_HUN & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds \\
+        S2\_NO\_RES & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds & 3 Karten × 10 Seeds \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Summe Hauptexperiment:} $(30 \cdot 5 + 30 \cdot 5 + 30 \cdot 10 \cdot 5) = 600$ Läufe (approx.)} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Ergänzende Experimente}
+\label{subsec:supp_exp}
+
+Zusätzlich zum Hauptexperiment werden folgende ergänzende Experimentsreihen durchgeführt:
+
+\begin{itemize}
+    \item \textbf{$\tau$-Sweep:} 60 Läufe mit Variation des ORCA-Vorausschauhorizonts $\tau \in \{1, 2, 3, 5, 7, 10\}$~s auf Karte~B, Lastpegel mid, 10 Seeds pro $\tau$-Wert.
+    \item \textbf{$dt$-Sweep:} 12 Läufe mit $dt \in \{0{,}100, 0{,}050, 0{,}025\}$~s auf Karte~A, Lastpegel high, S1\_ORCA und S2 (je 2 Seeds pro Bedingung).
+    \item \textbf{Engpasstest:} 25 Läufe auf Karte~D, Lastpegel high, alle 5 Hauptrichtlinien (5 Seeds).
+    \item \textbf{Burst-Last:} 10 Läufe auf Karte~B, Lastpegel mid, S1\_ORCA und S2 (5 Seeds je), burst-Poisson-Ankunftsprozess.
+    \item \textbf{Proaktives Routing:} 10 Läufe auf Karten A, B, C, Lastpegel mid, S2 mit aktiviertem proaktiven Umleiten (5 Seeds).
+    \item \textbf{Reproduzierbarkeitstests:} 2 unabhängige Durchläufe von A\_high\_S1\_ORCA\_seed42.
+\end{itemize}
+
+Die Gesamtzahl der Simulationsläufe beträgt \textbf{654}.
+
+\subsection{Lastpegel-Definition}
+\label{subsec:load_levels}
+
+Die drei Lastpegel unterscheiden sich in der mittleren Auftragsankunftsrate $\lambda$ (Aufträge pro Sekunde) und der initialen Roboteranzahl:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Definition der drei Lastpegel.}
+    \label{tab:load_levels}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Lastpegel} & \textbf{$\lambda$ (Auftr./s)} & \textbf{Roboteranzahl} & \textbf{Erwartete Auslastung} \\
+        \midrule
+        low  & 0,05 & 10 & $\approx 25\,\%$ \\
+        mid  & 0,20 & 20 & $\approx 60\,\%$ \\
+        high & 0,50 & 40 & $> 90\,\%$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Metriken}
+\label{sec:metriken}
+
+Zur umfassenden Bewertung der Koordinierungsrichtlinien werden zehn Leistungsmetriken erfasst, die in Tabelle~\ref{tab:metrics} zusammengefasst sind.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Überblick über alle verwendeten Leistungsmetriken.}
+    \label{tab:metrics}
+    \begin{tabularx}{\textwidth}{lXl}
+        \toprule
+        \textbf{Metrik} & \textbf{Definition} & \textbf{Einheit} \\
+        \midrule
+        Durchsatz               & Abgeschlossene Aufträge pro Stunde & ord/h \\
+        Auftragsabschlussrate   & Anteil abgeschlossener Aufträge an generierten & \% \\
+        Cycle-Time p50          & Medianzyklus-Zeit pro Auftrag & s \\
+        Cycle-Time p95          & 95. Perzentil der Zykluszeit & s \\
+        TTC\_p5                 & 5. Perzentil der Time-to-Collision & s \\
+        Kollisionszählung       & Harte Kollisionen (Überlappung $> 0$) pro Lauf & -- \\
+        Gridlock-Zählung        & Erkannte Deadlock-/Livelock-Episoden & -- \\
+        Produktive Auslastung   & Anteil der Zeit im Fahrmodus mit Payload & \% \\
+        Gini-Koeffizient        & Ungleichheit der Auslastungsverteilung & [0,1] \\
+        Frame-Time              & Berechnungszeit pro Simulationstick & ms \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Definitionen der Schlüsselmetriken}
+\label{subsec:metric_defs}
+
+\textbf{TTC\_p5 (Time-to-Collision, 5. Perzentil):} Für jedes Agentenpaar $(A, B)$ und jeden Tick wird die verbleibende Zeit bis zur Kollision unter der Annahme konstanter Geschwindigkeiten berechnet:
+
+\begin{equation}
+    \mathrm{TTC}_{AB} = \frac{-(\mathbf{p}_{AB} \cdot \mathbf{v}_{AB}) - \sqrt{(\mathbf{p}_{AB} \cdot \mathbf{v}_{AB})^2 - \|\mathbf{v}_{AB}\|^2(\|\mathbf{p}_{AB}\|^2 - (r_A + r_B)^2)}}{\|\mathbf{v}_{AB}\|^2}
+    \label{eq:ttc}
+\end{equation}
+
+wobei $\mathbf{p}_{AB} = \mathbf{p}_A - \mathbf{p}_B$ und $\mathbf{v}_{AB} = \mathbf{v}_A - \mathbf{v}_B$. TTC\_p5 ist das 5. Perzentil aller positiven TTC-Werte über alle Paare und alle Ticks eines Laufs. Ein kleines TTC\_p5 signalisiert häufige Beinah-Kollisionen und ist ein Sicherheitsrisikoindikator.
+
+\textbf{Gini-Koeffizient:} Der Gini-Koeffizient $G$ der Auslastungsverteilung über alle Roboter misst die Fairness der Aufgabenverteilung:
+
+\begin{equation}
+    G = \frac{\sum_{i=1}^{n} \sum_{j=1}^{n} |u_i - u_j|}{2n \sum_{i=1}^{n} u_i}
+    \label{eq:gini}
+\end{equation}
+
+wobei $u_i$ die produktive Auslastung von Roboter~$i$ über den gesamten Lauf bezeichnet. Ein Wert von $G = 0$ entspricht perfekter Gleichverteilung; $G = 1$ entspricht maximaler Ungleichheit.
+
+\textbf{Gridlock-Erkennung:} Eine Gridlock-Episode wird erkannt, wenn für einen Zeitraum von mindestens $\Delta t_{\text{gl}} = 10$~s alle Roboter im EXECUTE-Zustand (Auftrag aktiv, Sollgeschwindigkeit gesetzt) sind, aber die mittlere Geschwindigkeit unter $v_{\text{gl}} = 0{,}05$~m/s liegt. Zu beachten ist, dass S0 keinen separaten EXECUTE-Zustand unterscheidet und Roboter, die aufgrund von Kollisionen stationär sind, fälschlicherweise als wartend klassifiziert werden (Survivor-Bias, vgl. Abschnitt~\ref{sec:gridlock}).
+
+\section{Statistische Auswertung}
+\label{sec:statistik}
+
+\subsection{Bootstrap-Konfidenzintervalle}
+\label{subsec:bootstrap}
+
+Für alle Hauptmetriken werden nicht-parametrische Bootstrap-Konfidenzintervalle (95\,\%-KI) berechnet. Aus den $n$ Simulationsläufen pro Bedingung werden $B = 10.000$ Bootstrap-Stichproben mit Zurücklegen gezogen; das 2,5. und 97,5. Perzentil der Bootstrap-Verteilung des Medians bilden das KI. Dieser Ansatz macht keine Verteilungsannahmen und ist besonders geeignet für die here vorhandenen kleinen bis mittleren Stichprobengrößen ($n = 5$ bis $n = 10$).
+
+\subsection{Mann-Whitney-U-Test}
+\label{subsec:mannwhitney}
+
+Für paarweise Vergleiche zwischen Richtlinien wird der Mann-Whitney-U-Test (auch Wilcoxon-Rangsummentest) verwendet, da dieser keine Normalverteilung der Daten voraussetzt und für kleine Stichproben geeignet ist. Das Signifikanzniveau wird auf $\alpha = 0{,}05$ gesetzt. Bei multiplem Testen wird die Holm-Bonferroni-Korrektur angewendet, um die familienweise Fehlerrate (FWER) zu kontrollieren.
+
+\subsection{Effektgröße: Cliff's Delta}
+\label{subsec:cliffsd}
+
+Zur Quantifizierung der praktischen Bedeutsamkeit signifikanter Unterschiede wird Cliff's~$\delta$ als nicht-parametrische Effektgröße berechnet:
+
+\begin{equation}
+    \delta = \frac{|\{(x_i, y_j) : x_i > y_j\}| - |\{(x_i, y_j) : x_i < y_j\}|}{n_x \cdot n_y}
+    \label{eq:cliffs_delta}
+\end{equation}
+
+wobei $x_i$ die Werte der Bedingung~X und $y_j$ die Werte der Bedingung~Y sind. Cliff's~$\delta$ liegt im Intervall $[-1, +1]$: Werte nahe $\pm 1$ signalisieren vollständige Dominanz einer Bedingung über die andere; Werte nahe 0 bedeuten vollständige Überlappung der Verteilungen. Als Konvention werden $|\delta| < 0{,}147$ als vernachlässigbar, $0{,}147 \leq |\delta| < 0{,}330$ als klein, $0{,}330 \leq |\delta| < 0{,}474$ als mittel und $|\delta| \geq 0{,}474$ als groß eingestuft.
+
+\subsection{Holm-Bonferroni-Korrektur}
+\label{subsec:holm}
+
+Bei $m$ simultanen Tests werden die $p$-Werte in aufsteigender Reihenfolge sortiert. Der $k$-te (sortierte) $p$-Wert wird mit dem angepassten Signifikanzniveau $\alpha / (m - k + 1)$ verglichen. Diese Prozedur kontrolliert die FWER ohne die konservative Bonferroni-Methode zu übertreffen.

@@ -129,12 +129,14 @@ class AgentsDef:
 @dataclass
 class OrdersDef:
     rate:             float      = 30.0      # orders per hour
-    mode:             str        = "poisson" # "poisson" | "fixed_interval" | "burst"
+    mode:             str        = "poisson" # "poisson" | "fixed_interval" | "burst" | "bursty_poisson"
     pickup_stations:  List[int]  = field(default_factory=list)
     dropoff_stations: List[int]  = field(default_factory=list)
     burst_count:      int        = 10        # used when mode="burst"
     burst_time:       float      = 0.0       # sim seconds, used when mode="burst"
     fixed_interval:   float      = 120.0     # seconds, used when mode="fixed_interval"
+    burst_interval_s: float      = 20.0      # seconds between bursts, mode="bursty_poisson"
+    burst_n:          int        = 4         # orders per burst, mode="bursty_poisson"
 
     @classmethod
     def fromDict(cls, d: dict) -> "OrdersDef":
@@ -146,6 +148,8 @@ class OrdersDef:
             burst_count      = int(d.get("burst_count", 10)),
             burst_time       = float(d.get("burst_time", 0.0)),
             fixed_interval   = float(d.get("fixed_interval", 120.0)),
+            burst_interval_s = float(d.get("burst_interval_s", 20.0)),
+            burst_n          = int(d.get("burst_n", 4)),
         )
 
 
@@ -339,7 +343,7 @@ class ScenarioConfig:
                 f"agents.spawn_mode '{self.agents.spawn_mode}' not in {valid_modes}")
 
         # order mode validation
-        valid_order_modes = {"poisson", "fixed_interval", "burst"}
+        valid_order_modes = {"poisson", "fixed_interval", "burst", "bursty_poisson"}
         if self.orders.mode not in valid_order_modes:
             raise ValueError(
                 f"orders.mode '{self.orders.mode}' not in {valid_order_modes}")

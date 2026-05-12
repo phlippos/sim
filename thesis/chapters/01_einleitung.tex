@@ -1,0 +1,125 @@
+\chapter{Einleitung}
+\label{chap:einleitung}
+
+\section{Motivation und Problemstellung}
+\label{sec:motivation}
+
+Das globale E-Commerce-Volumen hat sich in den vergangenen zehn Jahren nahezu versechsfacht. Prognosen zufolge wird der Weltmarkt für Online-Handel bis zum Jahr 2027 ein Gesamtvolumen von mehr als sieben Billionen US-Dollar erreichen \cite{wurman2008kiva}. Diese Wachstumsdynamik stellt die Logistikbranche vor fundamentale Herausforderungen: Lagerkapazitäten müssen schneller skaliert werden als je zuvor, Lieferzeiten schrumpfen auf wenige Stunden, und die Variantenvielfalt der zu verwaltenden Artikelpositionen (Stock Keeping Units, SKUs) steigt exponentiell. Klassische manuelle Lagerkonzepte stoßen dabei an ihre physischen und wirtschaftlichen Grenzen.
+
+Als Antwort auf diese Anforderungen hat sich die robotergestützte Lagerautomatisierung als Schlüsseltechnologie etabliert. Bereits im Jahr 2012 setzte Amazon nach der Übernahme von Kiva Systems auf eine Flotte vollautonomer Regalsortierroboter, die innerhalb von Lagerhallen ganze Produktregale zu menschlichen Kommissionierstationen transportieren \cite{wurman2008kiva}. Das Kiva-System demonstrierte eindrücklich, dass der koordinierte Einsatz von Hunderten autonomer mobiler Roboter (\ac{AMR}) in einem gemeinsamen Raum möglich ist und zu erheblichen Produktivitätssteigerungen führt. Bis zum Jahr 2022 wurden in Amazon-Lagern weltweit mehr als 500.000 solcher Roboter eingesetzt, und zahlreiche weitere Unternehmen -- darunter Alibaba, JD.com, Ocado und DHL -- haben vergleichbare Systeme entwickelt oder eingeführt.
+
+Das zentrale technische Problem bei allen \ac{AMR}-Flotten ist die \textit{Koordinierung}: Wie navigieren mehrere Roboter gleichzeitig durch einen gemeinsamen Raum, ohne miteinander zu kollidieren, ohne sich gegenseitig zu blockieren und ohne einzelne Aufgaben ineffizient zu verteilen? Diese Frage, die sich in der Forschungsliteratur unter den Begriffen \textit{Multi-Agent Path Finding} (\ac{MAPF}), \textit{Multi-Robot Task Allocation} (\ac{MRTA}) und \textit{Collision Avoidance} zusammenfassen lässt, ist Gegenstand intensiver wissenschaftlicher Untersuchungen \cite{stern2019mapf}. Die Schwierigkeit liegt in der Kombination mehrerer voneinander abhängiger Teilprobleme:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Kollisionsvermeidung:} Jeder Roboter muss in Echtzeit auf die Bewegungen seiner Nachbarn reagieren und seine eigene Trajektorie so anpassen, dass keine physische Kollision eintritt. Bei hoher Roboterdichte steigt die Zahl der simultan zu berücksichtigenden Interaktionspartner quadratisch an.
+    \item \textbf{Deadlock- und Livelock-Vermeidung:} In topologisch eingeschränkten Umgebungen -- insbesondere in Gängen und Korridoren -- können Roboter in gegenseitige Blockaden geraten, die ohne externe Auflösung dauerhaft bestehen bleiben. Ein Livelock, bei dem alle beteiligten Roboter ständig in Bewegung sind, jedoch keinen Fortschritt erzielen, ist besonders schwer zu detektieren und zu beheben.
+    \item \textbf{Aufgabenzuweisung:} Die dynamische Verteilung neu eintreffender Aufträge auf verfügbare Roboter beeinflusst sowohl die individuelle Roboterauslastung als auch die globale Systemeffizienz. Suboptimale Zuweisungen erhöhen Leerfahrten und verschlechtern die Durchsatzmetrik.
+    \item \textbf{Skalierbarkeit:} Mit steigender Roboteranzahl wächst der Koordinierungsaufwand in der Regel überlinear. Für Echtzeitsysteme mit Reaktionszeiten im Bereich von Millisekunden ist die Rechenkomplexität der eingesetzten Algorithmen daher von zentraler Bedeutung.
+    \item \textbf{Robustheit gegenüber Unsicherheiten:} Reale Systeme müssen mit stochastischen Auftragsankunftsprozessen, unerwarteten Hindernissen und Sensorfehlern umgehen. Die Koordinierungsstrategie muss unter diesen Bedingungen stabil und vorhersagbar bleiben.
+\end{itemize}
+
+\subsection{Stand der Lagerautomatisierung}
+
+Die Automatisierung von Lagerprozessen hat in den vergangenen zwei Jahrzehnten eine tiefgreifende Transformation erfahren. Während frühe automatisierte Systeme auf starren Fahrspuren (Automated Guided Vehicles, \ac{AGV}) und zentralisierter Routenplanung beruhten, erlauben moderne \ac{AMR}-Systeme eine flexible, dezentrale Navigation auf Basis von Onboard-Sensorik und verteilter Kommunikation.
+
+Die Architektur moderner Lagerrobotersysteme lässt sich typischerweise in drei Schichten unterteilen: Eine \textit{strategische Schicht} plant die Aufgabenverteilung auf Stunden- bis Tages-Horizont; eine \textit{taktische Schicht} koordiniert die Pfadplanung und Kollisionsvermeidung auf Sekunden-Horizont; eine \textit{reaktive Schicht} implementiert lokale Ausweichmanöver auf Millisekunden-Horizont. Die Interaktion dieser Schichten ist komplex: Entscheidungen der strategischen Schicht schaffen Vorbedingungen, die die taktische Schicht einschränken, während reaktive Manöver die Gültigkeit taktischer Pfadpläne gefährden können.
+
+Der vorliegenden Arbeit liegt ein Koordinierungsproblem zugrunde, das alle drei Schichten berührt: Die Aufgabenzuweisung (strategisch/taktisch), die Kollisionsvermeidung (taktisch/reaktiv) und die Korridorreservierung (taktisch). Durch eine systematische Ablationsstudie wird untersucht, welchen Beitrag jede Schicht zum Gesamtsystemdurchsatz leistet.
+
+\subsection{Motivation für Ablationsstudien}
+
+Trotz umfangreicher Forschungsaktivitäten fehlt es bislang an systematischen \textit{Ablationsstudien}, die den individuellen Beitrag einzelner Koordinierungskomponenten -- also Kollisionsvermeidung, Aufgabenzuweisung und Reservierungsmechanismen -- in einer gemeinsamen, kontrollierten Simulationsumgebung isolieren. Viele veröffentlichte Arbeiten evaluieren eine Gesamtsystemlösung, ohne den Einfluss der einzelnen Bestandteile transparent zu machen. Damit bleibt unklar, welche Komponente tatsächlich für eine beobachtete Leistungsverbesserung verantwortlich ist.
+
+Diese Intransparenz hat mehrere negative Konsequenzen:
+
+\begin{enumerate}
+    \item Implementierungsteams in der Industrie können nicht fundiert entscheiden, welche Komponenten in ihrer spezifischen Lagerumgebung von Nutzen sind und welche einen hohen Implementierungsaufwand ohne messbaren Durchsatzgewinn verursachen.
+    \item Forschungsarbeiten, die einen neuen Gesamtansatz vorschlagen, können nicht nachweisen, ob der beobachtete Gewinn auf die neue Kernidee zurückzuführen ist oder auf eine Nebenwirkung eines anderen Systembestandteils.
+    \item Die Übertragbarkeit von Ergebnissen auf andere Szenarien (andere Karten, Lastprofile, Flottengrößen) bleibt unklar, wenn die kausal wirksamen Komponenten nicht identifiziert sind.
+\end{enumerate}
+
+Die vorliegende Arbeit adressiert diese Lücke durch einen experimentellen Vergleich dreier abgestufter Koordinierungsrichtlinien -- S0, S1 und S2 -- in einer deterministischen ROS-2-Simulationsumgebung mit insgesamt 654 Läufen. Die Richtlinien werden so konstruiert, dass jede Ausbaustufe genau eine zusätzliche Komponente gegenüber der vorherigen einführt, sodass der Beitrag jeder Komponente kausal isoliert werden kann.
+
+\subsection{Überblick über die untersuchten Koordinierungsrichtlinien}
+
+Die in dieser Arbeit untersuchten Richtlinien sind wie folgt definiert:
+
+\begin{description}[leftmargin=2cm, style=nextline]
+    \item[S0] Basisrichtlinie: Vorausberechnung eines stationären Flow-Fields mittels Reverse-Dijkstra, Auftragszuweisung nach dem \ac{FIFO}-Prinzip, keine aktive Kollisionsvermeidung. Diese Richtlinie dient als untere Schranke der Systemperformanz und repräsentiert den einfachsten denkbaren Ansatz zur Lagerrobotik-Koordinierung.
+    \item[S1] Lokale Vermeidungsschicht: Ergänzung von S0 um reaktive Kollisionsvermeidung. Es werden drei Varianten untersucht: S1\_VO (klassisches Geschwindigkeitshindernis nach \citeauthor{fiorini1998} \cite{fiorini1998}), S1\_RVO (reziproke Geschwindigkeitshindernisse nach \citeauthor{vandenBerg2008rvo} \cite{vandenBerg2008rvo}) und S1\_ORCA (optimale reziproke Kollisionsvermeidung nach \citeauthor{vandenBerg2011orca} \cite{vandenBerg2011orca}).
+    \item[S2] Globale Koordinierung: Ergänzung von S1\_ORCA um zwei weitere Komponenten: (1) Ungarische Aufgabenzuweisung zur globalen Kostenminimierung nach \citeauthor{kuhn1955hungarian} \cite{kuhn1955hungarian} und (2) ein token-basiertes Korridorreservierungssystem zur proaktiven Konfliktvermeidung.
+\end{description}
+
+Zusätzlich werden zwei Ablationsvarianten von S2 untersucht:
+\begin{itemize}
+    \item \textbf{S2\_NO\_HUN:} S2 ohne Ungarische Zuweisung (ORCA + Reservierung, FIFO-Zuweisung)
+    \item \textbf{S2\_NO\_RES:} S2 ohne Korridorreservierung (ORCA + Ungarische Zuweisung)
+\end{itemize}
+
+\section{Forschungsfragen}
+\label{sec:forschungsfragen}
+
+Aus der beschriebenen Problemstellung leiten sich drei zentrale Forschungsfragen ab:
+
+\begin{description}[leftmargin=1.5cm, style=nextline]
+    \item[\textbf{F1}] \textit{Welche lokale Kollisionsvermeidungsstrategie (VO, RVO oder ORCA) erzielt den höchsten Systemdurchsatz bei gleichzeitig akzeptabler Sicherheitsmarge?}
+
+    Diese Frage zielt auf den Vergleich der drei Varianten der S1-Richtlinie ab. Von besonderem Interesse ist dabei nicht nur die Durchsatzmetrik, sondern auch das Sicherheitsverhalten, gemessen am fünften Perzentil der Time-to-Collision (TTC\_p5). Gemäß der theoretischen Analyse ist zu erwarten, dass die stärker reziproken Verfahren (RVO, ORCA) sowohl höhere Durchsatzwerte als auch bessere Sicherheitsmargen erzielen. Es muss jedoch überprüft werden, ob dieser Vorteil statistisch signifikant und unter allen Lastbedingungen robust ist. Insbesondere stellt sich die Frage, ob ORCA durch seine Halbebenenformulierung und die konvexe Optimierungsstruktur einen messbaren Vorteil gegenüber der einfacheren RVO-Symmetrisierung erzielt.
+
+    \item[\textbf{F2}] \textit{Welchen Beitrag leisten die Ungarische Aufgabenzuweisung bzw. die Korridorreservierung unabhängig voneinander zum Systemdurchsatz?}
+
+    Diese Frage wird durch den direkten Vergleich von S2, S2\_NO\_HUN und S2\_NO\_RES beantwortet. Ziel ist eine quantitative Isolation der Beiträge beider Komponenten. Die Arbeitshypothese lautet, dass die Ungarische Zuweisung den dominierenden Beitrag leistet, da sie das globale Kostenminimum der Auftragsverteilung anstrebt und damit Leerfahrten reduziert, während die Reservierung primär in topologisch eingeschränkten Szenarien wirksam wird. Diese Hypothese wird anhand der Ergebnisse auf drei Karten mit unterschiedlichem Korridoranteil überprüft.
+
+    \item[\textbf{F3}] \textit{Unter welchen topologischen und laststochastischen Bedingungen ist die S2-Koordinierung gegenüber S1\_ORCA statistisch signifikant überlegen?}
+
+    Diese Frage adressiert die Abhängigkeit des beobachteten Leistungsvorteils von der Kartengeometrie und dem Laststochastikmodell. Es wird untersucht, ob S2 auf allen Karten und Lastniveaus überlegen ist oder ob die Vorteile auf bestimmte topologische Konstellationen -- insbesondere Engpassgeometrien -- beschränkt sind. Von besonderer Bedeutung ist dabei die Analyse von Karte~D mit 94\,\% Korridorabdeckung als extremes Engpassszenario. Zur Beantwortung werden Mann-Whitney-U-Tests mit Holm-Bonferroni-Korrektur eingesetzt; die praktische Bedeutsamkeit der Unterschiede wird durch Cliff's-Delta-Effektgrößen quantifiziert.
+\end{description}
+
+\section{Wissenschaftliche Beiträge}
+\label{sec:beitraege}
+
+Die vorliegende Arbeit leistet die folgenden wissenschaftlichen Beiträge:
+
+\begin{enumerate}[leftmargin=*, label=\arabic*.]
+    \item \textbf{Formale Ablationsstudie mit kausalem Komponentenvergleich:} Durch den sequenziellen Aufbau der Richtlinien S0 $\rightarrow$ S1 $\rightarrow$ S2 sowie die expliziten Ablationsvarianten S2\_NO\_HUN und S2\_NO\_RES wird der Beitrag jeder Koordinierungskomponente kausal isoliert. Quantitativ wird gezeigt, dass die Ungarische Zuweisung für rund 95\,\% des Durchsatzgewinns von S2 gegenüber S1\_ORCA verantwortlich ist, die Korridorreservierung hingegen in topologisch offenen Umgebungen einen nur marginalen, in Engpassszenarien jedoch kritischen Beitrag leistet.
+
+    \item \textbf{Nachweis einer zeitschrittbedingten Instabilität in ORCA:} Es wird experimentell nachgewiesen, dass der ORCA-Algorithmus bei einem Integrationszeitschritt von $dt = 0{,}025$\,s eine reziproke Schwingungsinstabilität aufweist, die zu einer drastischen Zunahme harter Kollisionen führt (848 Kollisionen/Lauf, gegenüber 0 bei $dt = 0{,}050$\,s). S2 erweist sich gegenüber dieser Instabilität als immun, da die Korridorreservierung eine räumliche Trennung der Agenten bewirkt, bevor die kritische Annäherungsdistanz erreicht wird.
+
+    \item \textbf{Quantifizierung des Engpass-Livezustands:} Auf Karte~D mit 94\,\% Korridorabdeckung kollabiert S1\_ORCA in einem Live-Lock-Zustand mit null Aufträgen pro Stunde bei gleichzeitig hoher Auslastung von 77\,\%. S2 hingegen erzielt durch die Korridorreservierung 120~Aufträge/Stunde. Dieser Befund belegt empirisch die Notwendigkeit globaler Koordinierungsmechanismen in topologisch eingeschränkten Umgebungen und zeigt, dass die Reservierung in solchen Szenarien nicht als optionale Erweiterung, sondern als notwendige Systemkomponente zu betrachten ist.
+
+    \item \textbf{Charakterisierung stoßartiger Nachfrage:} Durch Vergleich von Poisson- und Burst-Poisson-Lastmodellen auf Karte~B wird gezeigt, dass der S2-Vorteil gegenüber S1\_ORCA räumlicher, nicht temporaler Natur ist. Burst-Aufträge entstehen in räumlich konzentrierten Quellen; die Ungarische Zuweisung exploitiert diese Konzentration durch optimale Roboterauswahl. Dieser Befund hat unmittelbare Konsequenzen für die Systemauslegung: Betreiber mit bursty Lastprofilen profitieren primär von globaler Aufgabenzuweisung, nicht von zeitlicher Lastpufferung.
+
+    \item \textbf{Statistische Rigorosität durch Mehrfach-Seeding und nichtparametrische Tests:} Alle zentralen Vergleiche werden mit bis zu zehn Simulationsseeds durchgeführt, und die Schlussfolgerungen werden durch Bootstrap-Konfidenzintervalle, Mann-Whitney-U-Tests und Cliff's-Delta-Effektgrößen abgesichert. Die vollständige Deterministik der Simulationsumgebung wird durch SHA-256-Prüfsummenvergleich zweier unabhängiger Läufe verifiziert. Dies erlaubt die explizite Unterscheidung statistisch signifikanter Unterschiede von zufälligen Variationen und macht alle 654 Simulationsläufe vollständig reproduzierbar.
+\end{enumerate}
+
+\section{Aufbau der Arbeit}
+\label{sec:aufbau}
+
+Die vorliegende Arbeit gliedert sich wie folgt:
+
+\textbf{Kapitel~\ref{chap:literatur} -- Literaturübersicht} gibt einen umfassenden Überblick über den Stand der Forschung in den relevanten Teilgebieten. Behandelt werden: Geschwindigkeitshindernis-Algorithmen (VO, RVO, ORCA, HRVO, B-ORCA, ClearPath), Multi-Agenten-Pfadplanung (MAPF-Definitionen, CBS, WHCA*, Lebenslanges MAPF, APF-MAPF, Engpassnavigation, Push-and-Swap), Roboteraufgabenzuweisung (Ungarische Methode, MRTA-Übersicht, lagerspezifische Zuweisung), kommerzielle Lagerrobotiksysteme (Kiva), Navigationsmethoden (Flow-Field, D*~Lite) sowie die eingesetzte Middleware ROS~2. Das Kapitel schließt mit einer Tabelle, die bestehende Ansätze strukturiert vergleicht und die Forschungslücke der vorliegenden Arbeit präzisiert.
+
+\textbf{Kapitel~\ref{chap:methode} -- Methode} beschreibt die Simulationsumgebung (ROS~2 Humble, WorldServer-Architektur, Physikparameter), die Kartengestaltung (vier Karten mit Korridoranalyse), die formale Definition der Koordinierungsrichtlinien S0, S1 und S2 einschließlich der Ablationsvarianten, das Versuchsdesign mit seinen 654 Simulationsläufen sowie die verwendeten Leistungsmetriken und statistischen Auswertungsverfahren (Bootstrap-KI, Mann-Whitney, Holm-Bonferroni, Cliff's Delta).
+
+\textbf{Kapitel~\ref{chap:ergebnisse} -- Ergebnisse} präsentiert die Ergebnisse aller 14 Analyseabschnitte: Hauptdurchsatz (Abschnitt~4.1), TTC-Sicherheitsanalyse (4.2), Gridlock-Analyse (4.3), Auftragszykluszeit (4.4), Fairness und Auslastung (4.5), Laufzeitanalyse (4.6), Komponentenisolierung (4.7), statistische Signifikanztests (4.8), zeitliche Durchsatzentwicklung (4.9), $dt$-Sensitivitätsanalyse (4.10), Engpassstresstest (4.11), Robustheit gegenüber stoßartiger Last (4.12), proaktives Umleiten (4.13) sowie Verkehrsdichte- und Trajektorienanalysen (4.14--4.15). Jeder Abschnitt integriert eine oder mehrere Abbildungen und interpretiert die Ergebnisse im Kontext der Forschungsfragen.
+
+\textbf{Kapitel~\ref{chap:zusammenfassung} -- Zusammenfassung und Ausblick} fasst die fünf zentralen wissenschaftlichen Beiträge zusammen, diskutiert die Einschränkungen der Studie (fehlende Hardware-Validierung, begrenzte Simulationsdauer, keine SOTA-Baseline) und gibt sieben konkrete Empfehlungen für zukünftige Forschungsrichtungen (WHCA*-basierte Reservierung, automatische $\tau$-Anpassung, Hardware-Deployment, Staustrafen-Rekalibrierung, CBS/PIBT-Vergleich, heterogene Flotten, Batteriemodell-Integration).
+
+\textbf{Anhang~A} enthält den Reproduzierbarkeitsnachweis (SHA-256-Prüfsummen, vollständige Befehlsliste für alle 654 Läufe), ein Beispiel-Szenariokonfigurationsfile im YAML-Format sowie den vollständigen Pseudocode der implementierten Algorithmen (ORCA-Solver, Ungarische Zuweisung, Korridorreservierung) und detaillierte Metriktabellen.
+
+Im gesamten Verlauf dieser Arbeit werden folgende typografische Konventionen verwendet: Skalare werden kursiv gesetzt ($v$, $\tau$), Vektoren fett-kursiv ($\mathbf{v}$, $\mathbf{p}$), Mengen in Kalligrafie ($\mathcal{V}$, $\mathcal{A}$). Algorithmusbezeichnungen und Metriken werden in Kurzform gesetzt (ORCA, S1\_ORCA, TTC\_p5). Alle Durchsatzwerte sind in Aufträgen pro Stunde (ord/h) angegeben; alle Zeitangaben in Sekunden (s), sofern nicht anders vermerkt. Konfidenzintervalle sind stets als 95\,\%-Bootstrap-KI zu verstehen, sofern nicht anders angegeben.
+
+\subsection{Hinweis zur Terminologie}
+
+In der deutschen Robotikforschung existiert keine einheitliche Übersetzung für alle verwendeten Fachbegriffe. In der vorliegenden Arbeit werden folgende Übersetzungsentscheidungen getroffen:
+
+\begin{itemize}
+    \item \textit{Velocity Obstacle} / \textit{Reciprocal Velocity Obstacle} / \textit{ORCA}: Diese Begriffe werden im Original belassen, da keine etablierten deutschen Äquivalente existieren. Das Akronymverzeichnis enthält die Vollformen.
+    \item \textit{Multi-Agent Path Finding (MAPF)}: Wird als \textit{Multi-Agenten-Pfadplanung} übersetzt; das Akronym MAPF wird beibehalten.
+    \item \textit{Throughput}: Wird konsequent als \textit{Durchsatz} übersetzt.
+    \item \textit{Gridlock}: Wird als \textit{Gridlock} im Original belassen; \textit{Deadlock} und \textit{Livelock} werden entsprechend verwendet.
+    \item \textit{Flow-Field}: Wird als Kompositum \textit{Flow-Field} im Original belassen, da kein prägnantes deutsches Äquivalent existiert.
+    \item \textit{Seed}: Im Kontext der Pseudozufallszahlgenerierung wird \textit{Seed} im Original belassen.
+\end{itemize}
+
+Diese terminologischen Entscheidungen sichern die Anschlussfähigkeit an die internationale Fachliteratur und erleichtern die Nachverfolgbarkeit der zitierten Quellen.

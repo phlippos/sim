@@ -1,0 +1,264 @@
+\chapter{Literaturübersicht}
+\label{chap:literatur}
+
+Dieses Kapitel gibt einen systematischen Überblick über die für die vorliegende Arbeit relevante Forschungsliteratur. Zunächst werden die Grundlagen der Kollisionsvermeidung mit Geschwindigkeitshindernissen erläutert, gefolgt von Multi-Agenten-Pfadplanungsverfahren, Methoden zur Roboteraufgabenzuweisung, kommerziellen Lagerrobotiksystemen, Navigationsmethoden sowie der eingesetzten Middleware ROS~2. Das Kapitel schließt mit einer Einordnung bestehender Ansätze und der Identifikation der Forschungslücke, welche die vorliegende Arbeit adressiert.
+
+\section{Kollisionsvermeidung mit Geschwindigkeitshindernissen}
+\label{sec:vo_literatur}
+
+Die Familie der Geschwindigkeitshindernis-Algorithmen (Velocity Obstacles, VO) bildet die theoretische Grundlage der in dieser Arbeit eingesetzten Kollisionsvermeidungsschicht. Im Folgenden werden die zentralen Verfahren in chronologischer Entwicklungsreihenfolge vorgestellt.
+
+\subsection{Velocity Obstacle (VO)}
+\label{subsec:vo}
+
+Das Konzept des Geschwindigkeitshindernisses wurde von \citeauthor{fiorini1998} \cite{fiorini1998} als eine der grundlegendsten Methoden zur Bewegungsplanung in dynamischen Umgebungen eingeführt. Die Kernidee besteht darin, denjenigen Teil des Geschwindigkeitsraums zu identifizieren, der zu einer zukünftigen Kollision zwischen Agent~$A$ und einem bewegten Hindernis~$B$ führen würde, wenn $A$ seine aktuelle Geschwindigkeit beibehält.
+
+Formal ist das Geschwindigkeitshindernis $\mathrm{VO}^{\tau}_{A|B}$ mit Zeitschnitt $\tau$ definiert als die Menge aller Geschwindigkeiten $\mathbf{v}_A$, für die eine Kollision innerhalb der Zeit $\tau$ eintreten würde:
+
+\begin{equation}
+    \mathrm{VO}^{\tau}_{A|B} = \left\{ \mathbf{v}_A \;\middle|\; \exists\, t \in [0, \tau] : \left\| (\mathbf{p}_A - \mathbf{p}_B) + t(\mathbf{v}_A - \mathbf{v}_B) \right\| < r_A + r_B \right\}
+    \label{eq:vo}
+\end{equation}
+
+Dabei bezeichnen $\mathbf{p}_A, \mathbf{p}_B \in \mathbb{R}^2$ die aktuellen Positionen der Agenten, $\mathbf{v}_A, \mathbf{v}_B \in \mathbb{R}^2$ die jeweiligen Geschwindigkeiten und $r_A, r_B > 0$ die Kollisionsradien. Eine kollisionsfreie Geschwindigkeit ist diejenige, die nicht in $\mathrm{VO}^{\tau}_{A|B}$ liegt. In der geometrischen Interpretation stellt $\mathrm{VO}^{\tau}_{A|B}$ eine kegelförmige Region im Geschwindigkeitsraum dar, deren Spitze auf $\mathbf{v}_B$ liegt und deren Öffnungswinkel durch die Summe der Radien $r_A + r_B$ und die relative Position bestimmt wird.
+
+\citeauthor{fiorini1998} zeigen, dass dieser Ansatz für kreisförmige Agenten und lineare Hindernisbewegungen in konstanter Zeit ausgewertet werden kann und damit für Echtzeitsysteme geeignet ist. Das Verfahren ist jedoch symmetrisch: Beide Agenten tragen alleine die volle Ausweichverantwortung, was bei mehreren Agenten zu Oszillationen führen kann, da jeder Agent davon ausgeht, dass der andere seine Geschwindigkeit beibehält. Für die vorliegende Arbeit stellt VO die Variante S1\_VO dar und dient als einfachste Kollisionsvermeidungsreferenz.
+
+\subsection{Reciprocal Velocity Obstacle (RVO)}
+\label{subsec:rvo}
+
+Um die Oszillationsproblematik des klassischen VO zu überwinden, führten \citeauthor{vandenBerg2008rvo} \cite{vandenBerg2008rvo} das Konzept des \textit{Reciprocal Velocity Obstacle} (RVO) ein. Die Grundidee besteht darin, dass beide interagierenden Agenten die Ausweichverantwortung gleichmäßig aufteilen: Jeder Agent weicht nur um den halben notwendigen Betrag aus, in der Erwartung, dass der andere Agent ebenfalls um den entsprechenden Betrag ausweicht.
+
+Formal wird das RVO als Verschiebung des VO um den Mittelwert der aktuellen Geschwindigkeiten definiert:
+
+\begin{equation}
+    \mathrm{RVO}^{\tau}_{A|B} = \left\{ \mathbf{v}_A \;\middle|\; 2\mathbf{v}_A - \mathbf{v}_B \in \mathrm{VO}^{\tau}_{A|B} \right\} = \frac{1}{2}\mathbf{v}_B \oplus \mathrm{VO}^{\tau}_{A|B}
+    \label{eq:rvo}
+\end{equation}
+
+Dabei bezeichnet $\oplus$ die Minkowski-Summe. Geometrisch ist das RVO der um $\frac{1}{2}\mathbf{v}_B$ verschobene VO-Kegel. Durch diese Symmetrisierung vermeidet das Verfahren die für reine VO-Systeme typischen Zick-Zack-Trajektorien. \citeauthor{vandenBerg2008rvo} belegen durch Simulationsexperimente, dass RVO zu weicheren, direkteren Trajektorien führt und in Multi-Agenten-Szenarien deutlich seltener zu Oszillationen neigt als das klassische VO.
+
+Ein Nachteil des Verfahrens liegt darin, dass die Symmetrieannahme -- beide Agenten weichen gleich weit aus -- in der Praxis nicht immer zutrifft, insbesondere wenn Agenten unterschiedliche Prioritäten oder Kinematikbeschränkungen haben. Dennoch stellt RVO (als Variante S1\_RVO) einen wichtigen Zwischenschritt auf dem Weg zu ORCA dar und wird in der vorliegenden Arbeit als Vergleichsbedingung eingesetzt.
+
+\subsection{Optimal Reciprocal Collision Avoidance (ORCA)}
+\label{subsec:orca}
+
+Das Verfahren der \textit{Optimal Reciprocal Collision Avoidance} (ORCA) wurde von \citeauthor{vandenBerg2011orca} \cite{vandenBerg2011orca} als mathematisch strenge Erweiterung des RVO-Konzepts entwickelt. ORCA formuliert das Kollisionsvermeidungsproblem als konvexe Optimierung im Geschwindigkeitsraum: Jeder Agent wählt diejenige Geschwindigkeit, die seiner Wunschgeschwindigkeit am nächsten liegt und gleichzeitig garantiert kollisionsfrei ist, unter der Annahme, dass alle anderen Agenten gleichartig vorgehen.
+
+Für jeden Agentenpaar $(A, B)$ wird eine halbebenenförmige Einschränkung im Geschwindigkeitsraum definiert:
+
+\begin{equation}
+    \mathrm{ORCA}^{\tau}_{A|B} = \left\{ \mathbf{v} \;\middle|\; (\mathbf{v} - \mathbf{v}^{\mathrm{opt}}_{A|B}) \cdot \hat{\mathbf{n}}_{A|B} \geq 0 \right\}
+    \label{eq:orca_half}
+\end{equation}
+
+Dabei ist $\mathbf{v}^{\mathrm{opt}}_{A|B}$ der nächste Geschwindigkeitsvektor auf dem Rand des VO-Kegels zur aktuellen relativen Geschwindigkeit, und $\hat{\mathbf{n}}_{A|B}$ ist der nach außen zeigende Normalenvektor. Die zulässige Geschwindigkeit des Agenten~$A$ ist dann die Lösung des quadratischen Programms:
+
+\begin{equation}
+    \mathbf{v}_A^* = \arg\min_{\mathbf{v}} \left\| \mathbf{v} - \mathbf{v}^{\mathrm{pref}}_A \right\|^2 \quad \text{s.t.} \quad \mathbf{v} \in \bigcap_{B \neq A} \mathrm{ORCA}^{\tau}_{A|B}
+    \label{eq:orca_opt}
+\end{equation}
+
+Die Lösung dieses Problems entspricht der Projektion der Wunschgeschwindigkeit $\mathbf{v}^{\mathrm{pref}}_A$ auf den Schnitt aller Halbebenen, was in $O(n)$-Zeit durch den ORCA-LP-Solver bewerkstelligt werden kann \cite{vandenBerg2011orca}. Zentrales Theorem des ORCA-Ansatzes ist die Kollisionsfreiheitsgarantie: Wenn alle Agenten ORCA korrekt anwenden, ist das resultierende Bewegungsmuster für alle Agenten kollisionsfrei.
+
+\citeauthor{vandenBerg2011orca} validieren ORCA in Szenarien mit bis zu 1000 simultanen Agenten und zeigen, dass das Verfahren auch bei sehr hoher Agentendichte flüssige, kollisionsfreie Bewegungen produziert. Für die vorliegende Arbeit stellt S1\_ORCA den stärksten Vertreter der lokalen Vermeidungsschicht dar und bildet die Grundlage für die vollständige S2-Richtlinie. Gleichzeitig wird untersucht, ob ORCA auch unter ungünstigen Integrationsbedingungen (großer Zeitschritt $dt$) stabil bleibt.
+
+\subsection{Hybrid Reciprocal Velocity Obstacle (HRVO)}
+\label{subsec:hrvo}
+
+\citeauthor{snape2011hrvo} \cite{snape2011hrvo} schlugen das \textit{Hybrid Reciprocal Velocity Obstacle} (HRVO) als Kompromiss zwischen VO und RVO vor. Der Ansatz kombiniert die sicheren Seiten beider Kegel: Der HRVO-Kegel wird so konstruiert, dass er stets kollisionsfreie Geschwindigkeiten enthält (wie VO), aber durch die Einbeziehung der reziproken Komponente (wie RVO) oszillationsresistenter ist. Formal wird HRVO als Vereinigung des symmetrischen Teils von VO und des asymmetrischen Teils von RVO gebildet.
+
+\citeauthor{snape2011hrvo} demonstrieren in Experimenten mit bis zu 16 Agenten auf engem Raum, dass HRVO sowohl weniger Kollisionen als VO als auch weniger Oszillationen als RVO aufweist. Das Verfahren ist besonders dann vorteilhaft, wenn Agenten unterschiedliche Prioritäten haben oder ihre Geschwindigkeiten stark variieren. Im Rahmen der vorliegenden Arbeit wird HRVO nicht als eigenständige S1-Variante implementiert, dient jedoch als theoretische Referenz bei der Diskussion der Vor- und Nachteile der einzelnen Vermeidungsverfahren.
+
+\subsection{B-ORCA: Nichtholonome Erweiterung}
+\label{subsec:borca}
+
+Alle bisher genannten Verfahren setzen holonome Agenten voraus, die sich in jede beliebige Richtung mit beliebiger Geschwindigkeit bewegen können. Für reale Lagerroboter, die häufig als differentialgetriebene oder ackermann-gelenkte Fahrzeuge ausgeführt sind, ist diese Annahme verletzt. \citeauthor{alonsoMora2013borca} \cite{alonsoMora2013borca} erweiterten ORCA auf nichtholonome Fahrzeuge (car-like robots) durch eine Linearisierung der Fahrkinematik um den aktuellen Zustand und eine anschließende Projektion der ORCA-Halbebene auf den kinematisch erreichbaren Geschwindigkeitsraum.
+
+Das resultierende B-ORCA-Verfahren behält die quadratische Programmierformulierung von ORCA bei, ergänzt jedoch einen linearen Kinematikterm. Experimente mit bis zu acht autonomen Fahrzeugen belegen, dass das Verfahren kollisionsfreie Bewegung mit realistischer Kinematik ermöglicht. Für die vorliegende Arbeit ist B-ORCA insofern relevant, als die simulierten Lagerroboter als kreisförmige holonome Agenten modelliert werden, womit der Standard-ORCA-Algorithmus direkt anwendbar ist. Eine zukünftige Erweiterung auf nichtholonome Hardware-Plattformen würde jedoch eine B-ORCA-artige Anpassung erfordern.
+
+\subsection{ClearPath: Hochparallele Kollisionsvermeidung}
+\label{subsec:clearpath}
+
+\citeauthor{guy2012clearpath} \cite{guy2012clearpath} stellten ClearPath vor, eine GPU-parallelisierte Implementierung des ORCA-Algorithmus für Echtzeit-Mehragentensimulationen. Das Verfahren nutzt die massive Parallelisierbarkeit moderner Grafikprozessoren, um die paarweise Berechnung der ORCA-Halbebenen für Szenarien mit Tausenden von Agenten in Echtzeit durchzuführen. \citeauthor{guy2012clearpath} zeigen, dass ClearPath bei 10.000 simultanen Agenten Berechnungszeiten im Bereich von 10~ms erreicht.
+
+Für die vorliegende Arbeit ist ClearPath vor allem als Skalierungsreferenz relevant: Die verwendeten Simulationsszenarien umfassen maximal 50 Roboter, sodass der Standard-CPU-ORCA-Algorithmus das Rechenbudget von 100~ms pro Simulationsschritt bei weitem nicht ausschöpft. ClearPath zeigt jedoch, dass das VO/ORCA-Paradigma prinzipiell auf Flotten von industriellem Ausmaß skaliert werden kann.
+
+\section{Multi-Agenten-Pfadplanung (MAPF)}
+\label{sec:mapf_literatur}
+
+Während die Geschwindigkeitshindernis-Methoden reaktive, lokale Kollisionsvermeidung ohne globale Koordinierung ermöglichen, zielt das Forschungsfeld der Multi-Agenten-Pfadplanung (MAPF) auf die Berechnung optimaler oder suboptimaler kollisionsfreier Pfade für alle Agenten gemeinsam ab.
+
+\subsection{Definitionen und Varianten}
+\label{subsec:mapf_def}
+
+\citeauthor{stern2019mapf} \cite{stern2019mapf} geben eine formale, breite Definition des MAPF-Problems und systematisieren die wichtigsten Varianten. Das klassische MAPF-Problem besteht darin, für $n$ Agenten auf einem Graphen $G = (V, E)$ kollisionsfreie Pfade von ihren Startknoten zu ihren Zielknoten zu berechnen, so dass eine Kostenfunktion -- typischerweise die Summe der Pfadlängen (Makespan oder Sum-of-Costs) -- minimiert wird.
+
+Wichtige Varianten umfassen:
+\begin{itemize}
+    \item \textbf{Anonymes MAPF:} Agenten sind austauschbar; beliebige Agentin-Ziel-Zuordnungen sind erlaubt.
+    \item \textbf{Lifelong MAPF:} Agenten erhalten kontinuierlich neue Aufgaben nach Abschluss der vorherigen.
+    \item \textbf{Kinematisch erweitertes MAPF:} Agenten unterliegen Geschwindigkeits- und Beschleunigungsbeschränkungen.
+    \item \textbf{MAPF mit Kapazitätsbeschränkungen:} Kanten oder Knoten haben begrenzte Kapazitäten.
+\end{itemize}
+
+\citeauthor{stern2019mapf} zeigen, dass klassisches MAPF NP-hart ist, wenn nach optimalen Lösungen gesucht wird, und dass suboptimale oder approximative Verfahren für praktische Systeme unverzichtbar sind. Diese Einordnung motiviert den Einsatz reaktiver lokaler Verfahren (wie ORCA) in Kombination mit globalen Koordinierungsmechanismen (wie der Ungarischen Zuweisung und der Korridorreservierung) in der vorliegenden Arbeit.
+
+\subsection{Conflict-Based Search (CBS)}
+\label{subsec:cbs}
+
+\citeauthor{sharon2015cbs} \cite{sharon2015cbs} entwickelten den \textit{Conflict-Based Search} (CBS)-Algorithmus als ein zweistufiges Verfahren zur optimalen Lösung von MAPF-Problemen. CBS arbeitet auf zwei Ebenen: Auf der Hochebene wird ein Constraint Tree aufgebaut, dessen Knoten Mengen von Einschränkungen (Constraints) für einzelne Agenten enthalten. Auf der Tiefebene wird für jeden Agenten unter den aktuellen Einschränkungen ein kostenminimaler Pfad berechnet (typischerweise mittels A*).
+
+Wenn auf der Hochebene ein Konflikt zwischen zwei Agenten erkannt wird -- also zwei Agenten zur selben Zeit denselben Knoten oder dieselbe Kante belegen --, wird der Baum verzweigt: Einer der beiden Agenten erhält eine zusätzliche Einschränkung, die den Konflikt auflöst. CBS ist vollständig und optimal, hat jedoch eine exponentielle Worst-Case-Komplexität in der Anzahl der Konflikte. In der Praxis weist CBS bei moderaten Agentenzahlen (bis ca. 30 Agenten auf gitterförmigen Karten) sehr gute Leistungen auf.
+
+Für die vorliegende Arbeit stellt CBS eine wichtige Referenz dar: Es wird nicht als Basislinie implementiert, aber in Kapitel~\ref{chap:zusammenfassung} wird diskutiert, wie ein CBS-Vergleich die Ergebnisse einordnen würde. Insbesondere ist zu erwarten, dass CBS auf den verwendeten Karten optimale Sum-of-Costs-Lösungen liefern würde, jedoch einen erheblich höheren Planungsaufwand erfordern würde.
+
+\subsection{Windowed Hierarchical Cooperative A* (WHCA*)}
+\label{subsec:whca}
+
+\citeauthor{silver2005whca} \cite{silver2005whca} schlugen WHCA* als skalierbares, suboptimales MAPF-Verfahren vor. Die Grundidee besteht darin, den Planungshorizont auf ein Zeitfenster der Breite $w$ zu beschränken: Agenten planen kooperativ nur $w$ Schritte in die Zukunft, nach dem \textit{Rolling Horizon Cooperative A*}-Prinzip. Innerhalb des Fensters werden Agenten in einer festen Reihenfolge geplant, wobei die zuvor geplanten Agenten als Hindernisse für die nachfolgenden behandelt werden.
+
+\citeauthor{silver2005whca} zeigen, dass WHCA* bei geeigneter Fenstergröße $w$ sowohl vollständig als auch deutlich schneller als vollständige MAPF-Löser ist. Das Verfahren eignet sich besonders für online-adaptive Planung in dynamischen Umgebungen, da nur das aktuelle Fenster neu berechnet werden muss, wenn neue Hindernisse auftreten oder neue Aufgaben zugewiesen werden. Im Kontext der vorliegenden Arbeit ist WHCA* als zukünftige Alternative zur tokenbasierten Korridorreservierung von Interesse: Eine zeitraumerweiterte Reservierung auf WHCA*-Basis könnte die statische Richtungskapazitätsbeschränkung durch eine dynamische, zeitfensterbasierte ersetzen.
+
+\subsection{Lebenslanges MAPF in Lagern}
+\label{subsec:lifelong_mapf}
+
+\citeauthor{ma2017lifelong} \cite{ma2017lifelong} erweiterten das klassische MAPF-Problem auf das \textit{Lifelong MAPF}-Szenario, in dem Agenten kontinuierlich neue Aufgaben erhalten, nachdem sie ihre aktuellen abgeschlossen haben. Dies entspricht direkt der operativen Realität in Lagerrobotersystemen. Das von ihnen vorgeschlagene Verfahren \textit{Rolling Horizon Collision Resolution} (RHCR) kombiniert eine rollierende Planungsphase mit einem CBS-basierten Konfliktauflöser in einem kurzen Zeitfenster.
+
+\citeauthor{ma2017lifelong} demonstrieren RHCR in einem simulierten Lager mit bis zu 200 Agenten und zeigen, dass das Verfahren den Durchsatz gegenüber einfachen reaktiven Baselines um bis zu 50\,\% steigert, insbesondere bei hoher Agentendichte. Gleichzeitig weisen sie darauf hin, dass die Rechenzeit bei hoher Agentenzahl zu einem kritischen Engpass werden kann, und schlagen Parallelisierungsstrategien vor.
+
+Diese Arbeit ist direkt relevant für die vorliegende Studie, da sie das Lifelong-MAPF-Problem im Lagerkontext formalisiert und einen optimierten Baseline-Algorithmus bereitstellt. Der wesentliche Unterschied zur hier untersuchten S2-Richtlinie besteht darin, dass S2 auf reaktivem ORCA für lokale Kollisionsvermeidung und globaler Ungarischer Zuweisung für Aufgabenverteilung setzt, anstatt eine vollständige MAPF-Lösung zu berechnen.
+
+\subsection{APF-gestützte Lebenslange Pfadplanung}
+\label{subsec:apf_mapf}
+
+\citeauthor{pertsykovyy2025apf} \cite{pertsykovyy2025apf} schlugen vor, das Lifelong-MAPF-Problem durch Kombination mit Künstlichen Potentialfeldern (\ac{APF}) zu verbessern. APFs erzeugen abstoßende Kräfte um Hindernisse und Agenten sowie anziehende Kräfte in Richtung des Ziels. Durch Integration dieser Felder in den MAPF-Planungsprozess kann die Stauprävention verbessert werden, ohne die globale Optimierung zu opfern.
+
+Die Autoren zeigen in Experimenten auf standardisierten MAPF-Benchmarks, dass APF-gestützte Verfahren insbesondere in dichten, engpassreichen Szenarien gegenüber Standard-CBS-Implementierungen höhere Durchsatzwerte erzielen. Der Ansatz ist für die vorliegende Arbeit insofern relevant, als die Korridorreservierung in S2 eine ähnliche Funktion wie ein diskretes APF erfüllt: Sie erzeugt eine Barriere, die Agenten vom Einfahren in bereits belegte Korridore abhält.
+
+\subsection{Engpässe und erfahrungsbasierte Korridornavigation}
+\label{subsec:corridors}
+
+\citeauthor{moan2024corridors} \cite{moan2024corridors} untersuchten das spezifische Problem der Multi-Agenten-Pfadplanung in Umgebungen mit engen Korridoren. Sie schlagen einen erfahrungsbasierten Ansatz vor, bei dem das System aus vergangenen Episoden lernt, welche Korridorpassagen besonders konfliktanfällig sind, und diese Erfahrung in zukünftigen Planungsschritten einsetzt, um Konflikte proaktiv zu vermeiden.
+
+Diese Arbeit ist besonders relevant für die vorliegende Studie, da Karte~D explizit als Engpassszenario mit 94\,\% Korridorabdeckung gestaltet ist. Die Ergebnisse von \citeauthor{moan2024corridors} legen nahe, dass einfache reaktive Verfahren (wie S1\_ORCA) in solchen Umgebungen systematisch versagen können und dass proaktive, auf Vorzugsroutinformationen basierende Mechanismen erforderlich sind -- genau das leistet die Korridorreservierung von S2.
+
+\subsection{Push and Swap}
+\label{subsec:pushswap}
+
+\citeauthor{luna2011pushswap} \cite{luna2011pushswap} entwickelten das Push-and-Swap-Verfahren als einfachen, vollständigen Algorithmus zur kooperativen Pfadplanung. Der Algorithmus arbeitet nach dem Prinzip, blockierte Agenten durch aktives Verschieben (Push) oder Tauschen (Swap) freizumachen. Push and Swap ist vollständig -- d.h., es findet garantiert eine Lösung, wenn eine existiert -- und hat polynomielle Komplexität für gitterförmige Karten.
+
+Das Verfahren eignet sich besonders für Szenarien mit hoher Agentendichte, in denen klassische MAPF-Löser zu langsam werden. Für die vorliegende Arbeit ist Push and Swap als konzeptionelle Referenz relevant: Der Gridlock-Auflösungsmechanismus von S2 (Korridorreservierung mit Richtungsexklusivität) kann als eine implizite Form des Swap-Prinzips interpretiert werden, bei der zwei Agenten nicht gleichzeitig denselben Korridor in entgegengesetzter Richtung betreten dürfen.
+
+\section{Aufgabenzuweisung für Roboterflotten (MRTA)}
+\label{sec:mrta_literatur}
+
+Die effiziente Zuweisung von Aufgaben auf eine Flotte von Robotern ist neben der Kollisionsvermeidung das zweite zentrale Teilproblem der Lagerrobotikkoordinierung. Im Folgenden werden die relevanten Methoden aus dem Forschungsfeld der Multi-Robot Task Allocation (MRTA) vorgestellt.
+
+\subsection{Ungarische Methode}
+\label{subsec:hungarian}
+
+Die Ungarische Methode wurde von \citeauthor{kuhn1955hungarian} \cite{kuhn1955hungarian} als effizienter Algorithmus zur Lösung des linearen Zuweisungsproblems entwickelt. Das Zuweisungsproblem besteht darin, $n$ Agenten auf $n$ Aufgaben so zuzuweisen, dass die Gesamtkosten minimiert werden, wobei jeder Agent genau eine Aufgabe und jede Aufgabe genau einen Agenten erhält.
+
+Formal sei $C \in \mathbb{R}^{n \times n}$ die Kostenmatrix mit $C_{ij} = C(r_i, o_j)$, wobei $C(r_i, o_j)$ die Kosten der Zuweisung von Roboter $r_i$ zu Auftrag $o_j$ bezeichnet. Gesucht ist eine Permutation $\sigma: \{1, \ldots, n\} \rightarrow \{1, \ldots, n\}$, die folgendes Optimum erreicht:
+
+\begin{equation}
+    \sigma^* = \arg\min_{\sigma \in S_n} \sum_{i=1}^{n} C(r_i, o_{\sigma(i)})
+    \label{eq:hungarian}
+\end{equation}
+
+Die Ungarische Methode löst dieses Problem in $O(n^3)$-Zeit durch sukzessive Zeilen- und Spaltenreduktionen sowie Überdeckungsoperationen auf der Kostenmatrix. \citeauthor{kuhn1955hungarian} zeigten, dass der resultierende Algorithmus korrekt und in polynomieller Zeit abschließt. In der vorliegenden Arbeit wird als Kostenmaß die euklidische Distanz $C(r_i, o_j) = \|\mathbf{p}_{r_i} - \mathbf{p}_{o_j}\|_2$ zwischen der aktuellen Roboterposition und der Auftragsposition verwendet.
+
+Die Bedeutung der Ungarischen Methode für die vorliegende Arbeit liegt in ihrem globalen Optimierungscharakter: Während FIFO-Zuweisung nur den jeweils ersten verfügbaren Roboter auf den nächsten Auftrag ansetzt, minimiert die Ungarische Zuweisung die Summe aller Fahrtdistanzen über alle Roboter-Auftrags-Paare gleichzeitig.
+
+\subsection{MRTA-Überblick}
+\label{subsec:mrta_overview}
+
+\citeauthor{khamis2015mrta} \cite{khamis2015mrta} geben einen systematischen Überblick über den Stand der Forschung im Bereich Multi-Robot Task Allocation. Sie kategorisieren MRTA-Verfahren nach mehreren Dimensionen: (1) zentral vs. dezentral, (2) online vs. offline, (3) einfache Aufgaben vs. Aufgaben mit Nebenbedingungen, (4) homogene vs. heterogene Roboterflotten. Die Autoren zeigen, dass zentralisierte, optimale Verfahren wie die Ungarische Methode für kleine bis mittlere Flotten praktikabel sind, während bei großen Flotten (> 100 Roboter) dezentrale Auktionsverfahren bevorzugt werden.
+
+Für die vorliegende Arbeit ist dieser Überblick relevant, weil er die Einordnung der gewählten Ungarischen Methode im MRTA-Spektrum ermöglicht: Bei den verwendeten Flottengröße von bis zu 50 Robotern ist die $O(n^3)$-Komplexität der Ungarischen Methode unproblematisch, wie die Laufzeitanalyse in Abschnitt~\ref{sec:laufzeit} zeigt.
+
+\subsection{Lagerspezifische Aufgabenzuweisung}
+\label{subsec:warehouse_assignment}
+
+\citeauthor{tatsumoto2018supervisory} \cite{tatsumoto2018supervisory} untersuchten die Anwendung von Online-Supervisory-Control-Verfahren mit optimaler Aufgabenzuweisung in der Lagerautomatisierung. Sie kombinieren ein diskretes Ereignissystem-Modell der Roboterzustände mit einem Online-Optimierungsverfahren für die Aufgabenzuweisung. Experimente in einem realen Lagersystem mit fünf Robotern zeigen, dass optimale Online-Zuweisung gegenüber heuristischen Verfahren den Durchsatz um bis zu 20\,\% steigert.
+
+Dieser Befund deckt sich mit den Erwartungen für die vorliegende Studie: Obwohl die S2-Richtlinie in einer Simulation und nicht in einem realen System evaluiert wird, ist ein ähnlicher Größenordnungseffekt zu erwarten. Tatsächlich zeigen die Ergebnisse in Abschnitt~\ref{sec:ablation} einen noch deutlicheren Effekt der Ungarischen Zuweisung.
+
+\section{Lagerrobotersysteme}
+\label{sec:warehouse_systems}
+
+\subsection{Kiva / Amazon Robotics}
+\label{subsec:kiva}
+
+Das Kiva-System, das von \citeauthor{wurman2008kiva} \cite{wurman2008kiva} beschrieben wird, gilt als Pionierleistung der modernen Lagerrobotik. Das System basiert auf einer Flotte von flachen, regalunterfahrenden Robotern (Pod-Lifter), die ganze Produktregale zu stationären Kommissionierarbeitsplätzen transportieren, anstatt dass menschliche Kommissionierer zu den Produkten laufen. \citeauthor{wurman2008kiva} beschreiben die Koordinierungsarchitektur, die auf zentraler Aufgabenplanung, dezentraler Navigation mittels Bodensensorik (QR-Codes) und kollisionsfreier Routenplanung basiert.
+
+Das System koordiniert Hunderte von Fahrzeugen in einem gemeinsamen Raum durch eine Kombination aus zentraler Stauprognose und lokaler Ausweichnavigation. \citeauthor{wurman2008kiva} berichten von Durchsatzsteigerungen von bis zu 300\,\% gegenüber manuellen Lagerprozessen. Die Kiva-Erfahrungen motivieren direkt die vorliegende Studie: Zentrale Aufgabenzuweisung (Ungarische Methode) und Stauprävention (Korridorreservierung) sind die Kernkomponenten der S2-Richtlinie.
+
+\section{Navigationsmethoden}
+\label{sec:navigation_literatur}
+
+\subsection{Flow-Field Navigation}
+\label{subsec:flowfield}
+
+Die Flow-Field-Navigation, wie sie in S0 und S1 eingesetzt wird, basiert auf der Vorberechnung eines dichten Vektorfelds, das für jede Gitterzelle die optimale Bewegungsrichtung zum Ziel angibt. Typischerweise wird das Flow-Field durch Reverse-Dijkstra erzeugt: Startend vom Zielknoten werden rückwärts die kürzesten Distanzen zu allen erreichbaren Zellen berechnet; das Gradientenfeld dieser Distanzfunktion ergibt das Flow-Field. Durch Normierung des Gradienten erhält man Einheitsrichtungsvektoren, die direkt als Wunschgeschwindigkeiten für die Agenten verwendet werden können.
+
+\citeauthor{harabor2011jps} \cite{harabor2011jps} entwickelten Jump Point Search (JPS) als effizienten Pfadplanungsalgorithmus auf Gitterkarten, der durch gezielte Pruning-Strategien den A*-Suchraum drastisch reduziert. JPS eignet sich besonders für offline-Pfadvorberechnung in statischen Karten, wie sie in S0 und S1 verwendet wird. Der wesentliche Unterschied zwischen JPS-basierter Einzelpfadplanung und Flow-Field-Navigation liegt darin, dass das Flow-Field die optimale Richtung für jede Zelle global vorberechnet, ohne spezifische Start-Ziel-Kombinationen vorauszusetzen.
+
+\subsection{D* Lite}
+\label{subsec:dstarlite}
+
+\citeauthor{koenig2002dstarlite} \cite{koenig2002dstarlite} entwickelten D*~Lite als inkrementellen Neuplanungsalgorithmus für dynamische Umgebungen. Im Gegensatz zur statischen Vorberechnung eines Flow-Fields ermöglicht D*~Lite die effiziente Aktualisierung des Pfads, wenn neue Hindernisse erscheinen oder bestehende verschwinden. Der Algorithmus kann die zuvor berechnete Lösung partiell wiederverwenden und aktualisiert nur diejenigen Teile des Suchgraphen, die von der Änderung betroffen sind.
+
+Für die vorliegende Arbeit ist D*~Lite als mögliche Alternative zum statischen Flow-Field relevant: Da die simulierten Karten statisch sind (keine dynamischen Hindernisse außer anderen Robotern), reicht ein einmalig berechnetes Flow-Field für S0 und S1 aus. Eine Erweiterung auf dynamische Kartenkonfigurationen würde hingegen D*~Lite oder einen äquivalenten inkrementellen Planer erfordern.
+
+\section{ROS~2 als Middleware}
+\label{sec:ros2_literatur}
+
+\citeauthor{macenski2022ros2} \cite{macenski2022ros2} beschreiben Design, Architektur und Anwendungsfälle von \ac{ROS}~2 (Robot Operating System~2). Im Gegensatz zu seinem Vorgänger ROS~1 wurde ROS~2 von Grund auf für industrielle Echtzeitanwendungen und Multi-Roboter-Szenarien konzipiert. Zentrale Designentscheidungen umfassen:
+
+\begin{itemize}
+    \item \textbf{DDS als Kommunikations-Middleware:} ROS~2 nutzt den Data Distribution Service (DDS) Standard für die Nachrichtenübertragung, was robuste, konfigurierbare Quality-of-Service-Garantien für Publish/Subscribe-Kommunikation ermöglicht.
+    \item \textbf{Echtzeit-Kompatibilität:} Durch das Executor-Modell und die Unterstützung von Echtzeit-Schedulern ist ROS~2 für zeitkritische Anwendungen geeignet.
+    \item \textbf{Sicherheitsunterstützung:} DDS-Security ermöglicht verschlüsselte, authentifizierte Kommunikation für industrielle Deployments.
+    \item \textbf{Plattformunabhängigkeit:} ROS~2 unterstützt Linux, Windows und macOS sowie verschiedene Hardwarearchitekturen.
+\end{itemize}
+
+\citeauthor{macenski2022ros2} berichten von einer breiten Adoption in Forschung und Industrie, mit mehr als 100 Roboterplattformen, die ROS~2 als primäre Middleware verwenden. Für die vorliegende Arbeit stellt ROS~2 Humble den Simulationsrahmen bereit: Die WorldServer-Node implementiert die Simulationslogik, der Tick-Publisher koordiniert die Simulationsschritte, und die Agent-Nodes implementieren die Koordinierungsrichtlinien.
+
+\section{Forschungslücke und Positionierung}
+\label{sec:luecke}
+
+Aus der Literaturübersicht ergibt sich ein klares Bild: Während die Grundlagenalgorithmen für Kollisionsvermeidung (VO, RVO, ORCA), globale Pfadplanung (CBS, WHCA*) und Aufgabenzuweisung (Ungarische Methode) gut verstanden sind, fehlt es an systematischen \textit{Ablationsstudien}, die den individuellen Beitrag dieser Komponenten in einer kombinierten Systemarchitektur quantifizieren. Tabelle~\ref{tab:related_work} gibt einen Überblick über ausgewählte verwandte Arbeiten und zeigt die Positionierung der vorliegenden Studie.
+
+\begin{longtable}{p{3.5cm}ccccc}
+    \caption{Vergleich verwandter Arbeiten im Hinblick auf VO-Verwendung, Aufgabenzuweisung, Reservierungsmechanismus, Ablationsdesign und Referenz.}
+    \label{tab:related_work} \\
+    \toprule
+    \textbf{Ansatz} & \textbf{VO-Familie} & \textbf{Zuweisung} & \textbf{Reservierung} & \textbf{Ablation} & \textbf{Referenz} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Ansatz} & \textbf{VO-Familie} & \textbf{Zuweisung} & \textbf{Reservierung} & \textbf{Ablation} & \textbf{Referenz} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    Kiva-System       & Nein & Zentral & Nein & Nein & \cite{wurman2008kiva} \\
+    RHCR (Lifelong)   & Nein & CBS     & Nein & Nein & \cite{ma2017lifelong} \\
+    ORCA-Simulation   & ORCA & FIFO   & Nein & Nein & \cite{vandenBerg2011orca} \\
+    Supervisory Ctrl. & Nein & Optimal & Nein & Nein & \cite{tatsumoto2018supervisory} \\
+    APF-MAPF          & Nein & Optimal & APF  & Nein & \cite{pertsykovyy2025apf} \\
+    Corridor-MAPF     & Nein & CBS     & Ja   & Nein & \cite{moan2024corridors} \\
+    \textbf{Vorl. Arbeit} & \textbf{VO/RVO/ORCA} & \textbf{Hungarian} & \textbf{Token} & \textbf{Ja} & -- \\
+\end{longtable}
+
+Die wesentlichen Unterschiede der vorliegenden Arbeit gegenüber dem Stand der Technik sind:
+
+\begin{enumerate}
+    \item \textbf{Systematische Ablation:} Die vorliegende Arbeit ist -- nach Kenntnis der Autoren -- die erste, die VO, RVO und ORCA als isolierte Bedingungen im identischen Simulationsrahmen vergleicht.
+    \item \textbf{Drei-Schichten-Ablation:} Die Isolation von Kollisionsvermeidung (S1), Aufgabenzuweisung (S2\_NO\_RES vs. S2) und Reservierung (S2\_NO\_HUN vs. S2) in einem einheitlichen Experiment ermöglicht kausale Kausalattribution.
+    \item \textbf{Deterministischer Versuchsrahmen:} Die Verwendung deterministischer Simulationsseeds erlaubt die Reproduzierbarkeit auf SHA-256-Niveau.
+    \item \textbf{Engpassspezifische Evaluation:} Die Einbeziehung einer Karte mit 94\,\% Korridorabdeckung ermöglicht die Evaluation unter extremen topologischen Bedingungen, die in Standardbenchmarks selten berücksichtigt werden.
+    \item \textbf{$dt$-Sensitivitätsanalyse:} Die systematische Variation des Integrationszeitschritts deckt eine bisher wenig dokumentierte Instabilität des ORCA-Algorithmus bei niedrigen Zeitschritten auf.
+\end{enumerate}

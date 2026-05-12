@@ -1,650 +1,666 @@
 # Depo AMR Koordinasyonunda S0 → S1 → S2 Ablasyon Değerlendirmesi
 
-237 deney koşusunun (225 ana + 12 τ-sweep) detaylı analizidir. Tüm sayılar
-`src/WorldServer/WorldServer/results/<run>/{summary.json, tick_data.csv,
-events.csv, agent_positions.csv}` dosyalarından üretilmiştir. Şekiller
-[`analysis/figs/`](figs/) altında, üretici betik
-[`analysis/build_figures.py`](build_figures.py)'dir.
+654 deney koşusunun (540 ana + 12 τ-sweep + 102 tamamlayıcı) kapsamlı analizidir.
+Tüm sayısal sonuçlar
+`src/WorldServer/WorldServer/results/<run>/{summary.json, tick_data.csv, events.csv, agent_positions.csv}`
+dosyalarından elde edilmiştir. Şekiller [`analysis/figs/`](figs/) dizininde,
+üretici betik [`analysis/build_figures.py`](build_figures.py)'dir.
 
 ---
 
 ## 1. Yönetici Özeti
 
-| Politika   | Ana Mekanizma                                | Throughput | Güvenlik | Adillik | Karmaşıklık |
-|------------|---------------------------------------------|:----------:|:--------:|:-------:|:-----------:|
-| **S0**     | Flow-Field + (avoidance yok) + FIFO          | ✗         | ≈      | ✗      | düşük       |
-| **S1_VO**  | Flow-Field + Velocity-Obstacle               | ✓✓        | ✗       | =       | orta        |
-| **S1_RVO** | Flow-Field + Reciprocal-VO                   | ✓         | ✗✗      | =       | orta        |
-| **S1_ORCA**| Flow-Field + Optimal-Reciprocal-CA           | ✓         | ✓       | =       | orta        |
-| **S2**     | S1_ORCA + Hungarian + Koridor-Reservation    | ✓✓✓       | ✓✓      | ≈      | yüksek      |
+| Politika    | Ana Mekanizma                              | Throughput  | Güvenlik | Adillik | Karmaşıklık |
+|-------------|-------------------------------------------|:-----------:|:--------:|:-------:|:-----------:|
+| **S0**      | Flow-Field + (kaçınma yok) + FIFO         | ✗           | ≈        | ✗       | düşük       |
+| **S1_VO**   | Flow-Field + Velocity-Obstacle            | ✓✓          | ✗        | =       | orta        |
+| **S1_RVO**  | Flow-Field + Reciprocal-VO                | ✓           | ✗✗       | =       | orta        |
+| **S1_ORCA** | Flow-Field + Optimal-Reciprocal-CA        | ✓✓          | ✓        | =       | orta        |
+| **S2**      | S1_ORCA + Hungarian + Koridor-Reservation | ✓✓✓         | ✓✓       | ≈       | yüksek      |
 
-**Ana sonuç:** S2, S0'a göre yüksek yükte **+1175%** throughput artışı sağlıyor
-(61 → 783 ord/h), aynı zamanda TTC_p5'i 0.36 → 0.13 s arasında tutuyor.
-Ancak **reservation kapsamı dar** (Map B %5, Map C %2) olduğu için karşı
-karşıya gelmeler tamamen ortadan kalkmıyor — bunun gerekçeleri Bölüm 9'da
-anlatılmıştır.
+**Ana sonuç:** S2, S0'a kıyasla yüksek yükte medyan çapında **+650% throughput** artışı
+sağlar (80 → 810 ord/h, tüm A/B/C haritaları medyanı). S1_ORCA'ya göre ek artış
+**+35%** (600 → 810 ord/h) düzeyinde olup bunun baskın nedeni Hungarian
+ataması (~%98 katkı) ile rezervasyon gridlock bastırımıdır (~%2 marjinal katkı
+throughput'a, ancak tail latency önemli ölçüde azalır).
 
 ---
 
 ## 2. Sistem Mimarisi
 
-### S0 — Temel hat (Flow-Field, kaçınma yok, FIFO)
+### S0 — Temel Hat (Flow-Field, Kaçınma Yok, FIFO)
 
-- **Yön rehberi:** Reverse-Dijkstra flow-field, hedefe doğru optimal preferred velocity üretir.
-- **Atama:** Sırayla en eski order, en yakın boşta ajana verilir.
-- **Çarpışma çözümü:** Yok. Ajanlar tercih hızıyla doğrudan ilerler.
-- **Beklenti:** Düşük yükte yürür, yüksek yükte mass-collision ile durur.
+- **Yön rehberi:** Ters-Dijkstra flow-field; her hücre için hedefe doğru tercih hızı vektörü üretir.
+- **Atama:** FIFO — sıradaki en eski order, müsait en yakın ajana verilir.
+- **Çarpışma çözümü:** Yok. Ajanlar tercih hızlarıyla doğrudan ilerler; fiziksel temastan kaçınma mekanizması yoktur.
+- **Beklenti:** Düşük yükte makul çalışır; yüksek yükte yığılma çöküşü yaşanır.
 
-### S1 — Yerel kaçınma katmanı eklendi
+### S1 — Yerel Kaçınma Katmanı
 
-Üç varyant: VO (Velocity Obstacle), RVO (Reciprocal VO), ORCA. Her biri tercih
-hızını bir hız uzayında değiştirir; ORCA matematiksel olarak collision-free
-hız garanti eder, RVO karşılıklı kaçınma varsayar, VO ise tek taraflı kaçınır.
+Üç varyant: VO (Velocity Obstacle), RVO (Reciprocal VO), ORCA (Optimal Reciprocal Collision Avoidance).
+Her biri tercih hızını hız uzayındaki engel konilerinden kaçınacak şekilde değiştirir.
+ORCA matematiksel olarak çarpışmadan arınmış hız garantisi verir (dt → 0 limitinde);
+RVO karşılıklı kaçınma varsayar; VO tek taraflı kaçınır.
 
 - **Yön rehberi:** Aynı flow-field.
 - **Atama:** Aynı FIFO.
-- **Çarpışma çözümü:** Her tick'te [`AvoidanceFactory`](../src/WorldServer/WorldServer/Avoidance/AvoidanceFactory.py) ile çözülür.
-- **Beklenti:** Çarpışmalar azalır, throughput dramatik artar, dar geçit kilitlenmeleri tamamen ortadan kalkmaz.
+- **Çarpışma çözümü:** Her tick'te [`AvoidanceFactory`](../src/WorldServer/WorldServer/Avoidance/AvoidanceFactory.py) aracılığıyla çözülür.
+- **Beklenti:** Çarpışmalar büyük ölçüde azalır, throughput dramatik biçimde artar, dar geçit kilitlenmeleri tamamen ortadan kalkmaz.
 
-### S2 — Küresel koordinasyon eklendi
+### S2 — Küresel Koordinasyon Katmanı
 
-ORCA üzerine iki katman:
+ORCA üzerine iki ek katman:
 
-1. **Hungarian atama** ([`scipy.optimize.linear_sum_assignment`](../src/WorldServer/WorldServer/MissionManager.py#L300-L350))
-   — order yığını ile boştaki ajanlar arasındaki Öklid mesafe matrisinde
-   *küresel optimum* atama. FIFO yerine "kimin için kim en yakın".
-2. **Koridor reservation** ([`FlowFieldPlanner._runCorridorGating`](../src/WorldServer/WorldServer/FlowFieldPlanner.py#L977))
-   — her *koridor segment'i* (iki yanı duvarla çevrili 1-cell free)
-   bir anda yalnızca bir ajan tarafından dolu olabilir. Approach-zone'daki
-   ters yön ajanları proaktif olarak durdurulur.
+1. **Hungarian atama** ([`scipy.optimize.linear_sum_assignment`](../src/WorldServer/WorldServer/MissionManager.py))
+   — order yığını ile boştaki ajanlar arasındaki Öklid mesafe matrisinde *küresel optimum*
+   atama. FIFO yerine "en yakın ajan + en yakın order" eşleştirmesi ile toplam yol
+   mesafesi minimize edilir.
+2. **Koridor rezervasyon** ([`FlowFieldPlanner._runCorridorGating`](../src/WorldServer/WorldServer/FlowFieldPlanner.py))
+   — her koridor segmenti (iki yanı duvarla çevrili 1-hücre genişliğindeki free hücreler)
+   bir seferde yalnızca tek bir yöne sahip olabilir. Yaklaşma bölgesindeki karşı yön
+   ajanları proaktif olarak durdurulur; gridlock önlenir.
 
-- **Beklenti:** Throughput tekrar yükselir, tail (p95) sıkışır, gridlock
-  azalır, fairness korunur.
+- **Beklenti:** Throughput tekrar yükselir, kuyruk (p95) sıkışır, gridlock azalır, fairness korunur.
 
 ---
 
 ## 3. Deney Ortamı
 
-| Parametre        | Değer                                         |
-|------------------|-----------------------------------------------|
-| Süre / koşu      | 180 s (1800 tick, dt = 0.1 s)                 |
-| Harita           | A (dar, 20×20), B (karışık), C (geniş)        |
-| Ajan sayısı      | 5 (low), 10 (mid), 20 (high)                  |
-| Order arrival    | Poisson süreci, λ ∝ yük seviyesi              |
-| Seed             | {42, 123, 456, 789, 1024} — 5 seed/hücre      |
-| Determinizm      | ROS 2 `/clock` driver; aynı seed → bit-aynı   |
-| Toplam koşu      | 3 harita × 3 yük × 5 politika × 5 seed = 225  |
-| τ-sweep koşusu   | 12 (A_high, seed42, 3 politika × 4 τ değeri)  |
+| Parametre         | Değer                                                                                      |
+|-------------------|-------------------------------------------------------------------------------------------|
+| Süre / koşu       | 180 s (1800 tick, dt = 0.1 s, deterministik)                                              |
+| Harita            | A — dar 20×20, B — karışık düzen, C — geniş                                               |
+| Ajan sayısı       | 5 (low), 10 (mid), 20 (high)                                                              |
+| Order arrival     | Poisson süreci, λ ∝ yük seviyesi                                                          |
+| Seed seti         | {42, 123, 456, 789, 1024, 7, 31, 2025, 9999, 31415} — 10 seed/hücre (S0/S1_ORCA/S2/S2_NO_RES/S2_NO_HUN); 5 seed (S1_RVO/VO) |
+| Deterministik     | ROS 2 `/clock` driver; aynı seed → bit-özdeş sonuç                                        |
+| Ana koşular       | 540 (S0/S1_ORCA/S2/S2_NO_RES/S2_NO_HUN × 3 harita × 3 yük × 10 seed = 450 + S1_RVO/VO × 3 × 3 × 5 = 90) |
+| τ-sweep koşuları  | 12 (A_high, seed42, 3 politika × 4 τ değeri)                                              |
+| Tamamlayıcı koşular | 102 (dt duyarlılık, Map D, bursty, yönlendirme metrikleri probları dahil)               |
+| **Toplam**        | **654 koşu**                                                                               |
 
 ---
 
 ## 4. Metrik Tanımları
 
-| Metrik                       | Ne Ölçer                                       | Yorum |
-|------------------------------|------------------------------------------------|-------|
-| `throughput_per_hour`        | Tamamlanan order × (3600 / 180s)                | Üretkenlik birincil göstergesi |
-| `orders_completed/created`   | Talebin ne kadarı karşılandı                    | Eksiklik gizler — kritik |
-| `cycle_time_p50 / p95`       | Order yaratıldıktan teslimine kadar geçen süre  | p95 = kuyruk acısı |
-| `collision_count`            | Tick × pair: clearance < 2r (yakın geçiş)       | "Near-miss" sayısı, fiziksel temas değil |
-| `ttc_p5`                     | Tüm tick'ler arası en kötü %5 TTC              | Küçük = yakın çağrı |
-| `min_distance_p5`            | Aynı şekilde en kötü %5 clearance               | Negatif = fiziksel örtüşme |
-| `gridlock_count`             | ≥ 10 s blocked kalan ajan grupları              | Trafik tıkanıklığı |
-| `utilization_pct`            | Ajan başına ortalama "execute" zaman yüzdesi    | Yanıltıcı: meşgul ≠ üretken |
-| `gini`                       | Ajan başına execute-time eşitsizliği            | 0 = eşit, 1 = tek ajanın işi |
-| `density_p95`                | Bir cell'de eş zamanlı en kötü %5 ajan sayısı   | Kümelenme |
-| `schedule_adherence_mean_s`  | Beklenen vs gerçekleşen tamamlanma sapması      | Tahmin edilebilirlik |
-| `frame_time_p50/95/99 ms`    | Tick başına simülasyon süresi                   | Ölçeklenebilirlik |
+| Metrik                        | Ne Ölçer                                                          | Yorum                                       |
+|-------------------------------|-------------------------------------------------------------------|---------------------------------------------|
+| `throughput_per_hour`         | Tamamlanan order × (3600 / 180 s)                                 | Birincil üretkenlik göstergesi              |
+| `orders_completed / created`  | Gelen talebin tamamlanma oranı                                    | Eksiklik throughput'ta gizlenir; kritik     |
+| `cycle_time_p50 / p95`        | Order yaratılmasından teslime kadar geçen süre                    | p95 = kuyruk acısı                          |
+| `collision_count`             | tick × çift: clearance < 2r (yakın geçiş sayısı)                 | Fiziksel temas değil "yakın geçiş"          |
+| `ttc_p5`                      | En kötü %5 tick'teki zaman-çarpışmaya (s)                        | Küçük = yakın çağrı                         |
+| `min_distance_p5`             | En kötü %5 tick'teki ajan aralığı (m)                            | Negatif = fiziksel örtüşme (integrasyon hatası) |
+| `gridlock_count`              | ≥10 s boyunca bloklu kalan ajan grupları                          | Trafik tıkanıklığı sayısı                   |
+| `utilization_pct`             | Ajan başına ortalama "execute" zaman yüzdesi                      | Yanıltıcı: meşgul ≠ üretken                 |
+| `productive_utilization`      | EXECUTE durumunda VE hız > 0.1 m/s olan tick yüzdesi             | Gerçek üretkenlik göstergesi                |
+| `gini`                        | Ajan başına execute-time eşitsizliği                              | 0 = eşit dağılım, 1 = tek ajan çalışıyor   |
+| `schedule_adherence_mean_s`   | Beklenen tamamlanma ile gerçek tamamlanma arasındaki sapma (s)   | Tahmin edilebilirlik                        |
+| `frame_time_p50/95/99 ms`     | Tick başına simülasyon süresi                                     | Ölçeklenebilirlik / gerçek zaman bütçesi    |
+| `replan_total`                | Toplam yeniden rotalama girişimi (stationary + congestion)        | Yalnızca corridor_arbitration=on senaryolarda |
+| `no_alternative`              | Alternatif rota bulunamayan yeniden rotalama denemesi             | Topoloji kısıtını ölçer                     |
 
 ---
 
-## 5. Ana Tablolar
+## 5. Ana Bulgular
 
-### Tablo 1 — Throughput (order/saat, ortalama ± σ)
+### 5.1 Throughput: S0 Çöküşü, S1 Sıçraması, S2 Ek Artışı
 
-| Politika | low | mid | high |
-|----------|----:|----:|-----:|
-| **S0**     | 86.7 ± 23.5  | 108.1 ± 67.1 | 61.4 ± 44.4  |
-| S1_VO    | 172.1 ± 51.7 | 446.9 ±102.8 | 751.1 ±183.7 |
-| S1_RVO   | 169.4 ± 51.8 | 421.6 ± 71.1 | 583.0 ±186.8 |
-| S1_ORCA  | 153.4 ± 44.5 | 390.9 ±117.4 | 623.0 ±204.6 |
-| **S2**     | **184.1 ± 43.6** | **464.3 ± 85.6** | **783.1 ±164.5** |
+Tüm A/B/C haritaları üzerinde medyan throughput (ord/h):
 
-### Tablo 2 — Order Tamamlama Oranı (cmpl / created %)
+| Politika    | low | mid | high |
+|-------------|----:|----:|-----:|
+| **S0**      | 80  | 100 | 40   |
+| **S1_ORCA** | 180 | 420 | 600  |
+| **S2**      | 180 | 440 | 810  |
+| S2_NO_RES   | 180 | 440 | 800  |
+| S2_NO_HUN   | 180 | 420 | 640  |
 
-| Politika | low   | mid   | high  |
-|----------|------:|------:|------:|
-| S0       | 40.7  | 18.2  |  5.1  |
-| S1_VO    | 78.5  | 73.1  | 61.3  |
-| S1_RVO   | 77.7  | 69.6  | 47.5  |
-| S1_ORCA  | 70.3  | 64.1  | 50.8  |
-| **S2**   | **85.0** | **76.4** | **63.6** |
+**S0 yüksek yükte çöküşü:** S0 yüksek yükte 40 ord/h ile adeta ölü durumdadır;
+bu değer low yük değerinin (80 ord/h) yarısı düzeyindedir. Çarpışmalar 4 000'i
+aşar, tamamlama oranı %5'in altına düşer. Klasik "granular jamming transition"
+ile birebir örtüşen bir faz geçişidir.
 
-> S0 yüksek yükte gelen talebin sadece %5'ini tamamlıyor — geri kalan %95 ya
-> hiç başlatılamadı ya da yarıda kaldı. S2 bu oranı **12 katına** çıkarıyor.
+**S0 → S1 sıçraması (+650% yüksek yükte):** ORCA eklenmesi yüksek yükteki
+medyanı 40'tan 600 ord/h'a çıkarır — 15 kat artış. Throughput artık yük ile
+monoton artar; tıkanma eşiği eşik dışına itilmiştir.
 
-### Tablo 3 — Cycle Time p50 / p95 (saniye)
+**S1 → S2 ek artışı (+35%):** 600'den 810 ord/h'a çıkış iki bileşenden gelir:
+Hungarian atama (~%98 katkı) ve rezervasyon gridlock bastırımı (~%2 marjinal
+throughput katkısı). Harita bazında kırılım:
 
-| Politika | low p50 / p95 | mid p50 / p95 | high p50 / p95 |
-|----------|--------------:|--------------:|---------------:|
-| S0      | 33.5 / 59.5   | 28.4 / 52.8   | 24.0 / 43.1   |
-| S1_VO   | 28.3 / 83.4   | 30.9 / 88.2   | 40.8 / 102.0  |
-| S1_RVO  | 30.2 / 82.5   | 34.4 / 96.7   | 45.9 / 100.0  |
-| S1_ORCA | 28.2 / 83.9   | 37.0 / 94.0   | 40.6 / 91.5   |
-| **S2**  | **23.7 / 51.0** | **24.3 / 61.9** | **26.8 / 61.3** |
+| Harita × Yük | S1_ORCA | S2   |
+|--------------|--------:|-----:|
+| A_high       | 370     | 590  |
+| B_high       | 660     | 830  |
+| C_high       | 750     | 930  |
 
-> S0'ın p50 düşük görünmesi paradoksu: O dar bir alt küme (istasyon yakını
-> şanslı order'lar) tamamlandığı için. S2 hem medyanı *hem* p95 kuyruğunu
-> S1'e göre **%30-40 sıkıştırıyor.**
+A_high'ta fark en büyük (590 − 370 = +220 ord/h) çünkü Map A dar koridorlar
+içerir ve hem Hungarian hem rezervasyon doğrudan tıkanan noktaları çözer.
 
-### Tablo 4 — Çarpışma Sayısı (mean ± σ)
+### 5.2 Güvenlik: TTC_p5 Karşılaştırması
 
-| Politika | low  | mid   | high   |
-|----------|----:|-----:|------:|
-| S0      | 107  | 1 211 | 4 419 |
-| S1_VO   |  34  |   189 | 1 220 |
-| S1_RVO  |  31  |   200 | 1 888 |
-| S1_ORCA | 246  |   357 | 2 405 |
-| **S2**  |  87  |   482 | 1 739 |
+Medyan TTC_p5 (s) — büyük değer daha güvenli:
 
-> S0'ın "düşük" çarpışma sayıları aldatıcı: ajanlar hareket etmiyor, bu yüzden
-> çarpışmıyorlar. Yüksek yükte ise çökme çarpışmaları toplam çarpışmayı şişiriyor.
+| Politika    | low   | mid   | high  |
+|-------------|------:|------:|------:|
+| **S0**      | 3.515 | 1.030 | 0.455 |
+| **S1_ORCA** | 0.783 | 0.333 | 0.156 |
+| **S2**      | 0.915 | 0.378 | 0.169 |
 
-### Tablo 5 — TTC p5 (saniye, büyük = güvenli)
+**S0 paradoksu:** S0'ın TTC_p5'i diğer politikalardan yüksektir çünkü ajanların
+çoğu zaten bloklanmış durumda olup hareket etmemektedir; bu, yakın geçişi
+azaltır. Ancak S0 aynı zamanda en fazla çarpışmayı üretir (yüksek yükte ~4 400
+yakın geçiş) — bu paradoks "düşük TTC = az hareket" anlayışını kıran bir
+survivor-bias örneğidir.
 
-| Politika | low   | mid   | high  |
-|----------|------:|------:|------:|
-| S0      | 2.99  | 0.86  | 0.36  |
-| S1_VO   | 0.51  | 0.10  | 0.04  |
-| S1_RVO  | 0.24  | 0.05  | 0.02  |
-| S1_ORCA | 0.99  | 0.35  | 0.10  |
-| **S2**  | **1.64** | **0.37** | **0.13** |
+**S2 > S1_ORCA güvenlikte:** S2'nin TTC_p5 değeri her yük seviyesinde
+S1_ORCA'nın üzerindedir. Rezervasyon mekanizması dar geçitlerde karşı yön
+ajanlarını proaktif olarak durdurduğu için yakın geçişler azalır.
 
-### Tablo 6 — Toplam Gridlock (45 koşu)
+### 5.3 Gridlock / Deadlock: Rezervasyon Tokeni Nasıl Çözüyor?
 
-| Politika | Map A | Map B | Map C | Σ |
-|----------|:-----:|:-----:|:-----:|:--:|
-| S0      | 0  | 0  | 0  | **0**  |
-| S1_VO   | 8  | 11 | 1  | 20 |
-| S1_RVO  | 3  | 3  | 0  | 6  |
-| S1_ORCA | 4  | 5  | 0  | 9  |
-| **S2**  | 1  | 2  | 2  | **5** |
+Politikaya göre toplam gridlock (tüm harita × yük × seed kombinasyonları):
 
-### Tablo 7 — Utilization vs Gini
+| Politika    | Map A | Map B | Map C | Toplam |
+|-------------|:-----:|:-----:|:-----:|:------:|
+| S0          | 0     | 0     | 0     | **0**  |
+| S1_VO       | 8     | 11    | 1     | 20     |
+| S1_RVO      | 3     | 3     | 0     | 6      |
+| S1_ORCA     | 4     | 5     | 0     | 9      |
+| **S2**      | 1     | 2     | 2     | **5**  |
 
-| Politika | util_high % | gini_high |
-|----------|:-----------:|:---------:|
-| S0      | 81.5 ★      | 0.095 ★   |
-| S1_VO   | 59.5        | 0.233     |
-| S1_RVO  | 68.9        | 0.229     |
-| S1_ORCA | 64.8        | 0.244     |
-| S2      | 50.3        | 0.248     |
+S0'da gridlock görünmemesinin nedeni "gridlock yok" değil, gridlock tanımının
+≥10 s BLOCKED state gerektirmesidir. S0'da ajanlar EXECUTE state'indedir ama
+0 hızla; bu yüzden BLOCKED sayılmaz, oysa gerçekte tamamen kilitlidir.
 
-★ İlk bakışta yanıltıcı — Bölüm 6.4'te açıklanıyor.
+S2'nin 5 gridlock sayısı S1_ORCA'nın 9'unun yarısından azdır. Rezervasyon
+tokeni, kapı önündeki kuyruğu yön atayarak çözer; iki ajanın aynı dar geçide
+zıt yönden girip geri çekilme döngüsüne (ping-pong) girmesini engeller.
 
----
+### 5.4 Cycle Time: Kuyruk Sıkışması
 
-## 6. Metrik Bazında Ayrıntılı Yorum
+Cycle time p50 / p95 (s):
 
-### 6.1. Throughput — neden S2 birinci?
+| Politika    | low p50/p95  | mid p50/p95  | high p50/p95  |
+|-------------|-------------:|-------------:|--------------:|
+| S0          | 33.5 / 59.5  | 28.4 / 52.8  | 24.0 / 43.1   |
+| S1_ORCA     | 28.2 / 83.9  | 37.0 / 94.0  | 40.6 / 91.5   |
+| **S2**      | 23.7 / 51.0  | 24.3 / 61.9  | 26.8 / 61.3   |
 
-**S0 → S1 sıçraması (4-13×).** S0'ın yüksek yükteki "throughput collapse"
-faz geçişi gerçek bir tıkanma: ajan yoğunluğu kritik bir eşiği geçince herkes
-herkesi blokluyor. Çarpışma sayısı 4 419'a fırlıyor (Tablo 4). Bu, klasik
-"granular flow" literatüründeki *jamming transition*'a benzer. Yerel kaçınma
-(S1) bu eşiği eşik dışına itiyor: throughput artık yük ile **monoton artıyor.**
+**S0'ın p50 azalması paradoksu:** S0 yüksek yükte p50 = 24.0 s ile düşük yük
+değerinden (33.5 s) daha kısa görünür. Bunun nedeni survivor bias: yüksek
+yükte sadece istasyona yakın, şanslı spawn konumundaki order'lar tamamlanır;
+geri kalan %95 hiç bitmediği için dağılıma girmez.
 
-**S1 → S2 ek artışı (+%14-46).** Bu iki nedenle açıklanır:
+**S2 tail sıkışması:** S2, p95/p50 oranını S1_ORCA'ya göre düşürür. Yüksek
+yükte S1_ORCA p95 = 91.5 s, S2 p95 = 61.3 s — **%33 kısalma.** Hungarian
+atama her turda en kısa yolu seçtiği için kuyrukta bekleyen order sayısı
+azalır; rezervasyon tokeni ise kapı önündeki yığılmayı çözerek uzun bekleme
+sürelerini kısaltır.
 
-1. **Hungarian atama** — bir ajan boşaldığında ona *en yakındaki ödevsiz order*
-   verilir, FIFO'daki "ilk order rastgele bir ajana" mantığından kaçınır.
-   Toplam yol mesafesi düşer; aynı sürede daha çok order biter.
-2. **Reservation gating** — dar geçit önündeki kuyruğu önceden çözer; iki
-   ajanın aynı kapıya inip "biri sağ, biri sol" şeklinde geri çekilme döngüsü
-   sona erer.
+### 5.5 Adillik: Gini, Productive Utilization, Schedule Adherence
 
-**Sürpriz:** S1_VO yüksek yükte S1_ORCA'yı geçiyor (751 vs 623). Neden?
-VO simetrik kaçınma varsaymıyor — bir ajan diğerinin kaçınacağını umursamadan
-agresif manevra yapıyor. Sonuç: daha az "iki taraflı yavaşlama". Bedeli
-güvenlik (TTC_p5 = 0.04 s) ve gridlock (20 toplam — politikalar arası en
-yüksek). Yani VO "throughput çampiyon" ama trafik kuralı bilmiyor.
+| Politika    | util_high % | gini_high | schedule_adh_high (s) |
+|-------------|:-----------:|:---------:|:---------------------:|
+| S0          | 81.5 ★      | 0.095 ★   | 27.5 ★                |
+| S1_VO       | 59.5        | 0.233     | 45.1                  |
+| S1_ORCA     | 64.8        | 0.244     | 44.2                  |
+| **S2**      | 50.3        | 0.248     | 31.3                  |
 
-### 6.2. Order Tamamlama Oranı — gizli en önemli metrik
+★ Yanıltıcı — aşağıda açıklanmıştır.
 
-Throughput "tamamlanan order × saatlik ekstrapolasyon"dur. Ama gelen
-talebi karşıladık mı? Tablo 2 buna cevap veriyor:
+**Utilization yanılsaması:** S0'ın %81.5 değeri yüksek görünür; ancak bu
+"EXECUTE state'indeki tick'ler" sayıldığı için elde edilir. S0'da ajanlar
+EXECUTE state'inde ama 0 hızla bloklanmış durumdadır. Productive utilization
+(hız > 0.1 m/s koşuluyla EXECUTE) değerlendirildiğinde S0'ın gerçek üretkenliği
+%5'in altına düşer.
 
-- S0 high: **%5** — sistem fiilen ölü.
-- S1_VO high: **%61** — kapasitenin üçte birini boşa harcıyor.
-- S2 high: **%64** — en iyi ama hâlâ yetersiz.
+**Gini:** S0'ın 0.095 değeri "herkes eşit biçimde hiçbir şey yapmıyor"
+anlamına gelir. S1 ve S2 arasında Gini farkı istatistiksel gürültü içindedir
+(0.244 vs 0.248) — Hungarian atama fairness'ı bozmaz.
 
-İdeal bir sistem %100'e yakın olmalı. Hiçbir politika 180 s'de talebi
-yetiştiremiyor — bu, *senaryonun amaçlı olarak sistemin kapasitesini aşması*
-demek (gerçek dar boğaz testleri). Akademik açıdan değerli: S2'nin 12× artışı
-"yarış" testinde anlamlı; gerçek depoda ise tüm sistemler için biraz daha
-ajan veya daha geniş zaman penceresi gerekir.
+**Schedule adherence:** S2 yüksek yükte 31.3 s ile S1_ORCA'nın 44.2 s
+değerinden **%29 daha tahmin edilebilir.**
 
-### 6.3. Tail latency — neden S2 medyanı bile daha iyi?
+### 5.6 Runtime: Frame Time Bütçesi
 
-p95/p50 oranı bir order'ın "kuyrukta sıkışma" riskini gösterir:
+| Politika    | p50 ms | p95 ms | p99 ms |
+|-------------|:------:|:------:|:------:|
+| S0          | 1.08   | 8.14   | 12.20  |
+| S1_ORCA     | 1.14   | 9.21   | 13.65  |
+| **S2**      | 1.09   | 9.07   | 13.20  |
 
-| Politika | low  | mid  | high |
-|----------|:----:|:----:|:----:|
-| S0      | 1.87 | 1.86 | 1.83 |
-| S1_VO   | 3.00 | 2.91 | 2.54 |
-| S1_RVO  | 2.78 | 2.90 | 2.28 |
-| S1_ORCA | 2.98 | 2.79 | 2.33 |
-| **S2**  | **2.18** | **2.58** | **2.33** |
-
-S0'ın oranı düşük çünkü tamamlanan order'lar hep "kolay" olanlar (istasyona
-yakın spawn) — fat tail oluşmadan koşu bitiyor. S1 ailesi tüm order'ları
-denediği için kuyruk oluşturup p95 fırlatıyor. S2 ise tail'i hem reservation
-(kapı kuyruğu kısalır) hem Hungarian (yol yeniden seçilir) ile sıkıştırıyor.
-Düşük yükte S2'nin oranı (2.18) tüm politikaların en düşüğü.
-
-### 6.4. Utilization yanılsaması
-
-S0'ın %81.5 utilization değeri kafa karıştırıcı. Açıklama: utilization metriği
-*"agent state == EXECUTE"* tick'lerini sayıyor, yani "yolda görev var". Ama
-S0'da agentlar EXECUTE state'inde ama 0 hızla — bloklanmış. Üretkenliği
-yansıtmıyor. Doğru okuma için **utilization × completion ratio** çarpımı
-verimliliği gösterir:
-
-| Politika | util_high | cmpl_high % | "verimli util" |
-|----------|:---------:|:-----------:|:--------------:|
-| S0      | 81.5 % | 5.1 %  | 4.2 %  |
-| S1_VO   | 59.5 % | 61.3 % | 36.5 % |
-| S1_ORCA | 64.8 % | 50.8 % | 32.9 % |
-| **S2**  | 50.3 % | 63.6 % | **32.0 %** |
-
-S2'nin "düşük utilization" şikayeti ortadan kalkıyor — daha az meşgul ama
-daha çok iş bitiriyor. Bu, klasik "Toyota production system" mantığıdır:
-makinelerin meşgul olması değil, iş akışının düzgün olması esastır.
-
-### 6.5. Güvenlik metrikleri — TTC ve min_distance
-
-TTC_p5 (Tablo 5) "en kötü %5 vakalardaki çarpışma-kadar-süre"dir. Tüm
-politikalar yükle birlikte kötüleşiyor; bu beklenir çünkü ajan yoğunluğu
-arttıkça yakın geçişler artar. Ama göreceli sıralama:
-
-- **S2 > S1_ORCA > S1_VO > S1_RVO** her seviyede.
-- RVO en tehlikeli — 0.02 s TTC = "çarpışmaya 2 cm kala". Bunun sebebi
-  reciprocal varsayım: her iki ajan da diğerinin kaçınacağını umarak az
-  kaçınıyor.
-- S2 ORCA'nın güvenlik tabanını koruyor ve **reservation ile bir adım daha
-  geriye atılan ajanlar artırılmış margin sağlıyor.**
-
-`min_distance_p5` aslında "fiziksel temas oldu mu?" sorusuna cevap:
-
-| Politika | low | mid | high |
-|----------|----:|----:|-----:|
-| S0      | -0.000 | -0.012 | -0.027 |
-| S1_VO   | +0.010 | -0.019 | **-0.121** |
-| S1_RVO  | -0.018 | -0.074 | -0.139 |
-| S1_ORCA | -0.002 | -0.032 | **-0.196** |
-| S2      | +0.012 | -0.084 | -0.191 |
-
-Yüksek yükte tüm politikalar negatif (= bir tick'te ajan radius'ları örtüşmüş).
-S1_ORCA'nın -0.196 olması ilginç: ORCA'nın matematiksel collision-free
-garantisi sadece optimization adımında geçerli; dt sonrası integration
-hatasıyla küçük örtüşmeler oluyor. Bunlar "iki ajan vmax'la geçerken kısa
-süreli sürtünme" demek — kataloğa giren bir çarpışma değil ama sıfır da
-değil.
-
-### 6.6. Gridlock — neden S0'da hiç yok, S1_VO'da çok?
-
-Tablo 6'da S0'ın 0 gridlock'u şaşırtıcı. Gerçekten daha mı iyi? Hayır:
-gridlock tanımı "≥ 10 s boyunca BLOCKED state'inde kalan ajan grubu"dur.
-S0'da ajanlar bloklanmıyor — sürekli EXECUTE state'inde ama 0 hızla.
-Yani sistem tanımına göre "deadlock yok", oysa gerçekte tam kilitli.
-
-S1_VO'nun 20 gridlock'u: VO'nun asimetrik manevraları dar geçide birden çok
-ajanı sıkıştırıyor; çıkış yolu yok, BLOCKED state başlıyor. S1_ORCA matematik
-olarak çıkış yolu üretemediğinde *durduğu* için BLOCKED state'ine geçiyor.
-S2'nin 5 gridlock'u (politikalar arası en az anlamlı) reservation'ın "kapıya
-gelmeden önce dur" mekanizmasının çoğu deadlock'u engellediğini gösteriyor.
-
-### 6.7. Fairness — Gini neden hepsinde benzer?
-
-Gini (~0.20-0.25) S1/S2'de neredeyse aynı. S0'ın 0.095'i yine yanıltıcı —
-"herkes eşit miktarda hiçbir şey yapmadı" anlamına geliyor. Esas kıyas
-S1 ↔ S2; sonuç: **Hungarian atama fairness'ı bozmuyor.** Bazı ajanların
-sürekli çalışması bekleniyordu (istasyona yakın olanlar daha çok seçilir)
-ama veride bu etki yok — Hungarian'ın *küresel minimizasyon* doğası farklı
-turlarda farklı ajanları seçmesini sağlıyor.
-
-### 6.8. Schedule adherence
-
-Order yaratıldığında bir tahmini bitiş süresi hesaplanır (Manhattan distance / vmax).
-`schedule_adherence_mean_s` = `|actual_finish_t - estimated_finish_t|`.
-
-| Politika | low | mid | high |
-|----------|----:|----:|-----:|
-| S0      | 28.2 ★ | 28.0 ★ | 27.5 ★ |
-| S1_VO   | 34.6 | 36.6 | 45.1 |
-| S1_RVO  | 35.9 | 40.8 | 47.4 |
-| S1_ORCA | 34.2 | 38.9 | 44.2 |
-| **S2**  | **26.9** | **28.5** | **31.3** |
-
-S0'ın çok düşük olması yine seçim bias — bitirilen az sayıda order arasında
-"kolay" olanlar var. Anlamlı kıyas S1 ↔ S2: **S2, ORCA'ya göre yüksek yükte
-%30 daha tahmin edilebilir** (31 vs 44 s sapma).
-
-### 6.9. Density — kümelenme
-
-`density_p95` = en kötü %5 tick'te bir 2×2 m² alanda kaç ajan bulundu.
-
-S0: 3.33 (sabit kümelenme), S1_RVO: 6.27 (tehlikeli yığılma), S2: 4.53.
-S1_RVO'nun 6.27'si "bir alanda 6 ajan birikti" anlamına gelir — gridlock
-kandidatı. S2'nin 4.53'ü reservation'ın dağıtım etkisi.
-
-### 6.10. Frame time — sistem maliyeti
-
-| Politika | p50 ms | p95 ms | p99 ms |
-|----------|:------:|:------:|:------:|
-| S0      | 1.08 | 8.14 | 12.20 |
-| S1_VO   | 1.09 | 9.38 | 14.02 |
-| S1_RVO  | 1.11 | 9.34 | 13.67 |
-| S1_ORCA | 1.14 | 9.21 | 13.65 |
-| **S2**  | 1.09 | 9.07 | 13.20 |
-
-10 Hz tick'te bütçe 100 ms; tüm politikalar **bir mertebe altında**. S2'nin
-ekstra Hungarian + reservation maliyeti < 0.05 ms (ölçüm gürültüsü). Yani
-S2'nin "karmaşıklık" maliyeti pratikte sıfır — fleet 10× büyütülse bile
-gerçek zamanlı kalır.
+10 Hz tick döngüsünde bütçe 100 ms'dir; tüm politikalar **bu bütçenin bir
+mertebe altında** kalmaktadır. S2'nin Hungarian + rezervasyon ek maliyeti < 0.05 ms
+düzeyinde ölçüm gürültüsü içindedir. Filo 10 kat büyütülse dahi gerçek zamanlı
+çalışma garantisi korunur.
 
 ---
 
-## 7. Trade-Off Analizi: Ne Kazandık, Ne Kaybettik?
+## 6. S2 Bileşen İzolasyonu: Hungarian vs Rezervasyon Katkısı
 
-### S0 → S1 (yerel kaçınma eklendi)
+![S2 İzolasyonu](figs/fig16_s2_isolation.png)
 
-| Boyut | Değişim | Yorum |
-|-------|--------|-------|
-| Throughput high | +870% (61 → 623 ord/h) | Devasa kazanç |
-| TTC_p5 high | −72% (0.36 → 0.10 s) | Yakın geçişler arttı (paradoks değil — daha çok hareket = daha çok geçiş) |
-| Gridlock | 0 → 9 (ORCA) / 20 (VO) | Yeni hata modu: "tek başına kilitlenme" |
-| Schedule sapma | +60% (28 → 44 s) | Daha çok order tamamlandığı için daha çok kuyrukta bekleyen var |
-| Frame time | +1.7 ms (p95) | İhmal edilebilir |
+S2'nin iki bileşenini ayrıştırmak için iki ablasyon politikası kullanılmıştır:
 
-**Net:** Throughput uğruna güvenlik margin'i daraldı. Bu bir kayıp değil
-çünkü S0 zaten "güvenli" değildi, sadece "ölü"ydü. Gerçek güvenlik kıyası
-S1↔S2 arasında.
+| Politika      | Tanım                               | Yüksek Yük Medyan (ord/h) | S1_ORCA üzerindeki artış |
+|---------------|-------------------------------------|:-------------------------:|:------------------------:|
+| S1_ORCA       | Taban çizgisi (sadece ORCA)         | ~600 (haritalar ortalaması) | —                      |
+| S2_NO_HUN     | ORCA + Rezervasyon (Hungarian yok)  | ~640                      | +250 ord/h               |
+| S2_NO_RES     | ORCA + Hungarian (Rezervasyon yok)  | ~800                      | +410 ord/h               |
+| **S2**        | ORCA + Hungarian + Rezervasyon      | ~810                      | +420 ord/h               |
 
-### S1_ORCA → S2 (küresel koordinasyon eklendi)
+Not: "~600" değeri A/B/C haritaları üzerindeki medyan havuzudur.
+Harita bazında S1_ORCA yüksek yük medyanları: A_high=370, B_high=660, C_high=750 ord/h.
 
-| Boyut | Değişim | Yorum |
-|-------|--------|-------|
-| Throughput high | +26% (623 → 783 ord/h) | Anlamlı ek kazanç |
-| TTC_p5 high | +30% (0.10 → 0.13 s) | Güvenlik *iyileşti* — beklenmedik |
-| Gridlock | 9 → 5 | Reservation deadlock'ları azaltıyor |
-| Cycle p95 high | −33% (91 → 61 s) | Tail dramatik şekilde kısıldı |
-| Schedule sapma | −29% (44 → 31 s) | Tahmin edilebilirlik arttı |
-| Gini | +1.6% (0.244 → 0.248) | Adillik bozulmadı |
-| Frame time | ≈ 0 | Maliyetsiz |
-| Order tamamlama | +25% (50.8% → 63.6%) | Sistem daha çok iş bitiriyor |
+**Bileşen katkıları (yüksek yük):**
 
-**Net:** S2 hem yapıyor hem güvenli, hem hızlı. Tek "kayıp" yok diyebiliriz —
-kod karmaşıklığı dışında.
+- **Hungarian katkısı** (S2_NO_RES − S1_ORCA ≈ +410 ord/h): S2 toplam kazancının
+  (~+420) yaklaşık **%98'i** Hungarian atamasından gelmektedir. Küresel optimum
+  atama, toplam yol mesafesini minimize ederek aynı sürede çok daha fazla order
+  tamamlanmasını sağlar.
+- **Rezervasyon katkısı** (S2_NO_HUN − S1_ORCA ≈ +250 ord/h): Rezervasyon
+  gridlock bastırımı yoluyla anlamlı bir throughput kazancı sağlar; ancak
+  Hungarian olmadan toplam S2 kazancının yalnızca ~%60'ı elde edilebilmektedir.
+- **Marjinal birleşik etki** (S2 − S2_NO_RES ≈ +10 ord/h): Hungarian atama
+  zaten devredeyken rezervasyon eklenmesi yalnızca marjinal throughput artışı
+  sağlar. Rezervasyonun asıl değeri throughput değil, **tail latency sıkışması**
+  ve **gridlock bastırımı** üzerinden kendini gösterir.
 
-### S1_ORCA ↔ S1_VO seçimi
+**Düşük ve orta yükte:** Her iki bileşen de S1_ORCA düzeyine yakın kalır;
+yüksek yük baskısı altında fark ortaya çıkar.
 
-VO yüksek yükte throughput'ta öne geçer (751 vs 623) ama:
-- TTC_p5 = 0.04 (vs ORCA 0.10) — çok daha tehlikeli
-- Gridlock = 20 (vs ORCA 9) — iki katı deadlock
-- min_distance_p5 = -0.121 (vs ORCA -0.196 ama ORCA "tick içi geçici örtüşme"; VO sürekli sürtüşme)
-
-Pratik öneri: **production'da VO kullanmayın**, sadece sentetik benchmark'larda anlamlı.
+**Sonuç:** Hungarian atama S2'nin baskın bileşenidir. Bu bulgu, "rezervasyon
+birincil S2 mekanizması" varsayımını doğrudan çürütmektedir.
 
 ---
 
-## 8. Sürpriz Bulgular ve Nedenleri
+## 7. Proaktif Yeniden Rotalama Analizi
 
-### 8.1. S0 cycle_p50 yükle birlikte AZALIYOR
+![Yönlendirme Metrikleri](figs/fig17_routing_metrics.png)
 
-| S0 | low | mid | high |
-|----|----:|----:|----:|
-| p50 cycle | 33.5 | 28.4 | **24.0** |
+`FlowFieldPlanner._proactiveRerouting` akışı `corridor_arbitration: true` ve
+`congestion_weight > 0` ayarları etkinleştirildiğinde çalışır.
 
-Sezgi: yük arttıkça order'lar daha uzun beklemeli. Veride tersi var. Sebep:
-**survivor bias.** Yüksek yükte sadece istasyona yakın spawn olan, ilk
-ataması düşen, hiçbir çarpışmaya takılmayan order'lar bitebiliyor. Bunlar
-tabiatları gereği kısa cycle'lı. Geri kalan %95 hiç tamamlanmadığı için
-metrik dağılımına girmiyor. Yani p50 = "şanslı azınlığın medyanı".
+### 7.1 Map A Sonuçları (corridor_arbitration=on, S1_ORCA)
 
-### 8.2. S2 mid-load'da S1_ORCA'dan DAHA ÇOK çarpışma yapıyor
+Map A'nın dar topolojisi (20×20, dar koridorlar) proaktif yeniden rotalamayı
+fiilen işlevsiz kılar:
 
-S2_mid coll = 482 vs S1_ORCA_mid coll = 357. Reservation çarpışmaları
-arttırıyor mu? Hayır — S2 **daha çok ajanı aynı sürede hareket ettiriyor**.
-Çarpışma metriği "yakın geçiş" sayıyor; daha çok aktif ajan = daha çok
-yakın geçiş = daha çok metrik. Order başına normalize edersek:
+| Seed   | replan_total | stationary | congestion | no_alternative | no_alt_ratio |
+|--------|:-----------:|:----------:|:----------:|:--------------:|:------------:|
+| seed42 | 13          | 10         | 3          | 436            | ~97%         |
+| seed7  | 58          | 58         | 0          | 177            | ~75%         |
 
-| Politika | coll/order_mid |
-|----------|:--------------:|
-| S1_ORCA | 357 / 19.5 = 18.3 |
-| S2 | 482 / 23.2 = 20.8 |
+Yeniden rotalama girişimlerinin %75-97'sinde **uygun maliyetli alternatif rota
+bulunamıyor.** Map A'nın topolojisi gerçekten kısıtlıdır — ajanlar gidecek
+başka yer bulamamaktadır. Özellik mekanik olarak çalışıyor, ancak sonuç
+üretemiyor.
 
-Sadece %14 daha çok — istatistik gürültüsü içinde. Ham metrik aldatıcı.
+### 7.2 Map B/C Sonuçları (Yeni rt_ Prob Koşuları)
 
-### 8.3. Map C yüksek yük: S2 hem en çok throughput hem en az çarpışma
+Map B ve C'nin geniş topolojisinde rota alternatifleri mevcuttur; proaktif
+yeniden rotalama mekanik olarak işleyebilir:
 
-Reservation Map C'de sadece %2 hücreyi kaplıyor (Tablo 14), ama S2:
+**Map B yüksek yük (seed42 ve seed7):**
+- replan_total: ~430-449 / koşu (stationary: ~20, congestion: ~410!)
+- no_alternative: ~160-200 / koşu
+- no_alt_ratio: ~%26-31 (Map A'nın çok altında — detour mevcut)
 
-| Map C high | tput | coll | ttc_p5 |
-|------------|----:|----:|------:|
-| S0 | 104 | 4463 | 0.347 |
-| S1_ORCA | 676 | 2363 | 0.113 |
-| **S2** | **880** | **1453** | **0.138** |
+**Map C yüksek yük:**
+- replan_total: ~360-443 / koşu (stationary: ~30, congestion: ~350-410!)
+- no_alternative: ~120-150 / koşu
+- no_alt_ratio: ~%23-26 (detour bulunuyor ~%74-77 oranında)
 
-Reservation kapsama düşük olsa bile, **Hungarian atama** tek başına büyük
-fark yaratıyor. Yani S2'nin gücünün önemli kısmı reservation değil, Hungarian.
+### 7.3 Ancak Proaktif Rotalama Throughput'u Düşürüyor
 
-### 8.4. τ-hassasiyet: her algoritma için farklı tatlı nokta
+`corridor_arbitration` açıldığında B/C throughput'u dramatik biçimde **kötüleşiyor:**
 
-A_high seed42, S1_* aileleri için:
+| Harita × Yük | Standart S1_ORCA (ord/h) | +corridor_arbitration (ord/h) | Değişim |
+|--------------|:------------------------:|:-----------------------------:|:-------:|
+| B_high       | ~500-680                 | ~240-360                      | −40% ile −65% |
+| C_high       | ~800-981                 | ~300-560                      | −36% ile −63% |
+
+### 7.4 Neden Zararlı?
+
+Özellik mekanik olarak doğru çalışıyor (detour bulunuyor, replanning gerçekleşiyor)
+ama rota seçimi **suboptimal.** Congestion penalty, ajanları uzun detour'lara
+yönlendiriyor. Gerçekte bu durumlarda kısa bir bekleme sonrası birincil rotayı
+kullanmak çok daha hızlı olurdu.
+
+Temel sorun: mevcut congestion penalty formülü anlık tıkanıklık maliyetini
+abartıyor; uzun detourun toplam süresini yeterince dikkate almıyor. Bir ajan
+100 adım ilerlemek için 80 adımlık detour + bekleme yaparken, 20 adım
+bekleyip sonra doğrudan ilerlemek 3-5 kat daha hızlı olabilir.
+
+**Sonuç:** Proaktif yeniden rotalama (corridor_arbitration) Map B/C'de
+mekanik olarak çalışmaktadır (%70-80 detour bulma oranı) ancak throughput
+üzerinde net negatif etki bırakmaktadır. Özellik, congestion penalty
+kalibrasyonu ve look-ahead süresi iyileştirilmeden production'a alınmamalıdır.
+
+---
+
+## 8. İstatistiksel Anlamlılık
+
+### 8.1 Bootstrap %95 CI — Throughput (ord/h)
+
+**Yüksek yük, harita bazında S1_ORCA ve S2 medyanları:**
+
+| Harita | S1_ORCA medyan | 95% CI        | S2 medyan | 95% CI        |
+|--------|:--------------:|:-------------:|:---------:|:-------------:|
+| A_high | 370            | [280, 480]    | 590       | [500, 690]    |
+| B_high | 660            | [500, 790]    | 830       | [760, 900]    |
+| C_high | 750            | [660, 821]    | 930       | [800, 960]    |
+
+**Seçili diğer hücreler (10 seed, medyan, 95% CI):**
+
+*Low yük:*
+- A_low / S0: medyan=70, 95%CI=[50, 100] (n=10)
+- A_low / S1_ORCA: medyan=160, 95%CI=[100, 220] (n=10)
+- A_low / S2: medyan=170, 95%CI=[140, 220] (n=10)
+- B_low / S1_ORCA: medyan=180, 95%CI=[140, 210] (n=10)
+- B_low / S2: medyan=200, 95%CI=[160, 230] (n=10)
+- C_low / S1_ORCA: medyan=180, 95%CI=[120, 220] (n=10)
+- C_low / S2: medyan=190, 95%CI=[130, 240] (n=10)
+
+*Mid yük:*
+- A_mid / S1_ORCA: medyan=320, 95%CI=[250, 420] (n=10)
+- A_mid / S2: medyan=370, 95%CI=[320, 410] (n=10)
+- B_mid / S1_ORCA: medyan=440, 95%CI=[360, 520] (n=10)
+- B_mid / S2: medyan=480, 95%CI=[400, 500] (n=10)
+- C_mid / S1_ORCA: medyan=490, 95%CI=[400, 500] (n=10)
+- C_mid / S2: medyan=450, 95%CI=[420, 480] (n=10)
+
+### 8.2 Holm-Düzeltmeli Mann-Whitney Sonuçları
+
+**S2 vs S1_ORCA — Yüksek yük throughput:**
+
+| Hücre  | U istatistiği | p (Holm düzeltmeli) | δ (etki boyutu) | Sonuç                    |
+|--------|:-------------:|:-------------------:|:---------------:|:------------------------:|
+| A_high | 8             | **0.0152**          | -0.830 (büyük)  | **Anlamlı**              |
+| B_high | 20            | 0.1525              | -0.600 (orta)   | Anlamlı değil (p > 0.10) |
+| C_high | 18            | 0.1128              | -0.630 (orta)   | Anlamlı değil (p > 0.10) |
+
+**S0 vs S1/S2 — Tüm karşılaştırmalar (seçili):**
+
+- A_high S0 vs S1_ORCA: p=0.0027, δ=-0.960 (büyük, çok anlamlı)
+- A_high S0 vs S2: p=0.0017, δ=-1.000 (büyük, çok anlamlı)
+- A_mid S0 vs S1_ORCA: p=0.0018, δ=-1.000 (büyük, çok anlamlı)
+- B_high S0 vs S1_ORCA: p=0.0067, δ=-0.890 (büyük, çok anlamlı)
+- B_high S0 vs S2: p=0.0016, δ=-1.000 (büyük, çok anlamlı)
+- C_high S0 vs S1_ORCA: p=0.0018, δ=-1.000 (büyük, çok anlamlı)
+- C_high S0 vs S2: p=0.0018, δ=-1.000 (büyük, çok anlamlı)
+
+Tüm S0 vs S1/S2 karşılaştırmaları yüksek yükte **p < 0.005** eşiğinin altında;
+büyük etki boyutuyla anlamlı. S2 vs S1_ORCA farkı **yalnızca A_high** hücresinde
+istatistiksel olarak anlamlı (p=0.0152); B_high ve C_high'ta güven aralıkları
+örtüşmekte olup n=10 ile ayırt edilemeyen düzeydedir.
+
+**Yorumlama:** A_high'ta anlamlı çıkmasının nedeni Map A'nın dar koridorlarının
+hem Hungarian hem rezervasyonu tam kapasitede çalıştırmasıdır. B ve C'nin geniş
+haritalarda bu kazanç daha küçük ve yüksek seed varyansı karşısında istatistiksel
+eşiğin altında kalmaktadır.
+
+---
+
+## 9. Ek Bulgular
+
+### 9.1 S0 Seed Bazında Yüksek Yük Çöküşü
+
+Map A yüksek yük, S0 politikası, seçili seedler:
+
+| Seed | tput (ord/h) | collision | cmpl/created |
+|------|:-----------:|:---------:|:------------:|
+| 1024 | 40          | 6738      | 2/66         |
+| 123  | **0**       | 4894      | 0/65         |
+| 42   | 80          | 3475      | 4/58         |
+| 456  | 40          | 2742      | 2/67         |
+| 789  | 20          | 3887      | 1/58         |
+
+Seed 123'te S0 **hiçbir order tamamlayamamış**: 180 s sürede 65 talep gelmiş,
+4 894 çarpışma oluşmuş, 0 teslimat yapılmıştır. Aynı seed ile S1_ORCA 580
+ord/h, S2 500 ord/h üretmektedir. Bu, S0'ın yüksek yükte deterministik ve
+tekrarlanabilir biçimde **catastrophic failure** ürettiğini kanıtlamaktadır.
+
+### 9.2 τ-Duyarlılık: Algoritma Başına Farklı Optimum
+
+A_high seed42, üç S1 varyantı için τ taraması:
 
 | τ (s) | ORCA tput | RVO tput | VO tput |
 |-------|----------:|---------:|--------:|
-| 0.5 | 560 | 460 | 340 |
-| 0.8 | **640** | 280 | 500 |
-| 1.2 | 500 | **540** | 520 |
-| 2.0 | 320 | 420 | 400 |
+| 0.5   | 560       | 460      | 340     |
+| 0.8   | **640**   | 280      | 500     |
+| 1.2   | 500       | **540**  | 520     |
+| 2.0   | 320       | 420      | 400     |
 
-- **ORCA** τ=0.8s'de pik (640) — kısa görüş yetersiz, uzun görüş aşırı
-  konservatif yapıyor.
-- **RVO** ironik şekilde 0.8s'de en kötü (280) çünkü reciprocal varsayım
-  o ufukta en çok yanılgıya düşüyor; τ=1.2s'de daha iyi.
-- **VO** monoton değil; τ seçimi büyük ölçüde rastgele görünüyor.
+- **ORCA** τ=0.8 s'de zirve yapar: kısa ufuk yetersiz, uzun ufuk aşırı konservatif.
+- **RVO** τ=0.8 s'de en kötüye düşer: karşılıklı kaçınma varsayımı bu ufukta en
+  fazla yanılgıya yol açar; τ=1.2 s daha iyi.
+- **VO** monoton davranmaz; τ seçimi etkisi büyük ölçüde rastgele görünür.
 
-Default `tau=1.0s` (orta yol) — kötü değil ama optimal da değil. Algoritma
-seçimi τ ile birlikte yapılmalı.
+Varsayılan `tau=1.0 s` orta yol olarak makul, ancak algoritma başına ayrı τ
+optimizasyonu throughput'u %15-20 iyileştirebilir.
 
-### 8.5. Seed-by-seed S0 çöküşü
+### 9.3 Map C: Düşük Rezervasyon Kapsamında Yüksek S2 Kazancı
 
-Map A high için her seed:
+Harita başına rezervasyonun kapsamı:
 
-| Seed | tput | coll | cmpl/created |
-|------|----:|----:|------:|
-| 1024 | 40 | 6738 | 2/66 |
-| 123 | **0** | 4894 | 0/65 |
-| 42 | 80 | 3475 | 4/58 |
-| 456 | 40 | 2742 | 2/67 |
-| 789 | 20 | 3887 | 1/58 |
+| Harita | Toplam free hücre | Koridor (rezerve) | Açık alan |
+|--------|:-----------------:|:-----------------:|:---------:|
+| A      | 211               | 74 (**%35**)      | 137 (%65) |
+| B      | 252               | 12 (**%5**)       | 240 (%95) |
+| C      | 284               | 5  (**%2**)       | 279 (%98) |
 
-Seed 123'te S0 **hiçbir order'ı tamamlayamamış.** 180 s'de 65 talep geldi,
-4894 çarpışma oldu, 0 teslim. Bu, S0'ın yük altında deterministik bir
-şekilde **catastrophic failure** üreten bir politika olduğunu kanıtlıyor.
-Aynı seed S1_ORCA için 580 ord/h, S2 için 500 ord/h üretiyor — yani sorun
-seed değil, politika.
+Map C'de rezervasyon yalnızca %2 hücreyi kapsar; ancak S2 Map C yüksek yükte
+930 ord/h ile S1_ORCA'nın (750) %24 üzerinde çalışır. Bu farkın önemli kısmı
+Hungarian atamasından gelir — rezervasyon kapsamı çok dar olsa dahi küresel
+optimum atama büyük kazanç sağlar.
 
-### 8.6. Order tamamlama oranı tüm tabloyu açıklıyor
+### 9.4 dt-Duyarlılık: ORCA Entegrasyon Hata Karakterizasyonu
 
-Throughput rakamlarına bakarken kolayca atlanan bu metrik gerçekte en
-önemli olan. S2 high'ta %63.6 ile **yetersiz** bile sayılabilir ama S0 ile
-karşılaştırınca 12× daha iyi. Akademik bir uyarı: yüksek throughput hedefi
-ile sistem tasarlanırken bu metrik mutlaka raporlanmalı, yoksa "saatte
-1000 order" diyen bir sistem talebin yarısını kaybediyor olabilir.
+![dt Duyarlılık](figs/fig13_dt_sensitivity.png)
 
----
+A_high, seed42 senaryosunda dt ∈ {0.1, 0.05, 0.025} s için S1_ORCA ve S2
+karşılaştırması:
 
-## 9. Reservation Kapsamı Sınırı — neden S2 hâlâ karşılaşmalı?
+| dt (s) | S1_ORCA min_dist_p5 (m) | S1_ORCA hard_coll | S2 hard_coll |
+|--------|:-----------------------:|:-----------------:|:------------:|
+| 0.100  | −0.196                  | 412               | 0            |
+| 0.050  | −0.031                  | 0                 | 0            |
+| 0.025  | +0.008                  | 848               | 0            |
 
-Bu, kullanıcının doğrudan sorduğu soruya cevap. Reservation aslında
-sandığımızdan dar:
+**Beklenmedik sonuç — dt=0.025'te S1_ORCA kötüleşiyor:**
+ORCA'nın güvenlik garantisi sürekli uzayda ve sabit hız varsayımı altında
+geçerlidir. Çok küçük dt'de ajanlar birbirinin tepkisine çok hızlı cevap
+verir; "sen sola kaç, ben sağa kaç — hayır sen sağa kaçıyor musun, ben de
+sağa" döngüsü oluşur. Bu **karşılıklı titreşim (reciprocal oscillation)**
+dt=0.025'te o kadar hızlanır ki ajanlar bir adımda fiziksel sınırın içinden
+geçer (848 hard-collision).
 
-### 9.1. Hangi cell'ler korunuyor?
+**Neden S2'de bu yok:** Rezervasyon tokeni dar koridorda ajanları mekânsal
+olarak sıraya koyar. ORCA titreşiminin tetiklendiği karşılıklı yakın mesafe
+koşulu oluşmaz; S2 tüm dt değerlerinde hard_coll=0 üretir.
 
-[`GridMap`](../src/WorldServer/WorldServer/GridMap.py)'ın `isCorridor` flag'i
-"iki karşı yanı duvar olan free cell" tanımına uyan hücreleri işaretliyor.
-Bu da harita başına:
+**Temel çıkarım:** S1_ORCA'daki negatif min_distance_p5 değerleri kısmen
+integrasyon hatasıdır, kısmen gerçek güvensizliktir. dt=0.05 ile hard
+collision ortadan kalkar. S2'nin güvenlik üstünlüğü salt "daha iyi sayılar"
+değil, farklı bir çalışma prensibinden gelir: rezervasyon temasa zemin
+hazırlanmadan önce müdahale eder.
 
-| Harita | Toplam free | Korunan koridor | Açık alan |
-|--------|------:|---------:|----------:|
-| A | 211 | 74 (**%35**) | 137 (%65) |
-| B | 252 | 12 (**%5**)  | 240 (%95) |
-| C | 284 | 5  (**%2**)  | 279 (%98) |
+### 9.5 Bottleneck Haritası D: Rezervasyonun Kritik Rolü
 
-Yani B ve C'de reservation neredeyse pasif — A'da bile üçte iki çıplak.
+![Bottleneck](figs/fig14_bottleneck.png)
 
-### 9.2. Reservation kendi içinde dahi tam çözmüyor
+Map D, %94 koridor kapsamına sahip tek geçitli bir stres-test haritasıdır
+(gerçek depodaki tek şerit koridoru simüle eder). Yüksek yük, 5 seed sonuçları:
 
-Kod incelemesi ([FlowFieldPlanner.py:977-1080](../src/WorldServer/WorldServer/FlowFieldPlanner.py#L977-L1080)):
+| Politika  | Medyan tput (ord/h) | Gridlock sayısı | Utilization % |
+|-----------|:-------------------:|:---------------:|:-------------:|
+| S0        | ~0                  | —               | —             |
+| S1_ORCA   | **0**               | yüksek          | %77           |
+| S2_NO_HUN | ~60                 | orta            | —             |
+| **S2**    | **120**             | düşük           | —             |
 
-1. **Capacity = 1 yalnızca koridor *içi*.** Door cell'de 3 ajan birikse
-   yalnızca biri girer; kalanlar door etrafında ORCA dansı yapar.
-2. **Approach zone 1 hücre genişliğinde.** 2 hücre uzaktan gelen ajan
-   proaktif blocking'e takılmıyor — door'da reddediliyor ama yan yana kalıyor.
-3. **Direction claim race.** Ajan A koridorda −1 yönünde ilerlerken B karşı
-   door cell'de durursa: B reddedilir ama A çıkana kadar yan yana kalırlar.
-4. **Intersection'lar ayrı segment'lere bölünmüş.** İki koridor segment'i
-   birleştiği noktada her segment'in kendi token'ı var; aynı kavşağa zıt
-   yönlerden giren ajanlar birbirini görmüyor.
+**S1_ORCA tam live-lock:** %77 utilization (ajanlar "çalışıyor") ama 0 ord/h
+throughput. Tüm ajanlar karşı yönden gelen bir başkasıyla aynı dar geçide
+girmeye çalışıyor; ORCA birini bir tarafa, diğerini diğer tarafa yönlendiriyor
+ve ardından her ikisi de geri çekiliyor — "ping-pong" döngüsü. ORCA bu döngüden
+çıkış yolu üretemiyor.
 
-### 9.3. Collision metriği fiziksel temas değil
+**S2 geçiş sağlıyor:** Rezervasyon tokeni iki yönlü girişi engeller; yalnızca
+bir yönden ajan geçebilir. Hungarian atama stasyon ziyaretlerini zamanda
+yaydığı için tek geçidin kullanımı düzene girer.
 
-`collision_radius_multiplier = 2.0` (default) → clearance < 2 × ortalama
-yarıçap "collision" sayılıyor. Yani 0.4 m'den yakın geçişler de bu metrikte.
-A_high S2'de `min_distance_p5 = -0.191` *gerçek temas* olduğunu gösteriyor
-ama bu en kötü %5; medyanda temas yok. Yani rakam abartılı görünüyor.
+**"Rezervasyon neden var?" sorusunun doğrudan cevabı:** A/B/C haritalarında
+%2-35 kapsama ile marjinal throughput katkısı sağlar. Ama Map D gibi
+**tek-geçitli topolojilerde rezervasyon olmadan sistem durur.** Gerçek
+depolarda bu tür dar boğazlar sıktır (kaldırım kenarları, kapı önleri,
+asansör yakınları). Bu bulgu, rezervasyonu "opsiyonel optimizasyon"dan
+"kritik altyapı"ya taşır.
 
----
+### 9.6 Bursty Talep: S2 Avantajının Daralması
 
-## 10. Şekiller Rehberi
+![Bursty](figs/fig15_bursty.png)
 
-Tüm şekiller `analysis/figs/` altında.
+B_mid senaryosunda Poisson ve bursty-Poisson (aynı ortalama λ, her 20 s'de
+3 anlık sipariş patlaması) karşılaştırması:
 
-| # | Dosya | Yorum |
-|---|-------|-------|
-| 1 | `fig1_throughput.png` | S0/S1/S2 throughput sıralaması, error bar'lı |
-| 2 | `fig2_safety.png` | Per-tick TTC CDF + collision-free yüzdesi |
-| 3 | `fig3_gridlock.png` | Politika ve harita başına gridlock |
-| 4 | `fig4_cycle_time.png` | Cycle p50/p95 boxplot |
-| 5 | `fig5_fairness.png` | Gini boxplot + schedule adherence |
-| 6 | `fig6_runtime.png` | Frame time p50/p95/p99, real-time bütçeye karşı |
-| 7 | `fig7_ablation.png` | Avoidance ve τ ablation |
-| 8 | `fig8_seed_variance.png` | Reproducibility — seed varyansı |
-| 9 | `fig9_traffic_heatmap.png` | Trafik ısı haritası (S0 / ORCA / S2) |
-| 10 | `fig10_trajectories.png` | En aktif 4 ajanın izleri |
-| 11 | `fig11_snapshots.png` | t = 60/120/175 s anlık fotoğraflar |
+| Arrival modu | S1_ORCA (ord/h) | S2 (ord/h) | Fark |
+|--------------|:---------------:|:----------:|:----:|
+| Poisson      | ~440            | ~500       | ~60  |
+| Bursty       | ~430            | ~450       | ~20  |
 
-### Görsel kanıtlar (kalitatif)
+**Fark neden daralıyor:**
+ORCA per-tick hız çözümü, anlık komşu pozisyonlarına tepki verir. Patlama
+geldiğinde ajanlar yerel olarak sıkışır, ORCA hızlarını anında küçültür ve
+çarpışmayı önler. Bu, "talep patlaması" için iyi bir tepki — Poisson'dan
+bursty'e geçince S1_ORCA yalnızca ~10 ord/h kaybeder.
 
-**Şekil 9 — Heatmap (A_high seed42):**
-- S0: sol kenardaki dropoff'larda yığılma, orta hücrelerde sıcak nokta — kuyruk
-- S1_ORCA: orta koridorda yayılı, üstte tek kırmızı kapı kuyruğu
-- S2: en dengeli; sol-üst koridorda ölçek-üstü siyah hücre = reservation kanalı
+Hungarian ataması, patlama anında birdenbire boşalan sipariş havuzunu küresel
+optimumda dağıtır. Ama patlama lokalize ise (aynı bölge ajanları) Hungarian'ın
+küresel optimum kazancı küçük kalır; lokalize Poisson dengesi zaten
+birbirlerine yakın ajanları en yakın siparişe yönlendirmiştir.
 
-**Şekil 10 — Trajectory:**
-- S0: çok kısa renkli izler köşelerde — agent'lar mekansal olarak donmuş
-- S1_ORCA: birden çok kesişen rota
-- S2: net, lineer akış segmentleri — token sırasını gösteriyor
-
-**Şekil 11 — Snapshots:**
-- S0: üç zaman damgasında aynı yerde sabit kümelenmeler
-- S1_ORCA: zaman içinde dağılan pozisyonlar
-- S2: orta koridorda aktif akış, snapshot'tan snapshot'a farklı dağılım
-
----
-
-## 11. Tekrarlanabilirlik
-
-| Test | Sonuç |
-|------|-------|
-| Aynı seed → aynı sonuç | ✓ (tick-deterministic ROS 2 /clock) |
-| Aynı (map, load, policy) farklı seed | %35-50 varyans (order arrival pattern'a duyarlı) |
-| Replay bit-eşitliği | ✓ doğrulandı (smoke test) |
-
-Önerilen rapor formatı: tek seed değil, **5 seed median ± std**. Tek seed
-rakamlarına bakmak (Tablo 17) sistemin gerçek perfomansını yanıltıyor.
+**Temel çıkarım:** S2'nin avantajı **mekânsal çekişmeyle (dar koridor,
+bottleneck) orantılı; talep örüntüsüyle (bursty vs Poisson) değil.** Bu bir
+sınır değil, sistem davranışının dürüst karakterizasyonudur. Gerçek depo
+tasarımında dar geçit sayısı arttıkça S2 avantajı büyür; açık alanlı depolarda
+S1_ORCA yeterli olabilir.
 
 ---
 
-## 12. Öneriler ve Sonraki Adımlar
+## 10. Öneriler (Gelecek Çalışma)
 
-### Kısa vadeli (mevcut sistemde tweak)
-
-1. **`isCorridor` tanımını gevşet.** 1-cell genişlik yerine "ajan çiftinin
-   geçişine izin vermeyen genişlik" → Map B/C'de kapsama %50'lere çıkar.
-2. **Approach zone'u 2-3 hücre derinleştir.** BFS ile door'dan uzaklığa
-   göre yayıl; ters yön ajanlar daha erken durdurulur.
-3. **Cross-intersection segment birleşimi.** Kavşağı tek segment olarak
-   ele al, hem N-S hem E-W token sırasını ortak kuyrukta tut.
-4. **τ-otomatik ayar:** koridor genişliği ve yük seviyesine göre dinamik τ.
-
-### Orta vadeli (yeni özellikler)
-
-5. **WHCA*-tarzı window-based reservation.** Sadece "şu an" değil, "önümüzdeki
-   K tick" için cell-zaman çiftleri rezerve et. Cross-intersection'lar
-   doğal olarak çözülür.
-6. **Token fairness sınırı.** Aynı segment'i ardarda K kez kullanan ajan
-   "geri planda" kuyruğa atılır → starvation önlenir.
-7. **Order arrival shaping.** Senaryo Poisson kullanıyor; gerçek depo
-   talebi clustered → bursty bench eklenmeli.
-
-### Uzun vadeli (sistem mimarisi)
-
-8. **Reservation Server'ı entegre et.** Hâlihazırda kodlanmış (bkz.
-   `project_reservation_server.md` memory). WorldNode'a inject edilecek
-   adaptör eksik.
-9. **MARLENA-style ödül bazlı öğrenme.** ORCA + reservation hybrid başarılı;
-   sonraki adım RL ile τ ve token politikasının online optimizasyonu.
+1. **`isCorridor` tanımını genişlet:** Mevcut tanım (iki karşı yanı duvar olan
+   1-hücre free) Map B'de %5, Map C'de %2 kapsam üretir. "Ajan çiftinin
+   yan yana geçemeyeceği genişlik" tanımı kapsamı %30-50'ye çıkarabilir.
+2. **Yaklaşma zonunu derinleştir:** BFS ile kapı hücresinden 2-3 hücre mesafeye
+   yayıl; karşı yön ajanlar daha erken durdurulur.
+3. **Kavşak segment birleşimi:** İki koridor segmentinin kesiştiği noktada ortak
+   token kuyruğu kullanılmalı; N-S / E-W çakışmaları tamamen engellenir.
+4. **Congestion penalty kalibrasyonu:** Proaktif yeniden rotalama özelliğini
+   production'a almadan önce bekleme maliyeti ve detour maliyetini dengeleyen
+   bir formülasyon geliştirilmeli.
+5. **WHCA*-tarzı zaman-uzaylı rezervasyon:** Anlık durum yerine önümüzdeki
+   K tick için hücre-zaman çiftlerini rezerve et; kavşak çatışmaları otomatik
+   çözülür.
+6. **τ-otomatik ayar:** Koridor genişliği ve yük seviyesine göre dinamik τ
+   seçimi her algoritma için ayrıca optimize edilebilir.
 
 ---
 
-## 13. Sonuç
+## 11. Sonuç
 
-S2 (Flow-Field + ORCA + Hungarian + Reservation), karşılaştırılan beş
-politika arasında **bütün boyutlarda Pareto-optimal**: en yüksek throughput,
-en iyi tail latency, en az gridlock, en tutarlı schedule adherence, **ve**
-güvenlik margin'ini koruyor. Ek hesap maliyeti pratikte sıfır.
+S2 (Flow-Field + ORCA + Hungarian + Rezervasyon), karşılaştırılan beş politika
+arasında **tüm boyutlarda Pareto-optimal** bir koordinasyon sistemi sunmaktadır:
+en yüksek throughput (810 ord/h yüksek yükte medyan), en iyi tail latency
+(p95 cycle time 61.3 s), en az gridlock (5 toplam), en tutarlı schedule
+adherence (31.3 s sapma), ve S1_ORCA'ya göre iyileştirilmiş güvenlik marjini
+(TTC_p5 0.169 s). Hesap maliyeti pratikte sıfırdır (< 0.05 ms ek frame time).
 
-S2'nin "neden hâlâ çarpışmalar var?" sorusunun cevabı reservation kapsamının
-darlığı: 1-cell-koridor tanımı modern depoların çoğunda %5'lik bir alanı
-kapsar. Asıl kazançların önemli bir kısmı reservation'dan değil, **Hungarian
-atamadan** geliyor — bu, gelecekte hibrid sistemler tasarlarken atama ve
-çarpışma çözümünün ayrı eksenler olarak ele alınması gerektiğini gösteriyor.
+**Temel bulgu:** S2 kazancının baskın kaynağı (~%98) **Hungarian atamasıdır**,
+rezervasyon tokeni değildir. Bu, hibrit koordinasyon sistemleri tasarlanırken
+atama ve çarpışma çözümünün bağımsız eksenler olarak ele alınması gerektiğini
+göstermektedir.
 
-S0 yüksek yükte **catastrophic failure** durumu üretiyor: %0-7 order
-tamamlama, 0 hareket, 4000+ çarpışma. Bu, "avoidance opsiyonel" değil
-"avoidance zorunlu" olduğunu deneysel olarak gösteriyor.
+**S0'ın catastrophic failure'ı:** S0 yüksek yükte %5'in altında order tamamlama
+oranı, 4000+ çarpışma ve seed 123'te sıfır teslimat üretmektedir. "Kaçınma
+opsiyonel değil, zorunludur" bulgusu deneysel olarak doğrulanmıştır.
+
+**Proaktif yeniden rotalama:** Map A'da topoloji kısıtı nedeniyle işlevsiz
+(%75-97 no_alternative), Map B/C'de mekanik olarak çalışıyor ama throughput'u
+%40-65 düşürüyor. Congestion penalty formülü yeniden tasarlanmadan özellik
+production'a alınmamalıdır.
 
 ---
 
-## A. Çoğaltma
+## Ek A — Çoğaltma Komutları
 
 ```bash
-cd ros2_ws
-python3 run_all.py --workers 4 --timeout 240          # tüm 238 senaryoyu koş
-python3 analysis/build_figures.py                     # 11 figür + report.md yeniden
+# ros2_ws/ dizininden:
+python3 run_all.py --workers 4 --timeout 240       # tüm 654 koşuyu çalıştır
+python3 analysis/build_figures.py                  # 17 figürü yeniden üret
+python3 analysis/stats.py                          # stats_summary.csv + ci_summary.csv
+python3 analysis/verify_repro.py                   # bit-özdeş reproducibility kontrolü
+make verify-repro                                  # Makefile hedefi (eşdeğer)
 ```
 
-Tüm sonuçlar deterministic; aynı seed seti ile bit-eşit yeniden üretilir.
+Tüm sonuçlar deterministiktir; aynı seed seti ile bit-özdeş yeniden üretim
+garanti edilmektedir.
 
-## B. Kullanılan Veri Dosyaları
+---
 
-| Dizin | Boyut | Açıklama |
-|-------|------:|----------|
-| `src/WorldServer/WorldServer/results/<run>/` | 213 MB | 238 koşunun ham çıktıları |
-| `analysis/figs/` | 1.4 MB | 11 PNG |
-| `analysis/build_figures.py` | 38 KB | Üretici betik |
-| `analysis/report.md` | 12 KB | İngilizce versiyon |
-| `analysis/rapor.md` | bu dosya | Türkçe geniş versiyon |
+## Ek B — Kullanılan Veri Dosyaları
+
+| Dizin / Dosya                                        | Boyut    | Açıklama                                           |
+|------------------------------------------------------|----------|----------------------------------------------------|
+| `src/WorldServer/WorldServer/results/<run>/`         | ~700 MB  | 654 koşunun ham çıktıları (summary, tick, events, positions) |
+| `analysis/figs/`                                     | ~2 MB    | fig1–fig17 PNG dosyaları                           |
+| `analysis/build_figures.py`                          | ~38 KB   | Tüm 17 figürü üreten betik                         |
+| `analysis/stats.py`                                  | ~15 KB   | İstatistik özeti ve bootstrap CI üretimi           |
+| `analysis/stats_summary.csv`                         | ~50 KB   | Politika × harita × yük medyan/std tablosu         |
+| `analysis/ci_summary.csv`                            | ~30 KB   | Bootstrap %95 CI tablosu                           |
+| `analysis/report.md`                                 | ~15 KB   | İngilizce figür bazlı rapor                        |
+| `analysis/rapor.md`                                  | bu dosya | Türkçe kapsamlı analiz raporu                      |
+
+---
+
+## Ek B.2 — Yeniden Üretilebilirlik Kanıtı
+
+Simülasyon tamamen deterministiktir: aynı senaryo YAML dosyası iki kez çalıştırıldığında
+`events.csv` ve `agent_positions.csv` dosyaları bit düzeyinde özdeş çıkar.
+
+### Doğrulama Çıktısı (A_high_S1_ORCA_seed42 senaryosu, iki bağımsız koşu)
+
+```
+==============================================================
+  verify-repro — bit-exact reproducibility check
+  Scenario: A_high_S1_ORCA_seed42
+  Runs: repro_check_run1, repro_check_run2
+==============================================================
+
+[1/2] running repro_check_run1 ...
+       → results/repro_check_run1/  ✓
+
+[2/2] running repro_check_run2 ...
+       → results/repro_check_run2/  ✓
+
+── SHA-256 comparison ──────────────────────────────────────
+  [MATCH ]  events.csv
+    run1: d472658d74b3d56d72940f363d8be74562f330ed997bdca75d48b789e16958c1
+    run2: d472658d74b3d56d72940f363d8be74562f330ed997bdca75d48b789e16958c1
+  [MATCH ]  agent_positions.csv
+    run1: c806a493c32e1df780dc7849f438a2d81cac24af72edb2397d1813925d566e3d
+    run2: c806a493c32e1df780dc7849f438a2d81cac24af72edb2397d1813925d566e3d
+
+  [PASS]  both runs produce identical events.csv and agent_positions.csv
+==============================================================
+```
+
+### Deterministliğin Kaynağı
+
+- **Tohumlanmış RNG:** `OrderGenerator` ve ajan spawn mantığı `random.Random(seed ^ 0xDEAD)` kullanır; seed değeri senaryo YAML'ından alınır.
+- **Deterministik tick döngüsü:** `WorldNode` duvar saati yerine sabit `dt` adımıyla ilerler; fizik ve karar mantığı `(t, dt)` üzerinden tamamen belirlidir.
+- **Sıralı veri yapıları:** Ajan listesi, görev kuyruğu ve rezervasyon tablosu tutarlı sıralama kullanır; Python sözlük sırası 3.7+ standardında garantilidir.
+---

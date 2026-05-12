@@ -127,12 +127,18 @@ LOADS = {
 }
 
 POLICIES = {
-    "S0":       {"avoidance": "none", "reservation": False, "assignment": "fifo"},
-    "S1_VO":    {"avoidance": "VO",   "reservation": False, "assignment": "fifo"},
-    "S1_RVO":   {"avoidance": "RVO",  "reservation": False, "assignment": "fifo"},
-    "S1_ORCA":  {"avoidance": "ORCA", "reservation": False, "assignment": "fifo"},
-    "S2":       {"avoidance": "ORCA", "reservation": True,  "assignment": "hungarian"},
+    "S0":        {"avoidance": "none", "reservation": False, "assignment": "fifo"},
+    "S1_VO":     {"avoidance": "VO",   "reservation": False, "assignment": "fifo"},
+    "S1_RVO":    {"avoidance": "RVO",  "reservation": False, "assignment": "fifo"},
+    "S1_ORCA":   {"avoidance": "ORCA", "reservation": False, "assignment": "fifo"},
+    "S2":        {"avoidance": "ORCA", "reservation": True,  "assignment": "hungarian"},
+    # FIX-04 ablation policies: isolate Hungarian vs Reservation contributions
+    "S2_NO_RES": {"avoidance": "ORCA", "reservation": False, "assignment": "hungarian"},
+    "S2_NO_HUN": {"avoidance": "ORCA", "reservation": True,  "assignment": "fifo"},
 }
+
+# Subset used for the FIX-04 ablation matrix (3 maps × 3 loads × 5 seeds × 2 policies = 90 runs)
+ABLATION_POLICIES = ["S2_NO_RES", "S2_NO_HUN"]
 
 SEEDS = [42, 123, 456, 789, 1024]
 

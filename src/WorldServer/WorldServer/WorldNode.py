@@ -92,6 +92,7 @@ class WorldNode(Node):
             "replan_cooldown_frames":   ff.replan_cooldown_frames,
             "reservation":              self._cfg.policy.reservation,
         })
+        self._flowFieldPlanner.set_kpi(self._kpi)
         self._tfPublisher      = TfPublisher()
         self._odometryPublisher = OdometryPublisher()
         self._pathFollower     = PathFollower(self._grid)
