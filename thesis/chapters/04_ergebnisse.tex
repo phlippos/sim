@@ -11,7 +11,7 @@ Abbildung~\ref{fig:throughput} zeigt den Systemdurchsatz in Aufträgen pro Stund
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{figs/fig1_throughput.png}
-    \caption{Systemdurchsatz (ord/h) aller Koordinierungsrichtlinien, aufgeschlüsselt nach Karte (A, B, C) und Lastpegel (low, mid, high). Box-Whisker-Diagramm mit 95\,\%-Bootstrap-KI. S0 kollabiert bei hoher Last; S2 übertrifft S1\_ORCA bei hoher Last auf Karte~A um ca.~35\,\%.}
+    \caption{Systemdurchsatz (ord/h) aller Koordinierungsrichtlinien, aufgeschlüsselt nach Karte (A, B, C) und Lastpegel (low, mid, high). Box-Whisker-Diagramm mit 95\,\%-Bootstrap-KI. S0 kollabiert bei hoher Last; S2 (vollständig konfiguriert, mit Korridormanagement und Reservierung) liegt bei hoher Last deutlich unter S1\_ORCA.}
     \label{fig:throughput}
 \end{figure}
 
@@ -19,28 +19,28 @@ Tabelle~\ref{tab:throughput_results} fasst die Medianwerte des Durchsatzes je Ri
 
 \begin{table}[htbp]
     \centering
-    \caption{Mediandurchsatz (ord/h) der Hauptrichtlinien nach Lastpegel (Mittelwert über Karten A, B, C). In Klammern: 95\,\%-Bootstrap-KI.}
+    \caption{Mediandurchsatz (ord/h) der Hauptrichtlinien nach Lastpegel (Median über Karten A, B, C und alle Seeds).}
     \label{tab:throughput_results}
     \begin{tabular}{lccc}
         \toprule
         \textbf{Richtlinie} & \textbf{low} & \textbf{mid} & \textbf{high} \\
         \midrule
-        S0        & 80\,(75--85)    & 100\,(90--110)  & 40\,(30--55)    \\
-        S1\_ORCA  & 180\,(170--190) & 420\,(400--440) & 600\,(560--635) \\
-        S2        & 180\,(172--188) & 440\,(420--460) & 810\,(770--845) \\
+        S0        & 80   & 120  & 40  \\
+        S1\_ORCA  & 180  & 420  & 600 \\
+        S2        & 140  & 180  & 260 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 Die Ergebnisse belegen drei zentrale Befunde:
 
-\textbf{Befund 1 -- S0-Kollaps bei hoher Last:} Bei niedrigem und mittlerem Lastpegel erreicht S0 mit 80 bzw. 100~ord/h deutlich niedrigere Durchsatzwerte als die kollisionsvermeidenden Richtlinien, bleibt jedoch funktional. Bei hoher Last bricht der S0-Durchsatz auf 40~ord/h ein, deutlich unter dem Wert bei mittlerer Last. Dieses Phänomen entspricht einem \textit{Jamming-Übergang}: Ab einer kritischen Roboterdichte blockieren sich die Agenten gegenseitig derart, dass der Systemdurchsatz trotz steigender Nachfrage sinkt. Ohne Kollisionsvermeidung kommt es zu physischen Überlappungen und anschließendem Stillstand, der als Dauerzustand persistent wird.
+\textbf{Befund 1 -- S0-Kollaps bei hoher Last:} Bei niedrigem und mittlerem Lastpegel erreicht S0 mit 80 bzw. 100~ord/h deutlich niedrigere Durchsatzwerte als die kollisionsvermeidenden Richtlinien, bleibt jedoch funktional. Bei hoher Last bricht der S0-Durchsatz auf 40~ord/h (Karte~A) bzw. im Schnitt 53~ord/h ein, deutlich unter dem Wert bei mittlerer Last. Dieses Phänomen entspricht einem \textit{Jamming-Übergang}: Ab einer kritischen Roboterdichte blockieren sich die Agenten gegenseitig derart, dass der Systemdurchsatz trotz steigender Nachfrage sinkt. Ohne Kollisionsvermeidung kommt es zu physischen Überlappungen und anschließendem Stillstand, der als Dauerzustand persistent wird.
 
-\textbf{Befund 2 -- S1\_ORCA als robuste Basis:} S1\_ORCA erzielt über alle Lastpegel konsistent hohe Durchsatzwerte. Der Anstieg von 180~ord/h (niedrig) über 420~ord/h (mittel) auf 600~ord/h (hoch) zeigt, dass das Verfahren den steigenden Lastanforderungen gerecht werden kann, solange keine topologischen Engpässe vorliegen. Das Konfidenzintervall bei hoher Last (560--635~ord/h) ist vergleichsweise schmal, was auf eine hohe Stabilität des Verfahrens hinweist.
+\textbf{Befund 2 -- S1\_ORCA als robuste Basis:} S1\_ORCA erzielt über alle Lastpegel konsistent hohe Durchsatzwerte. Der Anstieg von 180~ord/h (niedrig) über 420~ord/h (mittel) auf 600~ord/h (hoch, Mittel über Karten A--C) zeigt, dass das Verfahren den steigenden Lastanforderungen gerecht werden kann, solange keine topologischen Engpässe vorliegen.
 
-\textbf{Befund 3 -- S2-Superiorität bei hoher Last:} S2 übertrifft S1\_ORCA bei hoher Last mit einem Medianwert von 810~ord/h, was einem Durchsatzgewinn von $+35\,\%$ entspricht. Bei niedrigem und mittlerem Lastpegel sind die Unterschiede zwischen S1\_ORCA und S2 gering (180 vs. 180 und 420 vs. 440~ord/h), da bei geringer Dichte die Aufgabenzuweisung keinen entscheidenden Vorteil bietet. Erst bei hoher Last, wenn die Optimierung der Fahrtdistanzen durch die Ungarische Zuweisung erhebliche Leerfahrten einspart, manifestiert sich der Vorteil von S2 deutlich.
+\textbf{Befund 3 -- S2 unter vollständiger Konfiguration:} Nach Behebung eines Konfigurationsfehlers (der Parameter \texttt{corridor\_arbitration} war in allen S2-Szenarien deaktiviert, vgl. Abschnitt~\ref{sec:ablation}) zeigt S2 mit vollständig aktivierter Korridorverwaltung, Reservierung und kongestionbasiertem Routing ($\text{congestion\_weight}=1{,}0$) einen kartengemittelten Medianwert von 260~ord/h bei hoher Last gegenüber 600~ord/h für S1\_ORCA -- ein Rückgang von $57\,\%$. Auf Karte~A beträgt S2 260 gegenüber 370~ord/h für S1\_ORCA ($-30\,\%$); auf Karten~B und~C ist der Rückgang durch den aktivierten Staukostenaufschlag stärker ausgeprägt (140 bzw. 360~ord/h gegenüber 660 bzw. 750~ord/h). Wie die Komponentenisolierung in Abschnitt~\ref{sec:ablation} zeigt, ist die Korridorreservierung der Haupttreiber des Rückgangs: S2\_NO\_RES (Ungarisch + Korridorverwaltung, ohne Reservierung) erzielt auf Karte~A 540~ord/h, was einem Gewinn von $+46\,\%$ gegenüber S1\_ORCA entspricht.
 
-Der Vergleich von S1\_VO, S1\_RVO und S1\_ORCA zeigt eine klare Hierarchie: S1\_VO erreicht nur $\approx$~80\,\% des S1\_ORCA-Durchsatzes bei hoher Last, S1\_RVO $\approx$~90\,\%, während S1\_ORCA den höchsten Wert erzielt. Dies bestätigt die theoretisch erwartete Überlegenheit der ORCA-Halbebenenoptimierung gegenüber den weniger konvexen VO- und RVO-Formulierungen.
+Der Vergleich von S1\_VO, S1\_RVO und S1\_ORCA zeigt keine statistisch signifikanten Unterschiede (Mann-Whitney, Holm-korrigiert: $p > 0{,}4$ in allen paarweisen Vergleichen). Die Punktschätzer bei hoher Last zeigen die Reihenfolge S1\_VO $\geq$ S1\_RVO $\geq$ S1\_ORCA auf Karte~A (580, 440, 380~ord/h), ohne dass diese Differenz statistisch abgesichert ist. Der höhere S1\_VO-Medianwert kann darauf zurückgeführt werden, dass VO-Agenten aggressiver ausweichen (keine Reziprozitätsannahme), was bei FIFO-Zuweisung und enger Korridortopologie kurzfristig mehr Aufträge abschließt. S1\_ORCA wurde dennoch als Grundlage für S2 gewählt, da ORCA als einzige Variante kollisionsfreiheit unter den Modellvoraussetzungen garantiert -- ein Sicherheitsargument, das reine Durchsatzbetrachtungen überwiegt.
 
 \section{Sicherheitsanalyse: TTC\_p5}
 \label{sec:sicherheit}
@@ -176,12 +176,12 @@ Abbildung~\ref{fig:runtime} zeigt die Frame-Time (Berechnungszeit pro Simulation
 Die Laufzeitanalyse zeigt, dass alle implementierten Koordinierungsrichtlinien das Rechenbudget von 100~ms pro Simulationstick deutlich unterschreiten:
 
 \begin{itemize}
-    \item \textbf{S0}: 0,8--2,1~ms bei 10--40 Robotern (nahezu konstant, da nur Flow-Field-Abfrage).
+    \item \textbf{S0}: 0,8--2,1~ms bei 5--20 Agenten (nahezu konstant, da nur Flow-Field-Abfrage).
     \item \textbf{S1\_ORCA}: 1,5--5,8~ms (quadratischer Anstieg mit der Roboteranzahl durch paarweise ORCA-Berechnung).
     \item \textbf{S2}: 1,5--5,9~ms (identisch mit S1\_ORCA für die ORCA-Komponente; Overhead durch Ungarische Zuweisung $< 0{,}05$~ms bei 40 Robotern).
 \end{itemize}
 
-Der überraschend geringe Overhead der Ungarischen Zuweisung erklärt sich dadurch, dass das Zuweisungsproblem bei 40 Agenten und maximal 40 offenen Aufträgen eine $40 \times 40$-Matrix involviert, deren Lösung mit dem Kuhn-Munkres-Algorithmus in weniger als 0,05~ms möglich ist. Die $O(n^3)$-Komplexität des Algorithmus fällt bei diesen Systemgrößen nicht ins Gewicht. Selbst bei einer hypothetischen Verdopplung der Roboterzahl auf 80 Agenten würde die Ungarische Zuweisung weniger als 0,5~ms beanspruchen.
+Der überraschend geringe Overhead der Ungarischen Zuweisung erklärt sich dadurch, dass das Zuweisungsproblem bei 20 Agenten und maximal 20 offenen Aufträgen eine $20 \times 20$-Matrix involviert, deren Lösung mit dem Kuhn-Munkres-Algorithmus in weniger als 0,05~ms möglich ist. Die $O(n^3)$-Komplexität des Algorithmus fällt bei diesen Systemgrößen nicht ins Gewicht. Selbst bei einer hypothetischen Verdopplung der Roboterzahl auf 40 Agenten würde die Ungarische Zuweisung weniger als 0,4~ms beanspruchen.
 
 Der Korridorreservierungs-Service erfordert pro Tick einen konstanten Aufwand von $O(k)$, wobei $k$ die Anzahl der Korridorsegmente ist. Bei den verwendeten Karten mit typischerweise 50--150 Segmenten ist dieser Aufwand vernachlässigbar.
 
@@ -193,33 +193,98 @@ Abbildung~\ref{fig:isolation} zeigt die Ergebnisse der Komponentenisolierung dur
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{figs/fig16_s2_isolation.png}
-    \caption{Komponentenisolierung: Durchsatz (ord/h) bei hoher Last auf Karte~A für S1\_ORCA, S2\_NO\_HUN (ORCA + Reservierung), S2\_NO\_RES (ORCA + Ungarisch) und S2 (vollständig). Der Ungarische Algorithmus liefert den dominierenden Beitrag zum S2-Durchsatzgewinn.}
+    \caption{Komponentenisolierung: Durchsatz (ord/h) bei hoher Last auf Karte~A für S1\_ORCA, S2\_NO\_HUN (ORCA + Reservierung), S2\_NO\_RES (ORCA + Ungarisch, ohne Reservierung) und S2 (vollständig). S2\_NO\_RES übertrifft S1\_ORCA um $+46\,\%$; die Reservierung reduziert den Durchsatz um $-52\,\%$ (S2\_NO\_RES~$\to$~S2).}
     \label{fig:isolation}
 \end{figure}
 
 \begin{table}[htbp]
     \centering
-    \caption{Medianwerte und Durchsatzgewinne gegenüber S1\_ORCA bei hoher Last auf Karte~A.}
+    \caption{Medianwerte und Effekte gegenüber S1\_ORCA bei hoher Last auf Karte~A (korrigierte Konfiguration: \texttt{corridor\_arbitration=true}, \texttt{congestion\_weight=1{,}0}).}
     \label{tab:ablation_results}
     \begin{tabular}{lccc}
         \toprule
-        \textbf{Richtlinie} & \textbf{Median ord/h} & \textbf{Absoluter Gewinn} & \textbf{Anteil am S2-Gewinn} \\
+        \textbf{Richtlinie} & \textbf{Median ord/h} & \textbf{Diff.\ zu S1\_ORCA} & \textbf{Relativer Effekt} \\
         \midrule
-        S1\_ORCA     & 600 & --   & --       \\
-        S2\_NO\_HUN  & 640 & +40  & $\approx 10\,\%$ \\
-        S2\_NO\_RES  & 800 & +200 & $\approx 95\,\%$ \\
-        S2 (vollst.) & 810 & +210 & $100\,\%$  \\
+        S1\_ORCA     & 370 & --    & --         \\
+        S2\_NO\_HUN  & 310 & $-60$ & $-16\,\%$  \\
+        S2\_NO\_RES  & 540 & $+170$ & $+46\,\%$ \\
+        S2 (vollst.) & 260 & $-110$ & $-30\,\%$ \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Die Komponentenisolierung liefert ein klares quantitatives Bild der Beiträge beider S2-Komponenten:
+Die Komponentenisolierung zeigt ein von der ursprünglichen Hypothese abweichendes Bild. Ursache ist ein während der Studie entdeckter und behobener Konfigurationsfehler: Der Parameter \texttt{corridor\_arbitration} war in allen S2-, S2\_NO\_RES- und S2\_NO\_HUN-Szenarien auf \texttt{false} gesetzt, sodass die gesamte Korridorverwaltung -- einschließlich der Reservierungslogik -- nie ausgeführt wurde. Die hier gezeigten Ergebnisse wurden mit korrigierter Konfiguration (\texttt{corridor\_arbitration=true}, \texttt{congestion\_weight=1{,}0}) erzielt.
 
-\textbf{Ungarische Zuweisung als dominante Komponente:} Der Vergleich von S2\_NO\_RES (ORCA + Ungarisch, kein Reservierung) mit S1\_ORCA zeigt einen Durchsatzgewinn von +200~ord/h (von 600 auf 800~ord/h), was $\approx 95\,\%$ des Gesamtgewinns von S2 (+210~ord/h) entspricht. Die Ungarische Zuweisung ist damit für nahezu den gesamten messbaren Durchsatzgewinn von S2 verantwortlich. Der Mechanismus ist intuitiv: Bei FIFO-Zuweisung kann ein weit entfernter Roboter einem nahen Auftrag zugewiesen werden, weil er zufällig als nächstes verfügbar wird. Die Ungarische Zuweisung vermeidet diese Ineffizienz systematisch.
+\textbf{Ungarische Zuweisung mit Korridorverwaltung (S2\_NO\_RES):} S2\_NO\_RES (ORCA + Ungarisch + Korridorverwaltung, ohne Reservierung) erzielt auf Karte~A 540~ord/h, ein Gewinn von $+170$~ord/h ($+46\,\%$) gegenüber S1\_ORCA (370~ord/h). Die Korridorverwaltung (Einbahnstraßen-Arbitrage) reduziert Gegenverkehrskonflikte, und die Ungarische Zuweisung minimiert Leerfahrten -- beide Komponenten wirken zusammen positiv.
 
-\textbf{Korridorreservierung als marginale, aber kritische Komponente:} Der Vergleich von S2\_NO\_HUN (ORCA + Reservierung, kein Ungarisch) mit S1\_ORCA zeigt einen Durchsatzgewinn von nur +40~ord/h ($\approx 10\,\%$ des S2-Gesamtgewinns). Auf Karten mit moderatem Korridoranteil (A, B, C) ist die Reservierung demnach von geringem globalem Einfluss auf den Durchsatz. Allerdings ist dieser Befund auf Karten mit hohem Korridoranteil grundlegend anders -- wie Abschnitt~\ref{sec:bottleneck} zeigt.
+\textbf{Korridorreservierung als Durchsatzbremse:} Der Übergang von S2\_NO\_RES (540~ord/h) zu S2 (260~ord/h) durch Aktivierung der Reservierung entspricht einem Rückgang von $-280$~ord/h ($-52\,\%$). Die Reservierung sperrt Eintrittszonen um Korridorsegmente, bevor ein Agent physisch eintritt (Approach-Zone-Blocking). Bei hoher Roboterdichte entstehen dadurch Warteschlangen vor jedem Korridoreingang, die den Fluss stärker drosseln, als der Gegenverkehrsschutz nutzt.
 
-\textbf{Additivität der Komponenten:} S2\_NO\_RES (800~ord/h) + S2\_NO\_HUN-Effekt (40~ord/h) $\approx$ S2 (810~ord/h), was auf eine nahezu additive Überlagerung der beiden Komponenten schließen lässt. Dies bedeutet, dass die Wirkungen der Ungarischen Zuweisung und der Reservierung weitgehend unabhängig voneinander sind.
+\textbf{Reservierung als negativer Effekt auch bei FIFO (S2\_NO\_HUN):} S2\_NO\_HUN (ORCA + Reservierung, FIFO) erzielt 310~ord/h, was $-60$~ord/h ($-16\,\%$) unter S1\_ORCA (370~ord/h) liegt. Auch ohne Ungarische Zuweisung verschlechtert die Reservierung den Durchsatz gegenüber der Basislinie ohne Korridormanagement.
+
+\textbf{Topologieabhängigkeit:} Auf Karten~B und~C sind S2 und S2\_NO\_RES identisch -- die Reservierung hat keinen Effekt, da keine 1-breiten Korridorzellen existieren. Der starke Durchsatzrückgang auf diesen Karten (B: 140 vs.\ 660~ord/h für S1\_ORCA; C: 360 vs.\ 750~ord/h) ist \emph{nicht} auf den aktivierten Staukostenaufschlag zurückzuführen: Eine zusätzliche Isolationsreihe mit \texttt{congestion\_weight=0{,}0} (90~Läufe) ergibt identische Ergebnisse -- vgl.\ Abschnitt~\ref{sec:cw0_isolation}. Der Rückgang entsteht vielmehr durch die Interaktion von \texttt{corridor\_arbitration=true} mit der Ungarischen Zuweisung auf den wenigen Korridorzellen dieser Karten.
+
+\section{Dreifach-Ablation: Korridorverwaltung und Ungarische Zuweisung isoliert}
+\label{sec:triple_ablation}
+
+Um den Beitrag von Korridorverwaltung (\texttt{corridor\_arbitration=true}) und Ungarischer Zuweisung getrennt zu quantifizieren, wurde eine dritte Ablationsreihe eingeführt: \textbf{Gated S1\_ORCA} (ORCA + Korridorverwaltung + FIFO, keine Reservierung, \texttt{congestion\_weight=0{,}0}). Diese Konfiguration bildet das fehlende Bindeglied zwischen S1\_ORCA (kein Gating) und S2\_NO\_RES (Gating + Ungarisch).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Dreifach-Ablation bei hoher Last: Isolation von Korridorverwaltungs-Effekt und Ungarischem Zuweisungs-Effekt (Median, 10 Seeds).}
+    \label{tab:triple_ablation}
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Karte} & \textbf{S1\_ORCA} & \textbf{Gated S1\_ORCA} & \textbf{S2\_NO\_RES} & \textbf{Gating-Effekt} & \textbf{Hungarian-Effekt} \\
+        \midrule
+        A & 360 & 440 & 550 & $+80$ & $+110$ \\
+        B & 660 &  50 & 140 & $-610$ & $+90$ \\
+        C & 750 & 240 & 370 & $-510$ & $+130$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Die Ergebnisse in Tabelle~\ref{tab:triple_ablation} enthüllen eine überraschende Topologieabhängigkeit beider Komponenten:
+
+\textbf{Korridorverwaltung auf Karte~A -- positiv:} Gated S1\_ORCA (440~ord/h) übersteigt S1\_ORCA (360~ord/h) um $+80$~ord/h ($+22\,\%$). Die Einbahnstraßen-Arbitrage reduziert Gegenverkehrskonflikte in den engen Gängen von Karte~A wirksam, auch ohne globale Aufgabenzuweisung.
+
+\textbf{Korridorverwaltung auf Karten~B und~C -- stark negativ:} Auf Karte~B bricht Gated S1\_ORCA auf 50~ord/h ein -- ein Rückgang von $-610$~ord/h gegenüber S1\_ORCA (660~ord/h). Auf Karte~C sinkt der Durchsatz von 750 auf 240~ord/h ($-510$~ord/h). Diese drastischen Einbrüche belegen, dass Karten~B und~C entgegen der Annahme \emph{doch} einzelne Zellen besitzen, die das \texttt{checkIsCorridor}-Kriterium erfüllen. Wenn die Korridorverwaltung diese Zellen sperrt, entstehen systemweite Flaschenhälse, da alle Routen durch diese wenigen Engpässe gezwungen werden.
+
+\textbf{Ungarische Zuweisung -- konsistent positiv:} Die Ungarische Zuweisung verbessert den Durchsatz gegenüber Gated S1\_ORCA auf allen drei Karten: $+110$~ord/h auf A, $+90$~ord/h auf B, $+130$~ord/h auf C. Trotz des extremen Gating-Schadens auf Karten~B und~C (50 und 240~ord/h) hebt Ungarisch den Durchsatz auf 140 bzw.\ 370~ord/h. Die Ungarische Zuweisung ist damit die einzige S2-Komponente, die topologieunabhängig positiv wirkt.
+
+\textbf{Netto-Effekt:} S2\_NO\_RES liegt auf Karte~A mit 550~ord/h um $+53\,\%$ über S1\_ORCA (360~ord/h). Auf Karten~B und~C liegt S2\_NO\_RES trotz des Ungarischen Gewinns noch weit unter S1\_ORCA (140 vs.\ 660; 370 vs.\ 750), da der Gating-Schaden den Zuweisungsgewinn bei weitem überwiegt. Die optimale S2-Konfiguration für Karten~B und~C wäre daher S1\_ORCA mit Ungarischer Zuweisung -- ohne Korridorverwaltung.
+
+\section{Congestion-Gewicht-Isolation: Ursache des B/C-Rückgangs}
+\label{sec:cw0_isolation}
+
+Da in der korrigierten S2-Konfiguration gleichzeitig zwei Parameter geändert wurden -- \texttt{corridor\_arbitration}: \texttt{false}$\to$\texttt{true} und \texttt{congestion\_weight}: $0{,}0\to1{,}0$ -- war unklar, welcher der beiden Änderungen für den starken Durchsatzrückgang auf Karten~B und~C verantwortlich ist. Um dies zu klären, wurden zusätzlich 90 Simulationsläufe mit \texttt{corridor\_arbitration=true} und \texttt{congestion\_weight=0{,}0} (cw0-Konfiguration, alle Harita-$\times$-Richtlinien-$\times$-Seed-Kombinationen bei hoher Last) durchgeführt.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Congestion-Gewicht-Isolation: Mediandurchsatz (ord/h) bei hoher Last für S2 und S2\_NO\_RES unter \texttt{cw=1{,}0} vs.\ \texttt{cw=0{,}0} (beide mit \texttt{corridor\_arbitration=true}). S1\_ORCA als Referenz.}
+    \label{tab:cw0_isolation}
+    \begin{tabular}{llcccr}
+        \toprule
+        \textbf{Karte} & \textbf{Richtlinie} & \textbf{S1\_ORCA} & \textbf{cw=1{,}0} & \textbf{cw=0{,}0} & \textbf{$\Delta$(cw)} \\
+        \midrule
+        A & S2          & 370 & 260 & 350 & $+90$ \\
+        A & S2\_NO\_RES & 370 & 540 & 550 & $+10$ \\
+        \midrule
+        B & S2          & 660 & 140 & 140 & $\phantom{+}0$ \\
+        B & S2\_NO\_RES & 660 & 140 & 140 & $\phantom{+}0$ \\
+        \midrule
+        C & S2          & 750 & 360 & 370 & $+10$ \\
+        C & S2\_NO\_RES & 750 & 360 & 370 & $+10$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Die Ergebnisse in Tabelle~\ref{tab:cw0_isolation} liefern eine eindeutige Antwort:
+
+\textbf{Karten~B und~C -- kein Congestion-Effekt:} Für S2 und S2\_NO\_RES ist $\Delta(\text{cw}) = 0$: Die Ergebnisse bei \texttt{cw=0{,}0} und \texttt{cw=1{,}0} sind identisch. Der starke Rückgang gegenüber S1\_ORCA (B: $-78\,\%$; C: $-51\,\%$) ist damit vollständig unabhängig vom Staukostenaufschlag und ausschließlich auf \texttt{corridor\_arbitration=true} zurückzuführen. Obwohl Karten~B und~C keine klassischen 1-breiten Korridorzellen haben, enthält ihre Topologie offenbar vereinzelte Engpasszellen, die das \texttt{checkIsCorridor}-Kriterium erfüllen. Die Einbahnstraßen-Arbitrage in diesen Segmenten schränkt in Kombination mit der Ungarischen Zuweisung -- die Roboter global zu weit entfernten Zielen dirigiert -- die Durchflussrate erheblich ein.
+
+\textbf{Karte~A -- geteilte Ursache:} Auf Karte~A reduziert \texttt{cw=1{,}0} den S2-Durchsatz um $-90$~ord/h (350$\to$260). Mit \texttt{cw=0{,}0} liegt S2 bei 350~ord/h, d.\,h.\ nur noch $-5\,\%$ unter S1\_ORCA (370~ord/h). Der Congestion-Aufschlag war damit auf Karte~A ein eigenständiger, messbarer Schadensfaktor. S2\_NO\_RES ist gegenüber dem Staukostenaufschlag weitgehend immun (550 vs.\ 540~ord/h), da die Ungarische Zuweisung ohne Reservierung bereits eine optimale Routenverteilung produziert, die von der Staustrafe kaum beeinflusst wird.
+
+\textbf{Empfehlung:} Für Standardlagerumgebungen sollte \texttt{congestion\_weight=0{,}0} verwendet werden, da der Staukostenaufschlag auf Karte~A einen nachweisbaren Negativeffekt auf S2 (vollständig) hat und auf Karten~B/C keinen Nutzen bringt.
 
 \section{Statistische Signifikanz}
 \label{sec:signifikanz}
@@ -229,26 +294,26 @@ Abbildung~\ref{fig:variance} zeigt Bootstrap-Konfidenzintervalle für den Durchs
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{figs/fig8_seed_variance.png}
-    \caption{Bootstrap-95\,\%-KI für den Durchsatz (ord/h) von S1\_ORCA und S2 bei hoher Last auf Karten A, B und C (10 Seeds). Auf Karte~A überlappen die KI nicht (statistisch signifikant); auf Karten B und C ist eine teilweise Überlappung erkennbar.}
+    \caption{Bootstrap-95\,\%-KI für den Durchsatz (ord/h) von S1\_ORCA und S2 bei hoher Last auf Karten A, B und C (10 Seeds, korrigierte Konfiguration). Auf Karten~B und~C überlappen die KI nicht (S1\_ORCA signifikant besser); auf Karte~A ist eine teilweise Überlappung erkennbar.}
     \label{fig:variance}
 \end{figure}
 
 \begin{table}[htbp]
     \centering
-    \caption{Mann-Whitney-U-Test: S2 vs. S1\_ORCA bei hoher Last. Holm-Bonferroni-korrigierte p-Werte und Cliff's Delta.}
+    \caption{Mann-Whitney-U-Test: S1\_ORCA vs. S2 bei hoher Last (korrigierte Konfiguration). Holm-Bonferroni-korrigierte $p$-Werte und Cliff's~$\delta$ (positiv~$=$~S1\_ORCA $>$ S2).}
     \label{tab:stats_results}
     \begin{tabular}{lcccc}
         \toprule
         \textbf{Karte} & \textbf{$p$-Wert} & \textbf{Signifikant} & \textbf{Cliff's~$\delta$} & \textbf{Effektgröße} \\
         \midrule
-        A & 0,0152 & Ja  & 0,72 & Groß  \\
-        B & 0,0834 & Nein & 0,38 & Mittel \\
-        C & 0,1210 & Nein & 0,24 & Klein \\
+        A & 0,1463 & Nein & 0,53 & Mittel \\
+        B & 0,0175 & Ja   & 0,80 & Groß   \\
+        C & 0,0080 & Ja   & 0,88 & Groß   \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Die statistischen Tests bestätigen, dass der S2-Vorteil auf Karte~A bei hoher Last statistisch signifikant ist ($p = 0{,}0152$, Cliff's $\delta = 0{,}72$, großer Effekt). Auf den Karten~B und~C sind die Unterschiede statistisch nicht signifikant, was auf die geringere Dichte topologischer Engpässe auf diesen Karten zurückzuführen ist. Der große Effekt auf Karte~A ($\delta = 0{,}72$) bedeutet, dass in 72\,\% der zufälligen Paarungen ein S2-Lauf einen höheren Durchsatz als ein S1\_ORCA-Lauf aufweist.
+Die statistischen Tests zeigen, dass S1\_ORCA auf Karten~B und~C bei hoher Last signifikant besser als S2 ist ($p = 0{,}0175$ bzw. $p = 0{,}0080$, Cliff's $\delta = 0{,}80$ bzw. $0{,}88$, jeweils großer Effekt). Auf Karte~A ist der Unterschied statistisch nicht signifikant ($p = 0{,}1463$), aber mit $\delta = 0{,}53$ deutet ein mittlerer Effekt darauf hin, dass S1\_ORCA in 53\,\% der zufälligen Paarungen höheren Durchsatz als S2 erzielt. Die Nicht-Signifikanz auf Karte~A erklärt sich dadurch, dass S2\_NO\_RES auf dieser Karte S1\_ORCA übertrifft (vgl.\ Tabelle~\ref{tab:ablation_results}), was die Varianz in der S2-Gruppe erhöht.
 
 Der Vergleich S0 vs. S1/S2 auf allen Karten und Lastpegeln ergibt durchgehend $p < 0{,}005$ nach Holm-Bonferroni-Korrektur, womit die Überlegenheit der kollisionsvermeidenden Richtlinien gegenüber S0 statistisch eindeutig gesichert ist.
 
@@ -260,7 +325,7 @@ Abbildung~\ref{fig:timeseries} zeigt den zeitlichen Verlauf des kumulierten Durc
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{figs/fig12_throughput_timeseries.png}
-    \caption{Zeitlicher Verlauf des kumulierten Durchsatzes (ord) bei hoher Last auf Karte~A. S0 kollabiert ab ca. 30--60~s Simulationszeit; S1\_ORCA und S2 zeigen lineares Wachstum, wobei S2 eine steilere Steigung aufweist.}
+    \caption{Zeitlicher Verlauf des kumulierten Durchsatzes (ord) bei hoher Last auf Karte~A (korrigierte Konfiguration). S0 kollabiert ab ca.~30--60~s; S1\_ORCA und S2 zeigen lineares Wachstum, wobei S1\_ORCA in der korrigierten Konfiguration die steilere Steigung aufweist.}
     \label{fig:timeseries}
 \end{figure}
 
@@ -268,7 +333,7 @@ Die zeitliche Analyse offenbart wichtige Informationen über den Einsetzzeitpunk
 
 \textbf{S0-Kollaps bei $t \approx 30$--60~s:} S0 zeigt einen zunächst linearen Anstieg des kumulierten Durchsatzes, der sich ab einer Simulationszeit von etwa 30--60~s stark verlangsamt und schließlich nahezu stagniert. Dies entspricht dem Zeitpunkt, zu dem die Roboterdichte im System einen kritischen Schwellenwert überschreitet und der Jamming-Übergang einsetzt. Ab diesem Punkt sind so viele Roboter in kollisionsbedingte Blockaden verwickelt, dass der Durchsatz trotz weiter eintreffender Aufträge nicht mehr zunimmt.
 
-\textbf{S1\_ORCA und S2 -- linearer Anstieg:} Im Gegensatz zu S0 zeigen S1\_ORCA und S2 über die gesamte Simulationsdauer von 180~s einen nahezu linearen Anstieg des kumulierten Durchsatzes, was auf einen stabilen Steady-State hindeutet. Die S2-Kurve weist eine konstant steilere Steigung auf, was dem globalen Durchsatzvorteil von $+35\,\%$ entspricht. Ab etwa $t = 60$~s werden die Kurven von S1\_ORCA und S2 gut trennbar, was zeigt, dass der S2-Vorteil sich graduell über die Simulationsdauer aufbaut.
+\textbf{S1\_ORCA und S2 -- linearer Anstieg:} Im Gegensatz zu S0 zeigen S1\_ORCA und S2 über die gesamte Simulationsdauer von 180~s einen nahezu linearen Anstieg des kumulierten Durchsatzes, was auf einen stabilen Steady-State hindeutet. In der korrigierten Konfiguration weist S1\_ORCA eine steilere Steigung als S2 auf, was dem kartengemittelten Durchsatzvorteil von S1\_ORCA ($\approx +57\,\%$ bei hoher Last) entspricht. Ab etwa $t = 60$~s werden die Kurven gut trennbar.
 
 \textbf{Transient-Phase:} In den ersten 30~s sind die Durchsatzunterschiede zwischen den Richtlinien gering, da alle Roboter zunächst ihre ersten Aufträge übernehmen und kaum Wartezeiten entstehen. Erst wenn das System seinen stationären Betriebszustand (Steady-State) erreicht, manifestieren sich die Unterschiede in der Aufgabenzuweisung und Kollisionsvermeidung vollständig.
 
@@ -346,7 +411,7 @@ Der Mechanismus des Live-Locks auf Karte~D besteht aus zwei Phasen: Zunächst tr
 
 \textbf{S2 mit Korridorreservierung:} S2 erzielt auf Karte~D einen Durchsatz von 120~ord/h -- gegenüber S1\_ORCA ein infiniter Verbesserungsfaktor. Die Korridorreservierung verhindert das Aufeinandertreffen von Agenten in Gegenrichtungen, indem ein Segment nur in einer Richtung gleichzeitig befahren werden darf. Agenten, die in eine blockierte Richtung fahren möchten, warten vor dem Segment, bis dieses freigegeben wird. Dadurch werden zirkuläre Live-Locks strukturell unmöglich gemacht.
 
-\textbf{Antwort auf die Forschungsfrage F2:} Dieser Befund beantwortet die zweite Forschungsfrage direkt: Die Korridorreservierung ist auf Karten mit moderatem Korridoranteil zwar marginal (10\,\% des S2-Gewinns auf Karte~A), auf Karte~D mit 94\,\% Korridorabdeckung jedoch kritisch und systemrettend. Die Reservierung ist damit keine optionale Optimierung, sondern eine notwendige Bedingung für den Betrieb in engpassreichen Lagerumgebungen.
+\textbf{Antwort auf die Forschungsfrage F2:} Dieser Befund beantwortet die zweite Forschungsfrage differenziert: Auf Karten mit moderatem Korridoranteil (A, B, C) reduziert die Korridorreservierung den Durchsatz signifikant ($-52\,\%$ auf Karte~A, kein Effekt auf B/C ohne Korridortopologie). Die Reservierung ist in ihrer aktuellen Implementierung (Approach-Zone-Blocking) für den normalen Lagerbetrieb kontraproduktiv. Auf Karte~D mit 94\,\% Korridorabdeckung hingegen ist die Reservierung systemrettend: Sie verhindert den vollständigen Live-Lock, der unter S1\_ORCA auftritt. Damit ist die Reservierung keine universell vorteilhafte Optimierung, sondern eine notwendige Bedingung ausschließlich für den Betrieb in extrem engpassreichen Umgebungen. Für Standardlagerumgebungen empfiehlt sich S2\_NO\_RES als überlegene Alternative zu S2.
 
 \section{Stoßartige Nachfrage: Robustheit}
 \label{sec:bursty}

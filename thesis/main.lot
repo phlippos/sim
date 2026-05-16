@@ -7,17 +7,19 @@
 \contentsline {table}{\numberline {3.2}{\ignorespaces Konfiguration der vier verwendeten Simulationskarten.\relax }}{23}{table.caption.16}%
 \contentsline {table}{\numberline {3.3}{\ignorespaces Versuchsmatrix des Hauptexperiments. Seeds pro Bedingung sind angegeben. S0, S1\_ORCA, S2, S2\_NO\_RES, S2\_NO\_HUN verwenden 10 Seeds; S1\_RVO und S1\_VO verwenden 5 Seeds.\relax }}{26}{table.caption.22}%
 \contentsline {table}{\numberline {3.4}{\ignorespaces Definition der drei Lastpegel.\relax }}{27}{table.caption.23}%
-\contentsline {table}{\numberline {3.5}{\ignorespaces Überblick über alle verwendeten Leistungsmetriken.\relax }}{27}{table.caption.24}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Überblick über alle verwendeten Leistungsmetriken.\relax }}{28}{table.caption.24}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Mediandurchsatz (ord/h) der Hauptrichtlinien nach Lastpegel (Mittelwert über Karten A, B, C). In Klammern: 95\,\%-Bootstrap-KI.\relax }}{31}{table.caption.26}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Mediandurchsatz (ord/h) der Hauptrichtlinien nach Lastpegel (Median über Karten A, B, C und alle Seeds).\relax }}{31}{table.caption.26}%
 \contentsline {table}{\numberline {4.2}{\ignorespaces TTC\_p5-Medianwerte (s) nach Koordinierungsrichtlinie und Lastpegel.\relax }}{32}{table.caption.28}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Mittlere Gridlock-Episoden pro Lauf bei hoher Last auf Karte A.\relax }}{33}{table.caption.30}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Mittlere Gridlock-Episoden pro Lauf bei hoher Last auf Karte A.\relax }}{34}{table.caption.30}%
 \contentsline {table}{\numberline {4.4}{\ignorespaces Fairness- und Auslastungsmetriken bei mittlerem Lastpegel (Karte B, Median über 10 Seeds).\relax }}{35}{table.caption.33}%
-\contentsline {table}{\numberline {4.5}{\ignorespaces Medianwerte und Durchsatzgewinne gegenüber S1\_ORCA bei hoher Last auf Karte~A.\relax }}{37}{table.caption.36}%
-\contentsline {table}{\numberline {4.6}{\ignorespaces Mann-Whitney-U-Test: S2 vs. S1\_ORCA bei hoher Last. Holm-Bonferroni-korrigierte p-Werte und Cliff's Delta.\relax }}{39}{table.caption.38}%
-\contentsline {table}{\numberline {4.7}{\ignorespaces Harte Kollisionen pro Lauf als Funktion von $dt$ (Mittelwert über 2 Seeds, Karte~A, hohe Last).\relax }}{41}{table.caption.41}%
-\contentsline {table}{\numberline {4.8}{\ignorespaces Ergebnisse auf Karte~D (Engpassszenario) bei hoher Last.\relax }}{43}{table.caption.43}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Medianwerte und Effekte gegenüber S1\_ORCA bei hoher Last auf Karte~A (korrigierte Konfiguration: \texttt {corridor\_arbitration=true}, \texttt {congestion\_weight=1{,}0}).\relax }}{38}{table.caption.36}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Dreifach-Ablation bei hoher Last: Isolation von Korridorverwaltungs-Effekt und Ungarischem Zuweisungs-Effekt (Median, 10 Seeds).\relax }}{39}{table.caption.37}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Congestion-Gewicht-Isolation: Mediandurchsatz (ord/h) bei hoher Last für S2 und S2\_NO\_RES unter \texttt {cw=1{,}0} vs.\ \texttt {cw=0{,}0} (beide mit \texttt {corridor\_arbitration=true}). S1\_ORCA als Referenz.\relax }}{40}{table.caption.38}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Mann-Whitney-U-Test: S1\_ORCA vs. S2 bei hoher Last (korrigierte Konfiguration). Holm-Bonferroni-korrigierte $p$-Werte und Cliff's~$\delta $ (positiv~$=$~S1\_ORCA $>$ S2).\relax }}{41}{table.caption.40}%
+\contentsline {table}{\numberline {4.9}{\ignorespaces Harte Kollisionen pro Lauf als Funktion von $dt$ (Mittelwert über 2 Seeds, Karte~A, hohe Last).\relax }}{44}{table.caption.43}%
+\contentsline {table}{\numberline {4.10}{\ignorespaces Ergebnisse auf Karte~D (Engpassszenario) bei hoher Last.\relax }}{45}{table.caption.45}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Vollständige Mediandurchsatz-Ergebnisse (ord/h) mit Bootstrap-95\,\%-KI.\relax }}{64}{table.A.1}%
-\contentsline {table}{\numberline {A.2}{\ignorespaces Vollständige Parameterübersicht aller Simulationskomponenten.\relax }}{65}{table.caption.50}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces Vollständige Mediandurchsatz-Ergebnisse (ord/h). S1\_VO/S1\_RVO nur bei high load (5 Seeds); S2\_NO\_* nur bei high/low (10 Seeds); S1\_ORCA und S2 bis zu 10 bzw. 30 Seeds. ``--'' = nicht gemessen.\relax }}{68}{table.A.1}%
+\contentsline {table}{\numberline {A.2}{\ignorespaces Vollständige Parameterübersicht aller Simulationskomponenten.\relax }}{69}{table.caption.52}%

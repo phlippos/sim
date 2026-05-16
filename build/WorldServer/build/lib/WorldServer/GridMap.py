@@ -47,8 +47,9 @@ class GridMap(Node):
         self.origin: Point = Point(mapData["origin"]["x"], mapData["origin"]["y"])
         self.rotation = mapData["rotation"]
         self.data = mapData["data"]
-        self.isCorridor = [[False for j in range(self.width)] for i in range(self.height)]
-        self.isDoor = [[False for j in range(self.width)] for i in range(self.height)]
+        self.isCorridor    = [[False for j in range(self.width)] for i in range(self.height)]
+        self.isCorridor2Wide = [[False for j in range(self.width)] for i in range(self.height)]
+        self.isDoor        = [[False for j in range(self.width)] for i in range(self.height)]
         
         for row in range(self.height):
             for column in range(self.width):
@@ -141,9 +142,14 @@ class GridMap(Node):
     def corridorDoorTagging(self ):
         for cell in self.freeNeighbors.keys():
             neighborsAndOrientations = self.freeNeighbors[cell]
-            if self.checkIsCorridor(cell,neighborsAndOrientations):    
+            if self.checkIsCorridor(cell,neighborsAndOrientations):
                 cell.setIsCorridor(True)
                 self.isCorridor[cell.cy][cell.cx] = True
+            elif self.checkIsCorridor2Wide(cell,neighborsAndOrientations):
+                # FIX-06: 2-wide passage — tag as corridor with capacity-2 marker
+                cell.setIsCorridor(True)
+                self.isCorridor[cell.cy][cell.cx]      = True
+                self.isCorridor2Wide[cell.cy][cell.cx] = True
             elif self.checkIsDoor(cell,neighborsAndOrientations):
                 cell.setIsDoor(True)
                 self.isDoor[cell.cy][cell.cx] = True
@@ -204,6 +210,24 @@ class GridMap(Node):
                 if len(orientations[0]) == len(orientations[1]):
                     return True
         return False
+
+    def checkIsCorridor2Wide(self, cell, neighborsAndOrientations):
+        """FIX-06: detect cells in 2-cell-wide passages.
+
+        A 2-wide passage cell has exactly 3 free neighbours where 2 are
+        collinear (both EAST/WEST = len-4, or both NORTH/SOUTH = len-5) and
+        1 is perpendicular.  This covers horizontal 2-wide aisles (interior
+        cells that would otherwise be missed by the strict width-1 check).
+        """
+        if not self.inBounds(cell.cx, cell.cy):
+            return False
+        neighbors    = neighborsAndOrientations["neighbors"]
+        orientations = neighborsAndOrientations["orientations"]
+        if len(neighbors) != 3:
+            return False
+        h_count = sum(1 for o in orientations if len(o) == 4)  # EAST / WEST
+        v_count = sum(1 for o in orientations if len(o) == 5)  # NORTH / SOUTH
+        return (h_count == 2 and v_count == 1) or (h_count == 1 and v_count == 2)
 
     def checkIsDoor(self,cell,neighborsAndOrientations):
         if self.inBounds(cell.cx,cell.cy):

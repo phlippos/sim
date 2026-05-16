@@ -170,6 +170,8 @@ avoidance_config:
 flowfield:
   dt_plan: 0.2
   goal_reach_dist: 0.3
+  corridor_arbitration: true
+  congestion_weight: 1.0
   stationary_threshold: 180
   field_recompute_interval: 80
   replan_cooldown_frames: 80

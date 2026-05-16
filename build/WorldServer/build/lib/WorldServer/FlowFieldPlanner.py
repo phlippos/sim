@@ -149,19 +149,34 @@ class FlowFieldPlanner:
         self._segment_orientation: Dict[int, str] = {}
         self._segment_occupants: Dict[int, Set[int]] = {}
         self._segment_direction: Dict[int, Optional[int]] = {}
+        self._segment_capacity: Dict[int, int] = {}      # FIX-06: 1-wide→1, 2-wide→2
         self._corridor_queue: Dict[int, Dict[int, Deque]] = {}
         # Agents blocked at corridor entrance (preferred velocity → zero this tick)
         self._waiting_agents: Set[int] = set()
         # FIX 2: starvation detection – frames each agent has been at entrance
         self._entrance_wait_frames: Dict[int, int] = {}
-        # Reservation: (cx,cy) → seg_id for cells in the approach zone (1 hop outside door)
+        # Reservation: (cx,cy) → seg_id for cells in the approach zone
+        # FIX-06: deepened to 2 hops via BFS (was 1 hop)
         self._approach_cells_seg: Dict[Tuple[int, int], int] = {}
+        # FIX-05: junction cells → list of adjacent corridor segment IDs.
+        # A junction cell is a free non-corridor cell adjacent to 2+ distinct
+        # segments; an agent inside it is treated as occupying ALL those segments.
+        self._junction_to_segs: Dict[Tuple[int, int], List[int]] = {}
 
         # ── Logging ──
         self._log = print
         self._logged_init = False
 
+        # ── KPI hook (set via set_kpi after construction) ──
+        self._kpi = None
+
+        # ── Pre-recompute trigger snapshot (agent → trigger_cell before last recompute) ──
+        self._pre_recompute_triggers: Dict[int, Optional[Tuple[int, int]]] = {}
+
         self._tryInitCorridorSegments()
+
+    def set_kpi(self, kpi) -> None:
+        self._kpi = kpi
 
     # ═════════════════════════════════════════════════════
     #  PUBLIC API  –  Goal management
@@ -246,6 +261,9 @@ class FlowFieldPlanner:
 
         # ── Step 3: Periodic field recompute + proactive rerouting ──
         if self._frame_counter % self._field_recompute_interval == 0:
+            # Snapshot triggers on the OLD fields BEFORE recomputing, so
+            # _proactiveRerouting can compare old-path trigger vs new-path trigger.
+            self._pre_recompute_triggers = self._capturePreRecomputeTriggers(world)
             self._recomputeAllActiveFields()
             if self._corridor_arbitration:
                 self._proactiveRerouting(world, t)
@@ -398,9 +416,8 @@ class FlowFieldPlanner:
                     qA = self._corridor_queue.get(seg, {}).get(1, deque())
                     qB = self._corridor_queue.get(seg, {}).get(-1, deque())
                     if occ_count >= self._corridor_max_capacity:
-                        # Occupied: penalty = ~40 cells of detour on 0.5m grid.
-                        # Strong enough to force detour when one exists, but the
-                        # Dijkstra can still route through if it's the only path.
+                        # Soft penalty: strong enough to force detour when one
+                        # exists, but Dijkstra can still route through if needed.
                         edge_cost += 20.0
                     elif qA and qB:
                         # Both queues waiting: mild discouragement (~16 cells)
@@ -452,6 +469,26 @@ class FlowFieldPlanner:
             cx, cy = self._goals[gid]
             self._fields[gid] = self._computeField(cx, cy)
         self._log = real_log
+
+    def _capturePreRecomputeTriggers(self, world) -> "Dict[int, Optional[Tuple[int, int]]]":
+        """Snapshot each agent's trigger cell on the CURRENT (pre-recompute) field."""
+        result: Dict[int, Optional[Tuple[int, int]]] = {}
+        for aid, rec in self._agent_state.items():
+            if rec.goal_id < 0 or rec.reached_goal:
+                continue
+            gfield = self._fields.get(rec.goal_id)
+            if gfield is None:
+                continue
+            agent = world.getAgent(aid)
+            if agent is None:
+                continue
+            pose = agent.getPose()
+            cur_cell = self._grid.worldToCell(pose.x, pose.y)
+            if cur_cell is None:
+                continue
+            _, trigger_cell = self._findTriggerOnPath(gfield, cur_cell.cx, cur_cell.cy)
+            result[aid] = trigger_cell
+        return result
 
     # ═════════════════════════════════════════════════════
     #  INTERNAL  –  FIX 3: Proactive rerouting
@@ -505,7 +542,14 @@ class FlowFieldPlanner:
             # Stationary fallback
             stationary = self._stationary_frames.get(agentId, 0)
             if trigger_step is None and stationary <= self._stationary_threshold:
-                # Also clear from no_alternative if situation improved
+                # If the OLD field had a trigger but the new field is clear,
+                # the recompute found a congestion detour — record it.
+                pre_trigger = self._pre_recompute_triggers.get(agentId)
+                if pre_trigger is not None:
+                    if self._kpi is not None:
+                        self._kpi.recordReplan(agentId, "congestion")
+                    self._last_replan_frame[agentId] = self._frame_counter
+                    self._dirty_agents.add(agentId)
                 if agentId in self._no_alternative_agents:
                     self._no_alternative_agents.discard(agentId)
                 continue
@@ -526,22 +570,27 @@ class FlowFieldPlanner:
                         f"pos=({cur_cell.cx},{cur_cell.cy}) "
                         f"reason={reason} goal={rec.goal_id} t={t:.2f}"
                     )
+                    if self._kpi is not None:
+                        self._kpi.recordNoAlternative(agentId)
                 self._no_alternative_agents.add(agentId)
                 self._stationary_frames[agentId] = 0
                 continue
 
-            # Check if the new path still triggers (→ no detour found)
-            new_trigger_step, new_trigger_cell = self._findTriggerOnPath(
-                gfield, cur_cell.cx, cur_cell.cy
-            )
-            if new_trigger_step is not None and trigger_step is not None:
-                if new_trigger_cell == trigger_cell:
-                    # Same obstruction after replanning → no alternative
+            # Compare NEW-field trigger to the PRE-recompute trigger snapshot.
+            # If the recomputed field still routes through the same blocked cell,
+            # no detour exists.  Using the pre-recompute snapshot avoids the
+            # identity trap of querying the same (new) field twice.
+            pre_trigger = self._pre_recompute_triggers.get(agentId)
+            if trigger_step is not None and pre_trigger is not None:
+                if trigger_cell == pre_trigger:
+                    # Field recompute did not find a detour → no alternative
                     if agentId not in self._no_alternative_agents:
                         self._log(
                             f"[FlowField][no_alternative] agent={agentId} "
                             f"no_detour trigger={trigger_cell} t={t:.2f}"
                         )
+                        if self._kpi is not None:
+                            self._kpi.recordNoAlternative(agentId)
                         # Track for bottleneck detection
                         if trigger_cell is not None:
                             seg = self._corridor_segment_id[trigger_cell[1]][trigger_cell[0]] \
@@ -569,6 +618,10 @@ class FlowFieldPlanner:
             self._last_replan_frame[agentId] = self._frame_counter
             self._last_replan_t[agentId] = t
             self._dirty_agents.add(agentId)
+
+            replan_type = "stationary" if trigger_step is None else "congestion"
+            if self._kpi is not None:
+                self._kpi.recordReplan(agentId, replan_type)
 
             self._log(
                 f"[FlowField][replan] agent={agentId} reason={reason} "
@@ -875,13 +928,42 @@ class FlowFieldPlanner:
                     self._segment_occupants[seg_id] = set()
                     self._segment_direction[seg_id] = None
                     self._corridor_queue[seg_id] = {1: deque(), -1: deque()}
+                    # FIX-06: capacity = 2 if any cell in segment is 2-wide
+                    has2w = (hasattr(self._grid, "isCorridor2Wide")
+                             and any(self._grid.isCorridor2Wide[scy][scx]
+                                     for (scx, scy) in seg_cells))
+                    self._segment_capacity[seg_id] = 2 if has2w else 1
                     seg_id += 1
 
         self._corridor_segment_id = seg_id_map
         self._num_corridor_segments = seg_id
 
-        # Precompute approach-zone cells for reservation mode:
-        # cells that are adjacent to a door cell but are not corridor/door themselves.
+        # ── FIX-05: detect junction cells ──────────────────────────────────
+        # A free non-corridor cell adjacent to 2+ distinct corridor segments
+        # acts as a shared bottleneck. Agents inside it are counted as
+        # occupants of ALL adjacent segments, so a robot traversing a junction
+        # prevents entry from any of the connected corridor arms.
+        self._junction_to_segs.clear()
+        for jcy in range(h):
+            for jcx in range(w):
+                if self._grid.isCorridor[jcy][jcx]:
+                    continue  # corridor cells are already covered by their segment
+                cell = self._grid.data[jcy][jcx]
+                fn = self._grid.freeNeighbors.get(cell, {})
+                if not fn.get("neighbors"):
+                    continue  # wall or isolated cell
+                adj: list[int] = []
+                for nbr in fn["neighbors"]:
+                    s = seg_id_map[nbr.cy][nbr.cx]
+                    if s >= 0 and s not in adj:
+                        adj.append(s)
+                if len(adj) >= 2:
+                    self._junction_to_segs[(jcx, jcy)] = adj
+
+        # Precompute approach-zone cells for reservation mode.
+        # FIX-06: deepened to 2 hops via BFS from each door cell (was 1 hop).
+        # A deeper approach zone lets the system proactively block wrong-direction
+        # agents before they waste steps travelling to the corridor mouth.
         self._approach_cells_seg.clear()
         if self._reservation_enabled:
             for acy in range(h):
@@ -891,14 +973,24 @@ class FlowFieldPlanner:
                     seg = self._getAdjacentSegment(acx, acy)
                     if seg < 0:
                         continue
-                    door_cell = self._grid.data[acy][acx]
-                    fn = self._grid.freeNeighbors.get(door_cell, {})
-                    for neighbor in fn.get("neighbors", []):
-                        ncx, ncy = neighbor.cx, neighbor.cy
-                        if (not self._grid.isCorridor[ncy][ncx]
-                                and not self._grid.isDoor[ncy][ncx]
-                                and (ncx, ncy) not in self._approach_cells_seg):
-                            self._approach_cells_seg[(ncx, ncy)] = seg
+                    bfs_q = deque([(acx, acy, 0)])
+                    bfs_seen = {(acx, acy)}
+                    while bfs_q:
+                        qx, qy, depth = bfs_q.popleft()
+                        if depth >= 2:
+                            continue
+                        qcell = self._grid.data[qy][qx]
+                        qfn = self._grid.freeNeighbors.get(qcell, {})
+                        for nbr in qfn.get("neighbors", []):
+                            ncx, ncy = nbr.cx, nbr.cy
+                            if (ncx, ncy) in bfs_seen:
+                                continue
+                            bfs_seen.add((ncx, ncy))
+                            if (not self._grid.isCorridor[ncy][ncx]
+                                    and not self._grid.isDoor[ncy][ncx]
+                                    and (ncx, ncy) not in self._approach_cells_seg):
+                                self._approach_cells_seg[(ncx, ncy)] = seg
+                            bfs_q.append((ncx, ncy, depth + 1))
 
     def _getSegmentForCell(self, cx: int, cy: int) -> int:
         if self._corridor_segment_id is None:
@@ -941,6 +1033,11 @@ class FlowFieldPlanner:
         Pass 1 of corridor management: scan which robots are in corridor cells.
         Runs before field recompute so fields reflect CURRENT occupancy.
         Also releases segment direction claim when last occupant exits.
+
+        FIX-05: agents in a junction cell (non-corridor cell adjacent to 2+
+        distinct segments) are added to the occupant sets of ALL those segments.
+        This prevents opposite-direction robots from entering a shared junction
+        from different corridor arms simultaneously.
         """
         new_occupants: Dict[int, Set[int]] = {
             sid: set() for sid in range(self._num_corridor_segments)
@@ -952,9 +1049,14 @@ class FlowFieldPlanner:
             cell = self._grid.worldToCell(pose.x, pose.y)
             if cell is None:
                 return
-            seg = self._getSegmentForCell(cell.cx, cell.cy)
+            cx, cy = cell.cx, cell.cy
+            # Primary: agent inside a corridor segment
+            seg = self._getSegmentForCell(cx, cy)
             if seg >= 0:
                 new_occupants[seg].add(aid)
+            # FIX-05: agent inside a junction cell → occupies ALL adjacent segs
+            for adj_seg in self._junction_to_segs.get((cx, cy), []):
+                new_occupants[adj_seg].add(aid)
 
         world.forEachAgent(_scan)
 
@@ -1070,9 +1172,11 @@ class FlowFieldPlanner:
                 continue
 
             blocked = False
+            capacity = self._segment_capacity.get(seg_id, 1)
 
-            # FIX 2: capacity = 1 — ANY occupant blocks ALL new entrants
-            if occupants:
+            # FIX 2 / FIX-06: block when occupants ≥ segment capacity
+            # (1-wide corridors: capacity=1; 2-wide: capacity=2)
+            if len(occupants) >= capacity:
                 blocked = True
                 occ_list = list(occupants)
                 qA_len = len(same_queue)
@@ -1081,6 +1185,12 @@ class FlowFieldPlanner:
                     f"[FlowField][CORRIDOR_DENY] agent={aid} seg={seg_id} "
                     f"occupants={occ_list} same_q={qA_len} opp_q={qB_len}"
                 )
+            elif current_dir is not None and current_dir != dir_sign:
+                # Corridor direction already claimed this tick (by a same-tick
+                # grant to the opposite side) or from a previous-tick grant
+                # whose robot hasn't physically entered yet.  Block to prevent
+                # two agents entering from opposite ends in the same tick.
+                blocked = True
             elif opp_queue:
                 # Segment empty but opposite side has been waiting longer
                 opp_wait_t = opp_queue[0][0] if opp_queue else t

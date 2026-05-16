@@ -1185,6 +1185,12 @@ class FlowFieldPlanner:
                     f"[FlowField][CORRIDOR_DENY] agent={aid} seg={seg_id} "
                     f"occupants={occ_list} same_q={qA_len} opp_q={qB_len}"
                 )
+            elif current_dir is not None and current_dir != dir_sign:
+                # Corridor direction already claimed this tick (by a same-tick
+                # grant to the opposite side) or from a previous-tick grant
+                # whose robot hasn't physically entered yet.  Block to prevent
+                # two agents entering from opposite ends in the same tick.
+                blocked = True
             elif opp_queue:
                 # Segment empty but opposite side has been waiting longer
                 opp_wait_t = opp_queue[0][0] if opp_queue else t

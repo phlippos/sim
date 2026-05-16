@@ -1,8 +1,8 @@
 \babel@toc {ngerman}{}\relax 
 \contentsline {chapter}{Eidesstattliche Erklärung}{i}{chapter*.1}%
-\contentsline {chapter}{Abkürzungsverzeichnis}{ix}{chapter*.5}%
-\contentsline {chapter}{Kurzfassung}{x}{chapter*.6}%
-\contentsline {chapter}{Abstract}{xi}{chapter*.8}%
+\contentsline {chapter}{Abkürzungsverzeichnis}{xi}{chapter*.5}%
+\contentsline {chapter}{Kurzfassung}{xii}{chapter*.6}%
+\contentsline {chapter}{Abstract}{xiv}{chapter*.8}%
 \contentsline {chapter}{\numberline {1}Einleitung}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Motivation und Problemstellung}{1}{section.1.1}%
 \contentsline {subsection}{\numberline {1.1.1}Stand der Lagerautomatisierung}{2}{subsection.1.1.1}%
@@ -47,7 +47,7 @@
 \contentsline {section}{\numberline {3.2}Kartengestaltung}{22}{section.3.2}%
 \contentsline {section}{\numberline {3.3}Koordinierungsrichtlinien}{23}{section.3.3}%
 \contentsline {subsection}{\numberline {3.3.1}S0 -- Basisrichtlinie}{23}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}S1 -- Lokale Vermeidungsschicht}{23}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.2}S1 -- Lokale Vermeidungsschicht}{24}{subsection.3.3.2}%
 \contentsline {subsubsection}{S1\_VO: Klassisches Geschwindigkeitshindernis}{24}{section*.17}%
 \contentsline {subsubsection}{S1\_RVO: Reziproke Geschwindigkeitshindernisse}{24}{section*.18}%
 \contentsline {subsubsection}{S1\_ORCA: Optimale Reziproke Kollisionsvermeidung}{24}{section*.19}%
@@ -55,16 +55,16 @@
 \contentsline {subsubsection}{Ungarische Aufgabenzuweisung}{24}{section*.20}%
 \contentsline {subsubsection}{Tokenbasierte Korridorreservierung}{25}{section*.21}%
 \contentsline {section}{\numberline {3.4}Ablationsvarianten}{25}{section.3.4}%
-\contentsline {section}{\numberline {3.5}Versuchsplanung}{25}{section.3.5}%
+\contentsline {section}{\numberline {3.5}Versuchsplanung}{26}{section.3.5}%
 \contentsline {subsection}{\numberline {3.5.1}Hauptexperiment}{26}{subsection.3.5.1}%
 \contentsline {subsection}{\numberline {3.5.2}Ergänzende Experimente}{26}{subsection.3.5.2}%
 \contentsline {subsection}{\numberline {3.5.3}Lastpegel-Definition}{27}{subsection.3.5.3}%
 \contentsline {section}{\numberline {3.6}Metriken}{27}{section.3.6}%
 \contentsline {subsection}{\numberline {3.6.1}Definitionen der Schlüsselmetriken}{27}{subsection.3.6.1}%
-\contentsline {section}{\numberline {3.7}Statistische Auswertung}{28}{section.3.7}%
-\contentsline {subsection}{\numberline {3.7.1}Bootstrap-Konfidenzintervalle}{28}{subsection.3.7.1}%
-\contentsline {subsection}{\numberline {3.7.2}Mann-Whitney-U-Test}{28}{subsection.3.7.2}%
-\contentsline {subsection}{\numberline {3.7.3}Effektgröße: Cliff's Delta}{28}{subsection.3.7.3}%
+\contentsline {section}{\numberline {3.7}Statistische Auswertung}{29}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Bootstrap-Konfidenzintervalle}{29}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Mann-Whitney-U-Test}{29}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Effektgröße: Cliff's Delta}{29}{subsection.3.7.3}%
 \contentsline {subsection}{\numberline {3.7.4}Holm-Bonferroni-Korrektur}{29}{subsection.3.7.4}%
 \contentsline {chapter}{\numberline {4}Ergebnisse}{30}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Hauptergebnisse: Systemdurchsatz}{30}{section.4.1}%
@@ -74,37 +74,39 @@
 \contentsline {section}{\numberline {4.5}Fairness und Roboterauslastung}{35}{section.4.5}%
 \contentsline {section}{\numberline {4.6}Laufzeitanalyse}{36}{section.4.6}%
 \contentsline {section}{\numberline {4.7}S2-Komponentenisolierung: Ungarische Zuweisung vs. Reservierung}{37}{section.4.7}%
-\contentsline {section}{\numberline {4.8}Statistische Signifikanz}{38}{section.4.8}%
-\contentsline {section}{\numberline {4.9}Zeitliche Durchsatzentwicklung}{39}{section.4.9}%
-\contentsline {section}{\numberline {4.10}Integrationsfehler: $dt$-Sensitivitätsanalyse}{41}{section.4.10}%
-\contentsline {section}{\numberline {4.11}Engpasskarte D: Reservierungsstressttest}{42}{section.4.11}%
-\contentsline {section}{\numberline {4.12}Stoßartige Nachfrage: Robustheit}{44}{section.4.12}%
-\contentsline {section}{\numberline {4.13}Proaktives Umleiten}{45}{section.4.13}%
-\contentsline {section}{\numberline {4.14}Verkehrsdichteverteilung}{46}{section.4.14}%
-\contentsline {section}{\numberline {4.15}Trajektorienanalyse}{46}{section.4.15}%
-\contentsline {section}{\numberline {4.16}Simulationsmomentaufnahmen}{47}{section.4.16}%
-\contentsline {section}{\numberline {4.17}Reproduzierbarkeit}{47}{section.4.17}%
-\contentsline {section}{\numberline {4.18}Ablationsüberblick}{49}{section.4.18}%
-\contentsline {chapter}{\numberline {5}Zusammenfassung und Ausblick}{50}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Zusammenfassung der Beiträge}{50}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Einschränkungen der Studie}{52}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Ausblick und zukünftige Arbeiten}{53}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Diskussion der Ergebnisse im Kontext der Literatur}{54}{section.5.4}%
-\contentsline {subsection}{\numberline {5.4.1}Dominanz der globalen Aufgabenzuweisung}{54}{subsection.5.4.1}%
-\contentsline {subsection}{\numberline {5.4.2}ORCA als robuste Vermeidungsstrategie}{55}{subsection.5.4.2}%
-\contentsline {subsection}{\numberline {5.4.3}Korridorreservierung und Engpassproblematik}{55}{subsection.5.4.3}%
-\contentsline {subsection}{\numberline {5.4.4}Vergleich mit MRTA-Übersicht}{55}{subsection.5.4.4}%
-\contentsline {section}{\numberline {5.5}Implikationen für die Praxis}{56}{section.5.5}%
-\contentsline {section}{\numberline {5.6}Schlussbetrachtung}{56}{section.5.6}%
-\contentsline {chapter}{\numberline {A}Anhang}{58}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Reproduzierbarkeitsnachweis}{58}{section.A.1}%
-\contentsline {subsection}{\numberline {A.1.1}SHA-256-Prüfsummenvergleich}{58}{subsection.A.1.1}%
-\contentsline {subsection}{\numberline {A.1.2}Befehlsliste zur Reproduktion aller 654 Läufe}{58}{subsection.A.1.2}%
-\contentsline {section}{\numberline {A.2}Szenariokonfiguration}{60}{section.A.2}%
-\contentsline {subsection}{\numberline {A.2.1}Beispiel-YAML für A\_high\_S2\_seed42}{60}{subsection.A.2.1}%
-\contentsline {section}{\numberline {A.3}Pseudocode der implementierten Algorithmen}{61}{section.A.3}%
-\contentsline {subsection}{\numberline {A.3.1}ORCA-Solver}{61}{subsection.A.3.1}%
-\contentsline {subsection}{\numberline {A.3.2}Ungarische Zuweisung}{61}{subsection.A.3.2}%
-\contentsline {subsection}{\numberline {A.3.3}Korridorreservierung}{61}{subsection.A.3.3}%
-\contentsline {section}{\numberline {A.4}Detaillierte Metriktabellen}{61}{section.A.4}%
-\contentsline {section}{\numberline {A.5}Parameterübersicht}{64}{section.A.5}%
+\contentsline {section}{\numberline {4.8}Dreifach-Ablation: Korridorverwaltung und Ungarische Zuweisung isoliert}{39}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Congestion-Gewicht-Isolation: Ursache des B/C-Rückgangs}{40}{section.4.9}%
+\contentsline {section}{\numberline {4.10}Statistische Signifikanz}{41}{section.4.10}%
+\contentsline {section}{\numberline {4.11}Zeitliche Durchsatzentwicklung}{42}{section.4.11}%
+\contentsline {section}{\numberline {4.12}Integrationsfehler: $dt$-Sensitivitätsanalyse}{43}{section.4.12}%
+\contentsline {section}{\numberline {4.13}Engpasskarte D: Reservierungsstressttest}{45}{section.4.13}%
+\contentsline {section}{\numberline {4.14}Stoßartige Nachfrage: Robustheit}{46}{section.4.14}%
+\contentsline {section}{\numberline {4.15}Proaktives Umleiten}{47}{section.4.15}%
+\contentsline {section}{\numberline {4.16}Verkehrsdichteverteilung}{48}{section.4.16}%
+\contentsline {section}{\numberline {4.17}Trajektorienanalyse}{49}{section.4.17}%
+\contentsline {section}{\numberline {4.18}Simulationsmomentaufnahmen}{49}{section.4.18}%
+\contentsline {section}{\numberline {4.19}Reproduzierbarkeit}{51}{section.4.19}%
+\contentsline {section}{\numberline {4.20}Ablationsüberblick}{51}{section.4.20}%
+\contentsline {chapter}{\numberline {5}Zusammenfassung und Ausblick}{53}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Zusammenfassung der Beiträge}{53}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Einschränkungen der Studie}{55}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Ausblick und zukünftige Arbeiten}{56}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Diskussion der Ergebnisse im Kontext der Literatur}{58}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Dominanz der globalen Aufgabenzuweisung}{58}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}ORCA als robuste Vermeidungsstrategie}{58}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Korridorreservierung und Engpassproblematik}{59}{subsection.5.4.3}%
+\contentsline {subsection}{\numberline {5.4.4}Vergleich mit MRTA-Übersicht}{59}{subsection.5.4.4}%
+\contentsline {section}{\numberline {5.5}Implikationen für die Praxis}{59}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Schlussbetrachtung}{60}{section.5.6}%
+\contentsline {chapter}{\numberline {A}Anhang}{62}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Reproduzierbarkeitsnachweis}{62}{section.A.1}%
+\contentsline {subsection}{\numberline {A.1.1}SHA-256-Prüfsummenvergleich}{62}{subsection.A.1.1}%
+\contentsline {subsection}{\numberline {A.1.2}Befehlsliste zur Reproduktion aller 654 Läufe}{62}{subsection.A.1.2}%
+\contentsline {section}{\numberline {A.2}Szenariokonfiguration}{63}{section.A.2}%
+\contentsline {subsection}{\numberline {A.2.1}Beispiel-YAML für A\_high\_S2\_seed42}{63}{subsection.A.2.1}%
+\contentsline {section}{\numberline {A.3}Pseudocode der implementierten Algorithmen}{65}{section.A.3}%
+\contentsline {subsection}{\numberline {A.3.1}ORCA-Solver}{65}{subsection.A.3.1}%
+\contentsline {subsection}{\numberline {A.3.2}Ungarische Zuweisung}{65}{subsection.A.3.2}%
+\contentsline {subsection}{\numberline {A.3.3}Korridorreservierung}{65}{subsection.A.3.3}%
+\contentsline {section}{\numberline {A.4}Detaillierte Metriktabellen}{65}{section.A.4}%
+\contentsline {section}{\numberline {A.5}Parameterübersicht}{68}{section.A.5}%

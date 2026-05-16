@@ -664,3 +664,207 @@ Simülasyon tamamen deterministiktir: aynı senaryo YAML dosyası iki kez çalı
 - **Deterministik tick döngüsü:** `WorldNode` duvar saati yerine sabit `dt` adımıyla ilerler; fizik ve karar mantığı `(t, dt)` üzerinden tamamen belirlidir.
 - **Sıralı veri yapıları:** Ajan listesi, görev kuyruğu ve rezervasyon tablosu tutarlı sıralama kullanır; Python sözlük sırası 3.7+ standardında garantilidir.
 ---
+---
+## İstatistiksel Anlamlılık (FIX-01)
+
+### Bootstrap %95 CI — Throughput (sipariş/saat)
+
+
+**Low yük:**
+
+- A_low / S0: medyan=70, 95%CI=[50, 100] (n=10)
+
+- A_low / S1_ORCA: medyan=160, 95%CI=[100, 220] (n=10)
+
+- A_low / S1_RVO: medyan=140, 95%CI=[80, 180] (n=5)
+
+- A_low / S1_VO: medyan=160, 95%CI=[100, 180] (n=5)
+
+- A_low / S2: medyan=110, 95%CI=[40, 150] (n=10)
+
+- B_low / S0: medyan=80, 95%CI=[70, 100] (n=10)
+
+- B_low / S1_ORCA: medyan=180, 95%CI=[140, 210] (n=10)
+
+- B_low / S1_RVO: medyan=200, 95%CI=[100, 220] (n=5)
+
+- B_low / S1_VO: medyan=200, 95%CI=[100, 200] (n=5)
+
+- B_low / S2: medyan=150, 95%CI=[80, 180] (n=10)
+
+- C_low / S0: medyan=70, 95%CI=[60, 100] (n=10)
+
+- C_low / S1_ORCA: medyan=180, 95%CI=[120, 220] (n=10)
+
+- C_low / S1_RVO: medyan=200, 95%CI=[100, 260] (n=5)
+
+- C_low / S1_VO: medyan=200, 95%CI=[80, 280] (n=5)
+
+- C_low / S2: medyan=130, 95%CI=[80, 170] (n=10)
+
+
+**Mid yük:**
+
+- A_mid / S0: medyan=110, 95%CI=[40, 140] (n=10)
+
+- A_mid / S1_ORCA: medyan=320, 95%CI=[250, 420] (n=10)
+
+- A_mid / S1_RVO: medyan=360, 95%CI=[340, 420] (n=5)
+
+- A_mid / S1_VO: medyan=340, 95%CI=[320, 500] (n=5)
+
+- A_mid / S2: medyan=180, 95%CI=[140, 220] (n=10)
+
+- B_mid / S0: medyan=80, 95%CI=[40, 140] (n=10)
+
+- B_mid / S1_ORCA: medyan=440, 95%CI=[360, 520] (n=10)
+
+- B_mid / S1_RVO: medyan=460, 95%CI=[300, 520] (n=5)
+
+- B_mid / S1_VO: medyan=460, 95%CI=[340, 580] (n=5)
+
+- B_mid / S2: medyan=130, 95%CI=[40, 290] (n=10)
+
+- C_mid / S0: medyan=120, 95%CI=[40, 180] (n=10)
+
+- C_mid / S1_ORCA: medyan=490, 95%CI=[400, 500] (n=10)
+
+- C_mid / S1_RVO: medyan=460, 95%CI=[340, 520] (n=5)
+
+- C_mid / S1_VO: medyan=520, 95%CI=[400, 640] (n=5)
+
+- C_mid / S2: medyan=220, 95%CI=[170, 330] (n=10)
+
+
+**High yük:**
+
+- A_high / S0: medyan=40, 95%CI=[30, 80] (n=10)
+
+- A_high / S1_ORCA: medyan=370, 95%CI=[280, 480] (n=10)
+
+- A_high / S1_RVO: medyan=440, 95%CI=[360, 500] (n=5)
+
+- A_high / S1_VO: medyan=580, 95%CI=[400, 680] (n=5)
+
+- A_high / S2: medyan=260, 95%CI=[210, 320] (n=10)
+
+- B_high / S0: medyan=20, 95%CI=[10, 40] (n=10)
+
+- B_high / S1_ORCA: medyan=660, 95%CI=[500, 790] (n=10)
+
+- B_high / S1_RVO: medyan=700, 95%CI=[420, 860] (n=5)
+
+- B_high / S1_VO: medyan=860, 95%CI=[800, 920] (n=5)
+
+- B_high / S2: medyan=140, 95%CI=[90, 300] (n=10)
+
+- C_high / S0: medyan=80, 95%CI=[20, 120] (n=10)
+
+- C_high / S1_ORCA: medyan=750, 95%CI=[660, 821] (n=10)
+
+- C_high / S1_RVO: medyan=720, 95%CI=[320, 860] (n=5)
+
+- C_high / S1_VO: medyan=900, 95%CI=[700, 940] (n=5)
+
+- C_high / S2: medyan=360, 95%CI=[260, 580] (n=10)
+
+
+### Anlamlı Farklar (Holm düzeltmeli, p<0,05)
+
+- **A_low** S0 vs S1_VO: p=0.0485, δ=-0.920 (large)
+
+- **A_low** S0 vs S1_ORCA: p=0.0143, δ=-0.840 (large)
+
+- **A_mid** S0 vs S1_VO: p=0.0204, δ=-1.000 (large)
+
+- **A_mid** S0 vs S1_RVO: p=0.0204, δ=-1.000 (large)
+
+- **A_mid** S0 vs S1_ORCA: p=0.0018, δ=-1.000 (large)
+
+- **A_mid** S0 vs S2: p=0.0432, δ=-0.680 (large)
+
+- **A_mid** S1_VO vs S2: p=0.0204, δ=1.000 (large)
+
+- **A_mid** S1_RVO vs S2: p=0.0204, δ=1.000 (large)
+
+- **A_mid** S1_ORCA vs S2: p=0.0129, δ=0.850 (large)
+
+- **A_high** S0 vs S1_VO: p=0.0194, δ=-1.000 (large)
+
+- **A_high** S0 vs S1_RVO: p=0.0194, δ=-1.000 (large)
+
+- **A_high** S0 vs S1_ORCA: p=0.0027, δ=-0.960 (large)
+
+- **A_high** S0 vs S2: p=0.0017, δ=-1.000 (large)
+
+- **A_high** S1_VO vs S2: p=0.0344, δ=0.920 (large)
+
+- **A_high** S1_RVO vs S2: p=0.0344, δ=0.900 (large)
+
+- **B_low** S0 vs S1_ORCA: p=0.0033, δ=-0.950 (large)
+
+- **B_mid** S0 vs S1_VO: p=0.0206, δ=-1.000 (large)
+
+- **B_mid** S0 vs S1_RVO: p=0.0206, δ=-1.000 (large)
+
+- **B_mid** S0 vs S1_ORCA: p=0.0018, δ=-1.000 (large)
+
+- **B_mid** S1_VO vs S2: p=0.0350, δ=0.900 (large)
+
+- **B_mid** S1_RVO vs S2: p=0.0349, δ=0.920 (large)
+
+- **B_mid** S1_ORCA vs S2: p=0.0090, δ=0.880 (large)
+
+- **B_high** S0 vs S1_VO: p=0.0175, δ=-1.000 (large)
+
+- **B_high** S0 vs S1_RVO: p=0.0175, δ=-1.000 (large)
+
+- **B_high** S0 vs S1_ORCA: p=0.0067, δ=-0.890 (large)
+
+- **B_high** S0 vs S2: p=0.0038, δ=-0.940 (large)
+
+- **B_high** S1_VO vs S2: p=0.0175, δ=1.000 (large)
+
+- **B_high** S1_RVO vs S2: p=0.0175, δ=0.980 (large)
+
+- **B_high** S1_ORCA vs S2: p=0.0175, δ=0.800 (large)
+
+- **C_low** S0 vs S1_ORCA: p=0.0200, δ=-0.820 (large)
+
+- **C_mid** S0 vs S1_VO: p=0.0210, δ=-1.000 (large)
+
+- **C_mid** S0 vs S1_RVO: p=0.0210, δ=-1.000 (large)
+
+- **C_mid** S0 vs S1_ORCA: p=0.0018, δ=-1.000 (large)
+
+- **C_mid** S0 vs S2: p=0.0436, δ=-0.680 (large)
+
+- **C_mid** S1_VO vs S2: p=0.0210, δ=1.000 (large)
+
+- **C_mid** S1_RVO vs S2: p=0.0233, δ=0.940 (large)
+
+- **C_mid** S1_ORCA vs S2: p=0.0028, δ=0.960 (large)
+
+- **C_high** S0 vs S1_VO: p=0.0184, δ=-1.000 (large)
+
+- **C_high** S0 vs S1_RVO: p=0.0184, δ=-1.000 (large)
+
+- **C_high** S0 vs S1_ORCA: p=0.0018, δ=-1.000 (large)
+
+- **C_high** S0 vs S2: p=0.0034, δ=-0.950 (large)
+
+- **C_high** S1_VO vs S2: p=0.0184, δ=1.000 (large)
+
+- **C_high** S1_ORCA vs S2: p=0.0080, δ=0.880 (large)
+
+
+### S2 vs S1_ORCA — Throughput high
+
+- A_high: U=76, p_düzeltilmiş=0.1463 (anlamsız), δ=0.530
+
+- B_high: U=90, p_düzeltilmiş=0.0175 (**anlamlı**), δ=0.800
+
+- C_high: U=94, p_düzeltilmiş=0.0080 (**anlamlı**), δ=0.880
+
+
+<!-- /FIX-01 -->

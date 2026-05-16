@@ -170,6 +170,8 @@ avoidance_config:
 flowfield:
   dt_plan: 0.2
   goal_reach_dist: 0.3
+  corridor_arbitration: true
+  congestion_weight: 1.0
 mission:
   loading_time: 2.0
   unloading_time: 1.0

@@ -1,0 +1,53 @@
+{
+  "run_info": {
+    "tick_count": 1800,
+    "sim_duration_s": 179.9,
+    "sim_start": 0.1,
+    "sim_end": 179.99999999999406
+  },
+  "system": {
+    "frame_time_p50_ms": 0.617,
+    "frame_time_p95_ms": 4.653,
+    "frame_time_p99_ms": 7.335
+  },
+  "safety": {
+    "ttc_p5": 0.6689,
+    "ttc_p50": 6.508,
+    "min_distance_p5": -0.0766,
+    "min_distance_p50": 0.2,
+    "collision_count": 306,
+    "collision_free": false,
+    "gridlock_count": 0
+  },
+  "operations": {
+    "throughput_per_hour": 260.14,
+    "orders_created": 17,
+    "orders_completed": 13,
+    "cycle_time_p50": 39.4,
+    "cycle_time_p95": 59.3,
+    "queue_time_p95": 0.0,
+    "schedule_adherence_mean_s": 34.938
+  },
+  "utilization": {
+    "average_pct": 53.9,
+    "per_agent": {
+      "0": 58.2,
+      "1": 40.0,
+      "2": 72.6,
+      "3": 31.7,
+      "4": 67.1
+    }
+  },
+  "quality": {
+    "density_p95": 2.0,
+    "gini": 0.2769
+  },
+  "routing": {
+    "replan_total": 0,
+    "replan_stationary": 0,
+    "replan_congestion": 0,
+    "no_alternative": 0,
+    "replan_per_agent_p50": 0.0,
+    "replan_per_agent_max": 0
+  }
+}

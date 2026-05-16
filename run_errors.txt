@@ -38,3 +38,15 @@ FAILED: scenario_10x8_mid_s0  status=no_summary
 [INFO] [1778553963.748744849] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent2/cmd_vel
 [INFO] [1778553963.749024074] [CommandSubscriberNode]: [CommandSubscriber] subscribed /agents/agent3/cmd_vel
 
+
+────────────────────────────────────────────────────────────
+FAILED: A_high_S2_seed42  status=timeout
+[TIMEOUT after 60s]
+
+────────────────────────────────────────────────────────────
+FAILED: dt0025_A_high_S2_seed42  status=timeout
+[TIMEOUT after 60s]
+
+────────────────────────────────────────────────────────────
+FAILED: dt005_A_high_S2_seed42  status=timeout
+[TIMEOUT after 60s]

@@ -1,0 +1,5 @@
+sim_time,event_type,agent_a,agent_b,distance,data
+45.00000000000037,collision,1,3,0.2649,
+45.10000000000037,collision,1,3,0.2438,
+45.20000000000037,collision,1,3,0.2473,
+45.300000000000374,collision,1,3,0.2744,

@@ -39,11 +39,12 @@ Alle Simulationen werden mit den folgenden globalen Physikparametern durchgefüh
         \textbf{Parameter} & \textbf{Wert} & \textbf{Beschreibung} \\
         \midrule
         $dt$ (Standard)      & 0,100 s        & Integrationszeitschritt \\
-        Ticks/Lauf           & 1800           & $\hat{=}$ 180 s Simulationszeit \\
-        $v_{\max}$           & 1,0 m/s        & Maximale Agentengeschwindigkeit \\
-        $r_{\text{agent}}$   & 0,3 m          & Kollisionsradius \\
-        $\tau$               & 5,0 s          & ORCA-Vorausschauhorizont (Standard) \\
-        Seed-Bereich         & 0--9           & Reproduzierbarkeitsseeds \\
+        Simulationsdauer     & 180 s (1800 Ticks) & Pro Lauf \\
+        $v_{\max}$           & 1,5 m/s        & Maximale Agentengeschwindigkeit \\
+        $r_{\text{agent}}$   & 0,15 m         & Kollisionsradius \\
+        $\tau$               & 0,8 s          & ORCA-Vorausschauhorizont (Standard) \\
+        Agentenzahl          & 5 / 10 / 20    & Lastpegel low / mid / high \\
+        Seed-Bereich         & 42, 123, 456, 789, 1024, \ldots & Reproduzierbarkeitsseeds \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -70,15 +71,17 @@ Das heißt, eine Zelle wird als Korridor klassifiziert, wenn auf genau einer Git
         \toprule
         \textbf{Karte} & \textbf{Bezeichnung} & \textbf{Größe} & \textbf{Korridoranteil} & \textbf{Topologie} \\
         \midrule
-        A & Eng          & $20 \times 20$ & $\approx 45\,\%$ & Enge parallele Gänge \\
-        B & Gemischt     & $24 \times 24$ & $\approx 30\,\%$ & Kombination offen/eng \\
-        C & Weit         & $28 \times 28$ & $\approx 15\,\%$ & Weitläufig, wenige Engen \\
+        A & Eng          & $20 \times 20$ & $\approx 61\,\%$ & Enge parallele Gänge \\
+        B & Gemischt     & $20 \times 20$ & $\approx 59\,\%$ & Kombination offen/eng \\
+        C & Weit         & $20 \times 20$ & $\approx 52\,\%$ & Weitläufig, wenige Einzelengpässe \\
         D & Einzelengpass& $20 \times 20$ & $\approx 94\,\%$ & Nahezu vollständig korridorisiert \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Karte~A repräsentiert ein typisches Regallager mit engen parallelen Gängen, in dem Gegenverkehr häufig Koordinierungsprobleme verursacht. Karte~B kombiniert offene Kreuzungsbereiche mit engen Verbindungskorridoren und modelliert ein hybrides Lagerlayout. Karte~C stellt eine weitläufige Lagerumgebung mit großen Freiflächen und seltenen Engpässen dar. Karte~D ist als extremes Stresstest-Szenario konzipiert: Der Korridoranteil von~94\,\% bedeutet, dass nahezu jede Fahrtroute über einen oder mehrere Korridore führt, in denen Gegenverkehr zu einem Live-Lock führen kann.
+Alle vier Karten sind $20 \times 20$ Gitterzellen groß bei einer Zellauflösung von 0,5~m, was einer physischen Abmessung von $10 \times 10$~m entspricht. Der Korridoranteil wurde mit dem implementierten \texttt{CorridorDetector} berechnet, der sowohl 1-zellige (strikt einseitige) als auch 2-zellige Durchgänge (FIX-06) als Korridor klassifiziert.
+
+Karte~A repräsentiert ein typisches Regallager mit engen parallelen Gängen; mit 61\,\% korridorisierten Freizellen ist Gegenverkehr der Regelfall. Karte~B bietet durch Kreuzungsbereiche mehr Ausweichmöglichkeiten als Karte~A (59\,\%). Karte~C weist trotz des Labels „Weit" mit 52\,\% einen ähnlich hohen Korridoranteil auf, besitzt jedoch weniger räumlich konzentrierte Engpässe. Karte~D ist als extremes Stresstest-Szenario konzipiert: Der Korridoranteil von~94\,\% bedeutet, dass nahezu jede Fahrtroute über einen oder mehrere Korridore führt, in denen Gegenverkehr zu einem Live-Lock führen kann.
 
 \section{Koordinierungsrichtlinien}
 \label{sec:policies}
@@ -153,7 +156,9 @@ Das Korridorreservierungssystem implementiert eine einseitige Exklusivität für
 
 Die Kapazitätsregel lautet: Pro Korridorsegment ist maximal eine Fahrtrichtung gleichzeitig aktiv. Agenten, die in die entgegengesetzte Richtung fahren möchten, erhalten ihre Reservierungsanfrage abgelehnt und warten, bis das Segment freigegeben wird. Die Freigabe erfolgt, wenn der letzte Agent, der das Token hält, das Segment verlassen hat.
 
-Das Reservierungssystem ist als Ring-Buffer-Tabelle implementiert: Jedes Korridorsegment hat einen festen Slot in der Tabelle, der den aktuellen Token sowie einen Zähler der aktiven Agenten enthält. Anfragen werden durch einen ROS-2-Service synchronisiert, der pro Tick ausgeführt wird.
+Das Reservierungssystem ist direkt im \texttt{FlowFieldPlanner}-Modul der WorldServer-Node implementiert: Ein Wörterbuch bildet jede Segment-ID auf die aktuelle Fahrtrichtung ab; ein zweites Wörterbuch zählt die aktiven Agenten pro Segment. Die Verwaltung erfolgt synchron im Simulations-Tick durch die Methode \texttt{\_runCorridorGating}, die vier Pässe ausführt: (1.5)~Approach-Zone-Prüfung (nur wenn \texttt{reservation=true}), (2)~Eintrittsscan für Türagenten, (3)~Arbitrations-Schleife, (4)~Freigabe leerer Segmente.
+
+\textbf{Konfigurationshinweis:} Die gesamte Korridorverwaltung -- einschließlich der Reservierungslogik in Pass~1.5 -- wird nur ausgeführt, wenn der Parameter \texttt{corridor\_arbitration} im Szenario auf \texttt{true} gesetzt ist. Im Verlauf der Studie wurde festgestellt, dass dieser Parameter in allen S2-Szenarien auf dem Standardwert \texttt{false} stand. Nach Korrektur (Setzen auf \texttt{true} in allen 282 S2-, S2\_NO\_RES- und S2\_NO\_HUN-Szenarien) wurden alle entsprechenden Experimente neu durchgeführt; die in Kapitel~\ref{chap:ergebnisse} berichteten Ergebnisse basieren auf dieser korrigierten Konfiguration.
 
 \section{Ablationsvarianten}
 \label{sec:ablation_variants}
@@ -161,8 +166,8 @@ Das Reservierungssystem ist als Ring-Buffer-Tabelle implementiert: Jedes Korrido
 Zur quantitativen Isolation der Beiträge der Ungarischen Zuweisung und der Korridorreservierung werden zwei explizite Ablationsvarianten definiert:
 
 \begin{description}[leftmargin=3cm, style=nextline]
-    \item[S2\_NO\_HUN] ORCA + Korridorreservierung, FIFO-Zuweisung. Diese Variante ermöglicht die Isolation des Korridorreservierungs-Beitrags: Der Unterschied S2\_NO\_HUN vs. S1\_ORCA misst den reinen Reservierungseffekt; der Unterschied S2 vs. S2\_NO\_HUN misst den reinen Zuweisung-Effekt.
-    \item[S2\_NO\_RES] ORCA + Ungarische Zuweisung, keine Korridorreservierung. Diese Variante isoliert den Zuweisung-Beitrag ohne Reservierung: Der Unterschied S2\_NO\_RES vs. S1\_ORCA misst den reinen Zuweisungseffekt; der Unterschied S2 vs. S2\_NO\_RES misst den reinen Reservierungseffekt.
+    \item[S2\_NO\_HUN] ORCA + Korridorreservierung + Korridorverwaltung, FIFO-Zuweisung (\texttt{corridor\_arbitration=true}, \texttt{reservation=true}). Der Unterschied S2\_NO\_HUN vs. S1\_ORCA misst den Effekt von Korridorverwaltung und Reservierung ohne Ungarische Zuweisung; der Unterschied S2 vs. S2\_NO\_HUN isoliert den reinen Zuweisungseffekt.
+    \item[S2\_NO\_RES] ORCA + Ungarische Zuweisung + Korridorverwaltung, ohne Reservierung (\texttt{corridor\_arbitration=true}, \texttt{reservation=false}). Der Unterschied S2\_NO\_RES vs. S1\_ORCA misst den Effekt von Korridorverwaltung und Ungarischer Zuweisung; der Unterschied S2 vs. S2\_NO\_RES isoliert den reinen Reservierungseffekt. Da die Korridortopologie-Prüfung auf Karten~B und~C keine 1-breiten Segmente erkennt, sind S2 und S2\_NO\_RES auf diesen Karten äquivalent.
 \end{description}
 
 \section{Versuchsplanung}
