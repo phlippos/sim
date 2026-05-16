@@ -878,3 +878,13 @@ A_mid_S2_seed1024,ok,181.2,180.1,9,0
 A_mid_S2_seed123,ok,181.3,260.14,13,0
 A_mid_S2_seed2025,ok,181.7,220.12,11,0
 A_mid_S2_seed31,ok,180.9,300.17,15,0
+A_mid_S2_seed31415,ok,180.9,180.1,9,0
+A_mid_S2_seed42,ok,180.9,160.09,8,0
+A_mid_S2_seed456,ok,180.9,160.09,8,0
+A_mid_S2_seed7,ok,180.8,100.06,5,0
+A_mid_S2_seed789,ok,180.8,80.04,4,0
+A_mid_S2_seed9999,ok,180.9,180.1,9,0
+B_high_S2_NO_HUN_seed1024,ok,181.1,400.22,20,0
+B_high_S2_NO_HUN_seed123,ok,181.5,160.09,8,0
+B_high_S2_NO_HUN_seed2025,ok,181.5,260.14,13,0
+B_high_S2_NO_HUN_seed31,ok,181.4,280.16,14,0

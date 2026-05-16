@@ -223,6 +223,34 @@ Die Komponentenisolierung zeigt ein von der ursprünglichen Hypothese abweichend
 
 \textbf{Topologieabhängigkeit:} Auf Karten~B und~C sind S2 und S2\_NO\_RES identisch -- die Reservierung hat keinen Effekt, da keine 1-breiten Korridorzellen existieren. Der starke Durchsatzrückgang auf diesen Karten (B: 140 vs.\ 660~ord/h für S1\_ORCA; C: 360 vs.\ 750~ord/h) ist \emph{nicht} auf den aktivierten Staukostenaufschlag zurückzuführen: Eine zusätzliche Isolationsreihe mit \texttt{congestion\_weight=0{,}0} (90~Läufe) ergibt identische Ergebnisse -- vgl.\ Abschnitt~\ref{sec:cw0_isolation}. Der Rückgang entsteht vielmehr durch die Interaktion von \texttt{corridor\_arbitration=true} mit der Ungarischen Zuweisung auf den wenigen Korridorzellen dieser Karten.
 
+\section{S1\_PIBT: Prioritätsbasierte Kollisionsvermeidung als ORCA-Alternative}
+\label{sec:pibt_results}
+
+Zur Einordnung der Ergebnisse relativ zu einem modernen Kollisionsvermeidungsalgorithmus wurde S1\_PIBT (Abschnitt~\ref{subsubsec:s1_pibt}) auf allen drei Hauptkarten (A, B, C) bei hoher Last mit je 10~Seeds geprüft (30~Läufe). S1\_PIBT verwendet dieselbe Flow-Field-Navigation und Korridorverwaltung wie S1\_ORCA, ersetzt jedoch den ORCA-Halbebenen-LP durch sequentielles, prioritätsbasiertes Avoidance-Processing.
+
+\begin{table}[htbp]
+    \centering
+    \caption{S1\_PIBT vs.\ S1\_ORCA: Mediandurchsatz und Kollisionszahl, hohe Last, 10~Seeds pro Karte.}
+    \label{tab:pibt_results}
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Karte} & \textbf{S1\_ORCA} & \textbf{S1\_PIBT} & \textbf{Diff.} & \textbf{Coll. ORCA} & \textbf{Coll. PIBT} \\
+        \midrule
+        A & 390 & 470 & $+80\,(+21\,\%)$ & 1296 & 994 \\
+        B & 660 & 790 & $+130\,(+20\,\%)$ & 994 & 1091 \\
+        C & 750 & 840 & $+90\,(+12\,\%)$ & 1222 & 452 \\
+        \midrule
+        \textit{Mittel} & \textit{600} & \textit{700} & $+100\,(+17\,\%)$ & & \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Befund:} S1\_PIBT übertrifft S1\_ORCA auf allen drei Karten konsistent um $+12$--$21\,\%$ Durchsatz (Median: $+17\,\%$, $+100$~ord/h). Die Effektgröße nach Cliff's~$\delta$ beträgt $0{,}33$ (Karte~A, mittel), $0{,}28$ (Karte~B, klein) und $0{,}40$ (Karte~C, mittel). Besonders ausgeprägt ist die Kollisionsreduktion auf Karte~C ($-63\,\%$: 452 vs.\ 1222), was auf die Elimination reziproker ORCA-Deadlocks durch die asymmetrische Prioritätsverantwortung hindeutet.
+
+\textbf{Mechanismus:} Bei S1\_ORCA müssen beide Agenten in einem Beinah-Kollisionsszenario simultan reagieren; bei symmetrischer Konfiguration (Gegenverkehr) kann das LP für beide Agenten gleichzeitig infeasible werden, was in Stalls oder Kollisionen mündet. S1\_PIBT bricht diese Symmetrie strukturell: Der höherprioritäre Agent legt seine Geschwindigkeit verbindlich fest; der niederprioritäre weicht vollständig aus ($u \cdot 1{,}0$ statt $u \cdot 0{,}5$). Dadurch entfällt die Notwendigkeit der nachgelagerten Stall-Perturbationsinjektion, die bei S1\_ORCA erst nach einem Stall von $>1{,}0$~s ausgelöst wird.
+
+\textbf{Einordnung:} S1\_PIBT liegt im Median bei 700~ord/h und damit zwischen S1\_ORCA (600) und S2\_NO\_RES (540 auf Karte~A, aber höher auf B/C). Da S1\_PIBT keine Ungarische Zuweisung und kein Corridor-Gating verwendet, ergibt sich folgende Rangfolge auf Karte~A (hohe Last): $\text{S2\_NO\_RES} > \text{S1\_PIBT} > \text{S1\_ORCA}$. Auf Karten~B und~C, wo Corridor-Gating schädlich ist: $\text{S1\_PIBT} > \text{S1\_ORCA} > \text{S2}$.
+
 \section{Dreifach-Ablation: Korridorverwaltung und Ungarische Zuweisung isoliert}
 \label{sec:triple_ablation}
 

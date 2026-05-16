@@ -127,6 +127,20 @@ S1\_RVO implementiert das RVO-Verfahren nach \citeauthor{vandenBerg2008rvo} \cit
 
 S1\_ORCA implementiert den ORCA-Algorithmus nach \citeauthor{vandenBerg2011orca} \cite{vandenBerg2011orca} gemäß den Gleichungen~\eqref{eq:orca_half} und~\eqref{eq:orca_opt}. Für jeden Agenten wird ein linears Programm gelöst, das die Wunschgeschwindigkeit unter den ORCA-Halbebenen aller sichtbaren Nachbarn projiziert. S1\_ORCA stellt den stärksten S1-Vertreter dar und bildet die Grundlage für S2.
 
+\subsubsection{S1\_PIBT: Prioritätsbasierte Kollisionsvermeidung}
+\label{subsubsec:s1_pibt}
+
+Als ergänzende Variante wird S1\_PIBT eingeführt, eine Adaption des Priority Inheritance with Backtracking (PIBT)-Algorithmus \cite{okumura2019pibt} für kontinuierlichen 2D-Raum. Im Gegensatz zu ORCA, das alle Agenten \emph{simultan} und symmetrisch verarbeitet (jedes Agentenpaar teilt die Ausweichverantwortung zu je 50\,\%), verarbeitet PIBT Agenten in strenger Prioritätsreihenfolge:
+
+\begin{enumerate}
+    \item Agenten werden aufsteigend nach Agenten-ID sortiert (niedrigere ID = höhere Priorität).
+    \item Jeder Agent berechnet eine sichere Geschwindigkeit -- unter Berücksichtigung der \emph{bereits festgelegten} (committed) Geschwindigkeiten der höherprioritären Agenten.
+    \item Für bereits festgelegte Nachbarn gilt \emph{volle} Ausweichverantwortung (Faktor~$1{,}0$ statt $0{,}5$), da der höherprioritäre Agent seine Trajektorie nicht mehr ändert.
+    \item Die festgelegte Geschwindigkeit wird dem Wörterbuch committed hinzugefügt; niederprioritäre Agenten sehen diese statt der alten Geschwindigkeit.
+\end{enumerate}
+
+Die asymmetrische Verantwortungsverteilung bricht die Symmetrie, die bei ORCA zu reziproken Schwingungsinstabilitäten führen kann, ohne auf die nachgelagerte Stall-Erkennung und Perturbationsinjektion von S1\_ORCA angewiesen zu sein. Die Halbebenen-Konstruktion und der LP-Löser sind identisch mit ORCA; der Unterschied liegt ausschließlich in der Reihenfolge der Verarbeitung und dem Verantwortungsfaktor.
+
 \subsection{S2 -- Globale Koordinierung}
 \label{subsec:s2}
 
@@ -159,6 +173,21 @@ Die Kapazitätsregel lautet: Pro Korridorsegment ist maximal eine Fahrtrichtung 
 Das Reservierungssystem ist direkt im \texttt{FlowFieldPlanner}-Modul der WorldServer-Node implementiert: Ein Wörterbuch bildet jede Segment-ID auf die aktuelle Fahrtrichtung ab; ein zweites Wörterbuch zählt die aktiven Agenten pro Segment. Die Verwaltung erfolgt synchron im Simulations-Tick durch die Methode \texttt{\_runCorridorGating}, die vier Pässe ausführt: (1.5)~Approach-Zone-Prüfung (nur wenn \texttt{reservation=true}), (2)~Eintrittsscan für Türagenten, (3)~Arbitrations-Schleife, (4)~Freigabe leerer Segmente.
 
 \textbf{Konfigurationshinweis:} Die gesamte Korridorverwaltung -- einschließlich der Reservierungslogik in Pass~1.5 -- wird nur ausgeführt, wenn der Parameter \texttt{corridor\_arbitration} im Szenario auf \texttt{true} gesetzt ist. Im Verlauf der Studie wurde festgestellt, dass dieser Parameter in allen S2-Szenarien auf dem Standardwert \texttt{false} stand. Nach Korrektur (Setzen auf \texttt{true} in allen 282 S2-, S2\_NO\_RES- und S2\_NO\_HUN-Szenarien) wurden alle entsprechenden Experimente neu durchgeführt; die in Kapitel~\ref{chap:ergebnisse} berichteten Ergebnisse basieren auf dieser korrigierten Konfiguration.
+
+\subsubsection{Formale Einordnung: S2\_NO\_RES als Token Passing für MAPD}
+\label{subsubsec:token_passing}
+
+Die Variante S2\_NO\_RES lässt sich formal als Instanz des \textit{Token-Passing}-Algorithmus (TP) für das \textit{Multi-Agent Pickup and Delivery}-Problem (MAPD) einordnen \cite{ma2017lifelong}. Das MAPD-Problem ist definiert als: Gegeben eine Menge von Agenten $A = \{a_1, \ldots, a_n\}$ und ein Online-Strom von Aufträgen $T = \{(s_k, g_k)\}_{k \geq 1}$ (Abholstation $s_k$, Abgabestation $g_k$), soll jedem Auftrag genau ein Agent zugewiesen werden, der $s_k$ dann $g_k$ kollisionsfrei besucht. Der originale TP-Algorithmus löst MAPD iterativ: Ein freigewordener Agent übernimmt das \emph{Token} -- eine gemeinsame Datenstrktur aller reservierten Pfade --, wählt gierig den nächstliegenden offenen Auftrag, plant einen kollisionsfreien Pfad relativ zu den Token-Reservierungen und gibt das Token frei. Vollständigkeit ist für MAPD-Instanzen auf gut vernetzten Graphen beweisbar \cite{ma2017lifelong}.
+
+S2\_NO\_RES entspricht einer verbesserten TP-Variante mit folgender Korrespondenz:
+
+\begin{itemize}
+    \item \textbf{Token} $\leftrightarrow$ aktuelle Zuweisung aller Agenten zu Aufträgen (Kostenmatrix $C$)
+    \item \textbf{Kollisionsfreier Pfad} $\leftrightarrow$ Flow-Field-Navigation + ORCA-Vermeidung + Korridorverwaltung
+    \item \textbf{Aufgabenauswahl} $\leftrightarrow$ Ungarische Methode (global optimal) statt gierig (lokal)
+\end{itemize}
+
+Der wesentliche Unterschied zum originalen TP besteht in der Aufgabenauswahl: Während TP jeden freigewordenen Agenten separat und gierig den nächstgelegenen Auftrag zuweist, minimiert S2\_NO\_RES die globale Gesamtreisezeit $\sum_{i,j} C_{ij}\,\sigma^*(i,j)$ über alle gleichzeitig verfügbaren Agenten. Diese Verbesserung erklärt den in Abschnitt~\ref{sec:ablation_results} berichteten $+46\,\%$-Durchsatzgewinn: Je mehr Agenten und Aufträge gleichzeitig im System sind, desto stärker profitiert die globale Summe von einer optimalen statt einer gierigen Zuweisung.
 
 \section{Ablationsvarianten}
 \label{sec:ablation_variants}

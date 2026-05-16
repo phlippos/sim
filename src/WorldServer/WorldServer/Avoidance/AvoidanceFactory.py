@@ -20,6 +20,7 @@ from .NoAvoidance import NoAvoidance
 from .VOAvoidance import VOAvoidance
 from .RVOAvoidance import RVOAvoidance
 from .ORCAAvoidance import ORCAAvoidance
+from .PIBTAvoidance import PIBTAvoidance
 
 
 # Registry: name → class
@@ -28,6 +29,7 @@ _REGISTRY = {
     "vo":   VOAvoidance,
     "rvo":  RVOAvoidance,
     "orca": ORCAAvoidance,
+    "pibt": PIBTAvoidance,
 }
 
 
