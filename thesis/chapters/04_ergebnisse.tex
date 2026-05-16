@@ -251,6 +251,39 @@ Zur Einordnung der Ergebnisse relativ zu einem modernen Kollisionsvermeidungsalg
 
 \textbf{Einordnung:} S1\_PIBT liegt im Median bei 700~ord/h und damit zwischen S1\_ORCA (600) und S2\_NO\_RES (540 auf Karte~A, aber höher auf B/C). Da S1\_PIBT keine Ungarische Zuweisung und kein Corridor-Gating verwendet, ergibt sich folgende Rangfolge auf Karte~A (hohe Last): $\text{S2\_NO\_RES} > \text{S1\_PIBT} > \text{S1\_ORCA}$. Auf Karten~B und~C, wo Corridor-Gating schädlich ist: $\text{S1\_PIBT} > \text{S1\_ORCA} > \text{S2}$.
 
+\subsection{PIBT als lokale Vermeidung in S2-Varianten}
+\label{subsec:pibt_s2}
+
+Um zu untersuchen, ob PIBT auch dann vorteilhaft ist, wenn es in Kombination mit der Ungarischen Zuweisung und Korridorverwaltung (S2-Konfigurationen) eingesetzt wird, wurden 90 weitere Läufe durchgeführt: Alle drei S2-Varianten (S2, S2\_NO\_RES, S2\_NO\_HUN) wurden mit \texttt{avoidance: PIBT} statt \texttt{avoidance: ORCA} ausgeführt (Karten~A, B, C, hohe Last, 10~Seeds je Bedingung).
+
+\begin{table}[htbp]
+    \centering
+    \caption{PIBT vs.\ ORCA als lokale Vermeidung in S2-Varianten: Mediandurchsatz (ord/h), hohe Last, 10~Seeds. Cliff's~$\delta$ in Klammern.}
+    \label{tab:pibt_s2_results}
+    \begin{tabular}{llcccr}
+        \toprule
+        \textbf{Variante} & \textbf{Avoidance} & \textbf{Karte A} & \textbf{Karte B} & \textbf{Karte C} & \textbf{Stärke} \\
+        \midrule
+        S2          & ORCA & 260 & 140 & 360 & \\
+        S2          & PIBT & \textbf{400} & 140 & 290 & $\delta\!=\!{+}0{,}69$~(Groß, A) \\
+        \midrule
+        S2\_NO\_RES & ORCA & 550 & 140 & 360 & \\
+        S2\_NO\_RES & PIBT & 560 & 140 & 290 & $\delta\!=\!{-}0{,}01$~(A); $\delta\!=\!{-}0{,}16$~(C) \\
+        \midrule
+        S2\_NO\_HUN & ORCA & 310 & 210 & 290 & \\
+        S2\_NO\_HUN & PIBT & 330 & 130 & 320 & $\delta\!=\!{-}0{,}10$~(B) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Stärkstes Ergebnis -- PIBT\_S2 auf Karte~A ($\delta=+0{,}69$, Groß):}
+Der Ersatz von ORCA durch PIBT in der vollständigen S2-Konfiguration (Ungarisch + Gating + Reservierung) steigert den Mediandurchsatz auf Karte~A von 260 auf 400~ord/h -- ein Gewinn von $+140$~ord/h ($+54\,\%$). Die Effektgröße Cliff's~$\delta = 0{,}69$ ist groß und belastbar: PIBT schlägt ORCA in 8 von 10 Seeds. Dieser Befund liefert einen direkten Hinweis auf den Mechanismus des S2-Durchsatzverlusts: Die tokenbasierte Reservierung erzeugt an Korridoreingängen Warteschlangen, bei denen ORCA-Agenten wegen Symmetrie des Halbebenen-LP in gegenseitige Stalls geraten. PIBT bricht diese Symmetrie durch die Prioritätsordnung und ermöglicht flüssigere Abarbeitung der Warteschlange.
+
+\textbf{Null- und Schwacheffekte bei S2\_NO\_RES und S2\_NO\_HUN:}
+Für S2\_NO\_RES auf Karte~A ($\delta=-0{,}01$) und Karte~B ($\delta=0{,}00$) ist kein Unterschied messbar -- beide Avoidance-Strategien liefern identische Ergebnisse. Auf Karte~C zeigt S2\_NO\_RES mit PIBT einen schwachen negativen Trend ($\delta=-0{,}16$, Klein), der bei 10~Seeds nicht sicher von Stichprobenrauschen zu trennen ist. Für S2\_NO\_HUN auf Karte~B weist ein PIBT-Lauf einen Gridlock-artigen Einbruch auf 0~ord/h auf, was den Median drückt; die Effektgröße ($\delta=-0{,}10$) ist vernachlässigbar.
+
+\textbf{Interpretation:} PIBT entfaltet seinen Vorteil spezifisch dort, wo ORCA in symmetrische Deadlocks gerät -- bei \emph{voller} S2-Reservierung. Ohne Reservierung (S2\_NO\_RES) entfällt dieser Engpass, und PIBT bietet keinen zusätzlichen Nutzen. Die Kombination \textbf{PIBT + Hungarian + Reservierung} erzielt auf Karte~A 400~ord/h und ist damit die einzige Konfiguration, die den vollen S2-Stack sowohl mit globalem Assignment als auch mit Reservierung über 300~ord/h hinaushebt.
+
 \section{Dreifach-Ablation: Korridorverwaltung und Ungarische Zuweisung isoliert}
 \label{sec:triple_ablation}
 
@@ -280,6 +313,32 @@ Die Ergebnisse in Tabelle~\ref{tab:triple_ablation} enthüllen eine überraschen
 \textbf{Ungarische Zuweisung -- konsistent positiv:} Die Ungarische Zuweisung verbessert den Durchsatz gegenüber Gated S1\_ORCA auf allen drei Karten: $+110$~ord/h auf A, $+90$~ord/h auf B, $+130$~ord/h auf C. Trotz des extremen Gating-Schadens auf Karten~B und~C (50 und 240~ord/h) hebt Ungarisch den Durchsatz auf 140 bzw.\ 370~ord/h. Die Ungarische Zuweisung ist damit die einzige S2-Komponente, die topologieunabhängig positiv wirkt.
 
 \textbf{Netto-Effekt:} S2\_NO\_RES liegt auf Karte~A mit 550~ord/h um $+53\,\%$ über S1\_ORCA (360~ord/h). Auf Karten~B und~C liegt S2\_NO\_RES trotz des Ungarischen Gewinns noch weit unter S1\_ORCA (140 vs.\ 660; 370 vs.\ 750), da der Gating-Schaden den Zuweisungsgewinn bei weitem überwiegt. Die optimale S2-Konfiguration für Karten~B und~C wäre daher S1\_ORCA mit Ungarischer Zuweisung -- ohne Korridorverwaltung.
+
+\section{WHCA*: Zeitfenster-Korridorreservierung}
+\label{sec:whca_results}
+
+Um die Hypothese zu prüfen, dass die Approach-Zone-Vorblockierung (Pass~1.5) der primäre Ursache des $-52\,\%$-Durchsatzverlusts bei S2 ist, wurde die WHCA*-Erweiterung implementiert: Das Richtungslock wird nur für maximal $W_{\text{grant}} = 8{,}0$~s aufrechterhalten; nach Ablauf des Fensters können Agenten mit entgegengesetzter Richtung ungehindert zur Tür vorfahren. 90~Läufe wurden durchgeführt (Karten~A, B, C $\times$ S2, S2\_NO\_RES, S2\_NO\_HUN $\times$ 10~Seeds).
+
+\begin{table}[htbp]
+    \centering
+    \caption{WHCA*-Erweiterung ($W_{\text{grant}}=8$~s) vs.\ Baseline S2: Mediandurchsatz je Karte und Variante. Hohe Last, 10~Seeds.}
+    \label{tab:whca_results}
+    \begin{tabular}{lcccccc}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{S2}} & \multicolumn{2}{c}{\textbf{S2\_NO\_RES}} & \multicolumn{2}{c}{\textbf{S2\_NO\_HUN}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+        \textbf{Karte} & Baseline & WHCA* & Baseline & WHCA* & Baseline & WHCA* \\
+        \midrule
+        A & 260 & 260 & 550 & 540 & 310 & 310 \\
+        B & 140 & 140 & 140 & 140 & 210 & 210 \\
+        C & 360 & 360 & 360 & 360 & 290 & 290 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Befund: Nulleffekt.} Die zeitfensterbasierte Approach-Zone-Blockierung hat in allen neun getesteten Bedingungen keinen messbaren Einfluss auf den Durchsatz -- die Medianwerte sind identisch (maximale Abweichung: $-10$~ord/h bei S2\_NO\_RES/A, statistisch nicht signifikant). Dieses Nullergebnis ist diagnostisch bedeutsam:
+
+\textbf{Mechanistische Interpretation:} Pass~1.5 bestimmt lediglich, \emph{wo} ein Agent auf das Freiwerden des Korridors wartet -- 2~Zellen vor der Tür (Approach-Zone) oder direkt an der Tür (Pass~3). In beiden Fällen wartet der Agent dieselbe Zeitdauer; der Ort des Wartens hat keinen Einfluss auf den Systemdurchsatz. Die eigentliche Engpassursache liegt im Kern-Richtungslock (Pass~3): Sobald eine Richtung gesetzt ist, kann kein Gegenverkehr eintreten -- unabhängig davon, ob die Vorblockierung aktiv ist oder nicht. Eine effektive Verbesserung würde eine grundlegende Überarbeitung der Richtungsexklusivität selbst erfordern (z.~B. zeitgewichtete Kapazitätsverteilung oder bidirektionale 2-weite Korridor-Nutzung), nicht nur eine Verschiebung des Warteorts.
 
 \section{Congestion-Gewicht-Isolation: Ursache des B/C-Rückgangs}
 \label{sec:cw0_isolation}

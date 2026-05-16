@@ -85,6 +85,9 @@ class FlowFieldPlanner:
         "corridor_arbitration"     : bool  – enable corridor entry queuing (True)
         "field_recompute_interval" : int   – frames between full field recomputes (10)
         "replan_cooldown_frames"   : int   – min frames between replans per agent (10)
+        "corridor_grant_window_sec": float – WHCA*: max seconds a direction grant
+                                             blocks the approach zone (default inf =
+                                             legacy binary behaviour, no expiry)
     """
 
     def __init__(self, grid, config: dict | None = None):
@@ -162,6 +165,17 @@ class FlowFieldPlanner:
         # A junction cell is a free non-corridor cell adjacent to 2+ distinct
         # segments; an agent inside it is treated as occupying ALL those segments.
         self._junction_to_segs: Dict[Tuple[int, int], List[int]] = {}
+
+        # ── WHCA*: time-windowed direction grants ──
+        # Simulation time when each segment's direction was last granted.
+        # Pass 1.5 (approach-zone blocking) skips agents when the grant is
+        # older than corridor_grant_window_sec — prevents indefinite blocking
+        # of approach zones even after the corridor has been clear for a while.
+        self._segment_grant_start: Dict[int, Optional[float]] = {}
+        # float("inf") = disabled (legacy binary behaviour)
+        self._corridor_grant_window_sec: float = float(
+            cfg.get("corridor_grant_window_sec", float("inf"))
+        )
 
         # ── Logging ──
         self._log = print
@@ -927,6 +941,7 @@ class FlowFieldPlanner:
                     self._segment_orientation[seg_id] = orientation
                     self._segment_occupants[seg_id] = set()
                     self._segment_direction[seg_id] = None
+                    self._segment_grant_start[seg_id] = None
                     self._corridor_queue[seg_id] = {1: deque(), -1: deque()}
                     # FIX-06: capacity = 2 if any cell in segment is 2-wide
                     has2w = (hasattr(self._grid, "isCorridor2Wide")
@@ -1071,6 +1086,7 @@ class FlowFieldPlanner:
             # corridor is empty, preventing permanent deadlock.
             if not curr:
                 self._segment_direction[seg_id] = None
+                self._segment_grant_start[seg_id] = None
 
     # ═════════════════════════════════════════════════════
     #  INTERNAL  –  FIX 2: Hard corridor gate
@@ -1119,6 +1135,11 @@ class FlowFieldPlanner:
                 current_dir = self._segment_direction.get(seg)
                 if current_dir is None:
                     return  # corridor direction not established, no early block needed
+                # WHCA*: if the grant has expired, open the approach zone
+                grant_start = self._segment_grant_start.get(seg)
+                if (grant_start is not None
+                        and (t - grant_start) > self._corridor_grant_window_sec):
+                    return  # grant expired — let approaching agents proceed to the door
                 if not self._segment_occupants.get(seg, set()):
                     return  # corridor is empty, let the gate decide
                 rec = self._agent_state.get(aid)
@@ -1222,6 +1243,7 @@ class FlowFieldPlanner:
                 # Grant entry
                 if current_dir is None:
                     self._segment_direction[seg_id] = dir_sign
+                    self._segment_grant_start[seg_id] = t  # WHCA*: record grant time
                 self._entrance_wait_frames.pop(aid, None)
 
         # ── Pass 4: Release queue when corridor is free ──
@@ -1246,6 +1268,7 @@ class FlowFieldPlanner:
             if best_dir is not None:
                 _, grant_aid = self._corridor_queue[seg_id][best_dir].popleft()
                 self._segment_direction[seg_id] = best_dir
+                self._segment_grant_start[seg_id] = t  # WHCA*: record queue-grant time
                 self._waiting_agents.discard(grant_aid)
                 self._entrance_wait_frames.pop(grant_aid, None)
                 # Trigger replan so the robot gets a fresh path with the

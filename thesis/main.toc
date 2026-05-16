@@ -51,62 +51,68 @@
 \contentsline {subsubsection}{S1\_VO: Klassisches Geschwindigkeitshindernis}{24}{section*.17}%
 \contentsline {subsubsection}{S1\_RVO: Reziproke Geschwindigkeitshindernisse}{24}{section*.18}%
 \contentsline {subsubsection}{S1\_ORCA: Optimale Reziproke Kollisionsvermeidung}{24}{section*.19}%
-\contentsline {subsection}{\numberline {3.3.3}S2 -- Globale Koordinierung}{24}{subsection.3.3.3}%
-\contentsline {subsubsection}{Ungarische Aufgabenzuweisung}{24}{section*.20}%
-\contentsline {subsubsection}{Tokenbasierte Korridorreservierung}{25}{section*.21}%
-\contentsline {section}{\numberline {3.4}Ablationsvarianten}{25}{section.3.4}%
-\contentsline {section}{\numberline {3.5}Versuchsplanung}{26}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Hauptexperiment}{26}{subsection.3.5.1}%
-\contentsline {subsection}{\numberline {3.5.2}Ergänzende Experimente}{26}{subsection.3.5.2}%
-\contentsline {subsection}{\numberline {3.5.3}Lastpegel-Definition}{27}{subsection.3.5.3}%
-\contentsline {section}{\numberline {3.6}Metriken}{27}{section.3.6}%
-\contentsline {subsection}{\numberline {3.6.1}Definitionen der Schlüsselmetriken}{27}{subsection.3.6.1}%
-\contentsline {section}{\numberline {3.7}Statistische Auswertung}{29}{section.3.7}%
-\contentsline {subsection}{\numberline {3.7.1}Bootstrap-Konfidenzintervalle}{29}{subsection.3.7.1}%
-\contentsline {subsection}{\numberline {3.7.2}Mann-Whitney-U-Test}{29}{subsection.3.7.2}%
-\contentsline {subsection}{\numberline {3.7.3}Effektgröße: Cliff's Delta}{29}{subsection.3.7.3}%
-\contentsline {subsection}{\numberline {3.7.4}Holm-Bonferroni-Korrektur}{29}{subsection.3.7.4}%
-\contentsline {chapter}{\numberline {4}Ergebnisse}{30}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Hauptergebnisse: Systemdurchsatz}{30}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Sicherheitsanalyse: TTC\_p5}{32}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Gridlock-Analyse}{33}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Auftrags-Zykluszeit}{34}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Fairness und Roboterauslastung}{35}{section.4.5}%
-\contentsline {section}{\numberline {4.6}Laufzeitanalyse}{36}{section.4.6}%
-\contentsline {section}{\numberline {4.7}S2-Komponentenisolierung: Ungarische Zuweisung vs. Reservierung}{37}{section.4.7}%
-\contentsline {section}{\numberline {4.8}Dreifach-Ablation: Korridorverwaltung und Ungarische Zuweisung isoliert}{39}{section.4.8}%
-\contentsline {section}{\numberline {4.9}Congestion-Gewicht-Isolation: Ursache des B/C-Rückgangs}{40}{section.4.9}%
-\contentsline {section}{\numberline {4.10}Statistische Signifikanz}{41}{section.4.10}%
-\contentsline {section}{\numberline {4.11}Zeitliche Durchsatzentwicklung}{42}{section.4.11}%
-\contentsline {section}{\numberline {4.12}Integrationsfehler: $dt$-Sensitivitätsanalyse}{43}{section.4.12}%
-\contentsline {section}{\numberline {4.13}Engpasskarte D: Reservierungsstressttest}{45}{section.4.13}%
-\contentsline {section}{\numberline {4.14}Stoßartige Nachfrage: Robustheit}{46}{section.4.14}%
-\contentsline {section}{\numberline {4.15}Proaktives Umleiten}{47}{section.4.15}%
-\contentsline {section}{\numberline {4.16}Verkehrsdichteverteilung}{48}{section.4.16}%
-\contentsline {section}{\numberline {4.17}Trajektorienanalyse}{49}{section.4.17}%
-\contentsline {section}{\numberline {4.18}Simulationsmomentaufnahmen}{49}{section.4.18}%
-\contentsline {section}{\numberline {4.19}Reproduzierbarkeit}{51}{section.4.19}%
-\contentsline {section}{\numberline {4.20}Ablationsüberblick}{51}{section.4.20}%
-\contentsline {chapter}{\numberline {5}Zusammenfassung und Ausblick}{53}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Zusammenfassung der Beiträge}{53}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Einschränkungen der Studie}{55}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Ausblick und zukünftige Arbeiten}{56}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Diskussion der Ergebnisse im Kontext der Literatur}{58}{section.5.4}%
-\contentsline {subsection}{\numberline {5.4.1}Dominanz der globalen Aufgabenzuweisung}{58}{subsection.5.4.1}%
-\contentsline {subsection}{\numberline {5.4.2}ORCA als robuste Vermeidungsstrategie}{58}{subsection.5.4.2}%
-\contentsline {subsection}{\numberline {5.4.3}Korridorreservierung und Engpassproblematik}{59}{subsection.5.4.3}%
-\contentsline {subsection}{\numberline {5.4.4}Vergleich mit MRTA-Übersicht}{59}{subsection.5.4.4}%
-\contentsline {section}{\numberline {5.5}Implikationen für die Praxis}{59}{section.5.5}%
-\contentsline {section}{\numberline {5.6}Schlussbetrachtung}{60}{section.5.6}%
-\contentsline {chapter}{\numberline {A}Anhang}{62}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Reproduzierbarkeitsnachweis}{62}{section.A.1}%
-\contentsline {subsection}{\numberline {A.1.1}SHA-256-Prüfsummenvergleich}{62}{subsection.A.1.1}%
-\contentsline {subsection}{\numberline {A.1.2}Befehlsliste zur Reproduktion aller 654 Läufe}{62}{subsection.A.1.2}%
-\contentsline {section}{\numberline {A.2}Szenariokonfiguration}{63}{section.A.2}%
-\contentsline {subsection}{\numberline {A.2.1}Beispiel-YAML für A\_high\_S2\_seed42}{63}{subsection.A.2.1}%
-\contentsline {section}{\numberline {A.3}Pseudocode der implementierten Algorithmen}{65}{section.A.3}%
-\contentsline {subsection}{\numberline {A.3.1}ORCA-Solver}{65}{subsection.A.3.1}%
-\contentsline {subsection}{\numberline {A.3.2}Ungarische Zuweisung}{65}{subsection.A.3.2}%
-\contentsline {subsection}{\numberline {A.3.3}Korridorreservierung}{65}{subsection.A.3.3}%
-\contentsline {section}{\numberline {A.4}Detaillierte Metriktabellen}{65}{section.A.4}%
-\contentsline {section}{\numberline {A.5}Parameterübersicht}{68}{section.A.5}%
+\contentsline {subsubsection}{S1\_PIBT: Prioritätsbasierte Kollisionsvermeidung}{24}{section*.20}%
+\contentsline {subsection}{\numberline {3.3.3}S2 -- Globale Koordinierung}{25}{subsection.3.3.3}%
+\contentsline {subsubsection}{Ungarische Aufgabenzuweisung}{25}{section*.21}%
+\contentsline {subsubsection}{Tokenbasierte Korridorreservierung}{25}{section*.22}%
+\contentsline {subsubsection}{S2\_WHCA: Zeitfenster-Korridorreservierung}{26}{section*.23}%
+\contentsline {subsubsection}{Formale Einordnung: S2\_NO\_RES als Token Passing für MAPD}{27}{section*.24}%
+\contentsline {section}{\numberline {3.4}Ablationsvarianten}{27}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Versuchsplanung}{28}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Hauptexperiment}{28}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Ergänzende Experimente}{29}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Lastpegel-Definition}{29}{subsection.3.5.3}%
+\contentsline {section}{\numberline {3.6}Metriken}{29}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Definitionen der Schlüsselmetriken}{30}{subsection.3.6.1}%
+\contentsline {section}{\numberline {3.7}Statistische Auswertung}{31}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Bootstrap-Konfidenzintervalle}{31}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Mann-Whitney-U-Test}{31}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Effektgröße: Cliff's Delta}{31}{subsection.3.7.3}%
+\contentsline {subsection}{\numberline {3.7.4}Holm-Bonferroni-Korrektur}{31}{subsection.3.7.4}%
+\contentsline {chapter}{\numberline {4}Ergebnisse}{32}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Hauptergebnisse: Systemdurchsatz}{32}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Sicherheitsanalyse: TTC\_p5}{34}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Gridlock-Analyse}{35}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Auftrags-Zykluszeit}{36}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Fairness und Roboterauslastung}{37}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Laufzeitanalyse}{38}{section.4.6}%
+\contentsline {section}{\numberline {4.7}S2-Komponentenisolierung: Ungarische Zuweisung vs. Reservierung}{39}{section.4.7}%
+\contentsline {section}{\numberline {4.8}S1\_PIBT: Prioritätsbasierte Kollisionsvermeidung als ORCA-Alternative}{41}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}PIBT als lokale Vermeidung in S2-Varianten}{41}{subsection.4.8.1}%
+\contentsline {section}{\numberline {4.9}Dreifach-Ablation: Korridorverwaltung und Ungarische Zuweisung isoliert}{43}{section.4.9}%
+\contentsline {section}{\numberline {4.10}WHCA*: Zeitfenster-Korridorreservierung}{44}{section.4.10}%
+\contentsline {section}{\numberline {4.11}Congestion-Gewicht-Isolation: Ursache des B/C-Rückgangs}{44}{section.4.11}%
+\contentsline {section}{\numberline {4.12}Statistische Signifikanz}{45}{section.4.12}%
+\contentsline {section}{\numberline {4.13}Zeitliche Durchsatzentwicklung}{47}{section.4.13}%
+\contentsline {section}{\numberline {4.14}Integrationsfehler: $dt$-Sensitivitätsanalyse}{49}{section.4.14}%
+\contentsline {section}{\numberline {4.15}Engpasskarte D: Reservierungsstressttest}{50}{section.4.15}%
+\contentsline {section}{\numberline {4.16}Stoßartige Nachfrage: Robustheit}{52}{section.4.16}%
+\contentsline {section}{\numberline {4.17}Proaktives Umleiten}{53}{section.4.17}%
+\contentsline {section}{\numberline {4.18}Verkehrsdichteverteilung}{54}{section.4.18}%
+\contentsline {section}{\numberline {4.19}Trajektorienanalyse}{54}{section.4.19}%
+\contentsline {section}{\numberline {4.20}Simulationsmomentaufnahmen}{55}{section.4.20}%
+\contentsline {section}{\numberline {4.21}Reproduzierbarkeit}{55}{section.4.21}%
+\contentsline {section}{\numberline {4.22}Ablationsüberblick}{57}{section.4.22}%
+\contentsline {chapter}{\numberline {5}Zusammenfassung und Ausblick}{58}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Zusammenfassung der Beiträge}{58}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Einschränkungen der Studie}{61}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Ausblick und zukünftige Arbeiten}{62}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Diskussion der Ergebnisse im Kontext der Literatur}{64}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Dominanz der globalen Aufgabenzuweisung}{64}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}ORCA als robuste Vermeidungsstrategie}{64}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Korridorreservierung und Engpassproblematik}{65}{subsection.5.4.3}%
+\contentsline {subsection}{\numberline {5.4.4}Vergleich mit MRTA-Übersicht}{65}{subsection.5.4.4}%
+\contentsline {section}{\numberline {5.5}Implikationen für die Praxis}{65}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Schlussbetrachtung}{66}{section.5.6}%
+\contentsline {chapter}{\numberline {A}Anhang}{68}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Reproduzierbarkeitsnachweis}{68}{section.A.1}%
+\contentsline {subsection}{\numberline {A.1.1}SHA-256-Prüfsummenvergleich}{68}{subsection.A.1.1}%
+\contentsline {subsection}{\numberline {A.1.2}Befehlsliste zur Reproduktion aller 654 Läufe}{68}{subsection.A.1.2}%
+\contentsline {section}{\numberline {A.2}Szenariokonfiguration}{69}{section.A.2}%
+\contentsline {subsection}{\numberline {A.2.1}Beispiel-YAML für A\_high\_S2\_seed42}{69}{subsection.A.2.1}%
+\contentsline {section}{\numberline {A.3}Pseudocode der implementierten Algorithmen}{71}{section.A.3}%
+\contentsline {subsection}{\numberline {A.3.1}ORCA-Solver}{71}{subsection.A.3.1}%
+\contentsline {subsection}{\numberline {A.3.2}Ungarische Zuweisung}{71}{subsection.A.3.2}%
+\contentsline {subsection}{\numberline {A.3.3}Korridorreservierung}{71}{subsection.A.3.3}%
+\contentsline {section}{\numberline {A.4}Detaillierte Metriktabellen}{71}{section.A.4}%
+\contentsline {section}{\numberline {A.5}Parameterübersicht}{74}{section.A.5}%
